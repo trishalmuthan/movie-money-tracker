@@ -1,21 +1,16 @@
-import type { Chain } from '../../api/chains'
+import { chainOptions, type Chain } from '../../api/chains'
 import type { ImportChoices, ImportProposal } from '../../api/imports'
 import { secondaryButton } from '../../components/buttons'
 import { Field } from '../../components/Field'
 import { RadioGroup } from '../../components/RadioGroup'
 import { SelectField } from '../../components/SelectField'
 import { longDate } from '../../lib/dates'
+import { PAID_FROM } from '../../lib/payment'
 import { MoneyField } from './MoneyField'
 import { Step } from './Step'
 import { chainName } from './review'
 
 type Period = ImportProposal['periods'][number]
-type Paid = 'gift_card' | 'bank'
-
-const PAID: { value: Paid; label: string }[] = [
-  { value: 'gift_card', label: 'Gift card' },
-  { value: 'bank', label: 'Bank' },
-]
 
 type PeriodsStepProps = {
   chains: Chain[]
@@ -84,7 +79,7 @@ function PeriodRow({ period, chains, fees, onEdit }: PeriodRowProps) {
         <SelectField
           label="Chain"
           value={String(period.chain_id)}
-          options={chains.map((c) => ({ value: String(c.id), label: c.name }))}
+          options={chainOptions(chains)}
           onChange={(e) => onEdit({ chain_id: Number(e.target.value) })}
         />
         <MoneyField label="Monthly price" cents={period.amount} onCommit={(amount) => onEdit({ amount })} className="" />
@@ -114,7 +109,7 @@ function PeriodRow({ period, chains, fees, onEdit }: PeriodRowProps) {
         <RadioGroup
           label="Paid with"
           value={period.payment_source === 'bank' ? 'bank' : 'gift_card'}
-          options={PAID}
+          options={PAID_FROM}
           onChange={(payment_source) => onEdit({ payment_source })}
         />
       </div>

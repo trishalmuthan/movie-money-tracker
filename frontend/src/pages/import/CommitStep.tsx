@@ -1,6 +1,7 @@
 import { errorMessage } from '../../api/errors'
 import { useCommitImport, type ImportChoices, type ImportFile, type ImportProposal } from '../../api/imports'
 import { primaryButton } from '../../components/buttons'
+import { ErrorText } from '../../components/ErrorText'
 import { formatCents } from '../../lib/money'
 import { Step } from './Step'
 
@@ -50,9 +51,7 @@ export function CommitStep({ files, choices, proposal }: CommitStepProps) {
       )}
 
       {commit.isError && (
-        <p role="alert" className="mt-4 text-warn">
-          {errorMessage(commit.error)}
-        </p>
+        <ErrorText className="mt-4">{errorMessage(commit.error)}</ErrorText>
       )}
       <button
         type="button"

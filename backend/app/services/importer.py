@@ -9,14 +9,8 @@ from sqlalchemy.orm import Session
 from app.db import models
 from app.domain import types as domain
 from app.domain.fees import month_key
-from app.domain.import_proposal import (
-    Choices,
-    Existing,
-    ExistingPlan,
-    Proposal,
-    SheetFile,
-    build_proposal,
-)
+from app.domain.import_proposal import build_proposal
+from app.domain.import_types import Choices, Existing, ExistingPlan, Proposal, SheetFile
 from app.services.fees import ensure_fee_charges
 
 

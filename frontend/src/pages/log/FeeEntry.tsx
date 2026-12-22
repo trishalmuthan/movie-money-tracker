@@ -2,20 +2,15 @@ import { useState, type FormEvent } from 'react'
 import { useChains } from '../../api/chains'
 import { errorMessage, fieldErrors } from '../../api/errors'
 import { useFee, useResetFee, useSaveFee, type Fee } from '../../api/fees'
-import { primaryButton, quietButton, secondaryButton } from '../../components/buttons'
+import { secondaryButton } from '../../components/buttons'
 import { Field } from '../../components/Field'
 import { LoadMessage } from '../../components/LoadProblem'
 import { RadioGroup } from '../../components/RadioGroup'
 import { monthLabel, shortDate } from '../../lib/dates'
-import { formatCents, parseDollars } from '../../lib/money'
+import { centsToField, tryCents } from '../../lib/money'
+import { PAID_FROM, type PaidFrom } from '../../lib/payment'
+import { EntryFooter } from './EntryFooter'
 import type { EntryProps } from './LogPopup'
-
-type Source = 'gift_card' | 'bank'
-
-const SOURCES: { value: Source; label: string }[] = [
-  { value: 'gift_card', label: 'Gift card' },
-  { value: 'bank', label: 'Bank' },
-]
 
 /** The form for one month's subscription fee. Fees come from a plan, so there are no new ones here. */
 export function FeeEntry({ id, onSaved, onCancel }: EntryProps) {
@@ -43,18 +38,13 @@ type FeeFormProps = { fee: Fee } & Pick<EntryProps, 'onSaved' | 'onCancel'>
 function FeeForm({ fee, onSaved, onCancel }: FeeFormProps) {
   const save = useSaveFee(fee.id)
   const reset = useResetFee(fee.id)
-  const [amount, setAmount] = useState(formatCents(fee.amount).replace('$', ''))
-  const [source, setSource] = useState<Source>(fee.payment_source === 'bank' ? 'bank' : 'gift_card')
+  const [amount, setAmount] = useState(centsToField(fee.amount))
+  const [source, setSource] = useState<PaidFrom>(fee.payment_source === 'bank' ? 'bank' : 'gift_card')
   const [errors, setErrors] = useState<Errors>({})
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    let cents: number | undefined
-    try {
-      cents = parseDollars(amount)
-    } catch {
-      cents = undefined
-    }
+    const cents = tryCents(amount)
     if (cents === undefined || cents < 0) {
       setErrors({ amount: 'Enter an amount like 12.99, or 0 for a skipped month' })
       return
@@ -102,19 +92,16 @@ function FeeForm({ fee, onSaved, onCancel }: FeeFormProps) {
       <RadioGroup
         label="Paid with"
         value={source}
-        options={SOURCES}
+        options={PAID_FROM}
         onChange={setSource}
         error={errors.source}
       />
-      {errors.form && (
-        <p role="alert" className="text-sm text-warn">
-          {errors.form}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className={primaryButton} disabled={save.isPending}>
-          Save changes
-        </button>
+      <EntryFooter
+        error={errors.form}
+        submitLabel="Save changes"
+        busy={save.isPending}
+        onCancel={onCancel}
+      >
         {fee.is_overridden && (
           <button
             type="button"
@@ -125,10 +112,7 @@ function FeeForm({ fee, onSaved, onCancel }: FeeFormProps) {
             Reset to plan
           </button>
         )}
-        <button type="button" className={quietButton} onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
+      </EntryFooter>
     </form>
   )
 }

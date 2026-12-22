@@ -1,6 +1,7 @@
 import { useBadges } from '../api/badges'
 import { errorMessage } from '../api/errors'
 import { Coin } from '../components/Coin'
+import { ErrorText } from '../components/ErrorText'
 import { earnedOf, toCome, type Badge } from '../lib/badges'
 import { longDate, monthLabel } from '../lib/dates'
 
@@ -9,9 +10,7 @@ export function BadgesPage() {
   const { badges, error } = useBadges()
   if (error) {
     return (
-      <p role="alert" className="text-warn">
-        {errorMessage(error)}
-      </p>
+      <ErrorText>{errorMessage(error)}</ErrorText>
     )
   }
   if (!badges) return <p className="text-dim">Loading…</p>

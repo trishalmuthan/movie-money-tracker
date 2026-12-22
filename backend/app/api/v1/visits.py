@@ -15,7 +15,8 @@ from app.api.deps import (
     reject_future,
     require_chain,
 )
-from app.api.v1.films import poster_url
+from app.api.film_result import poster_url
+from app.api.v1.fields import Note
 from app.db import models
 from app.domain.types import PaymentSource
 from app.services.films import fetch_missing_details, find_film
@@ -23,7 +24,6 @@ from app.services.films import fetch_missing_details, find_film
 router = APIRouter(prefix="/visits", tags=["visits"])
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 
 
 class VisitIn(BaseModel):
@@ -70,7 +70,7 @@ def _out(visit: models.Visit) -> VisitOut:
 
 @router.get("", response_model=list[VisitOut])
 def list_visits(session: SessionDep, chain_id: int | None = None) -> list[VisitOut]:
-    stmt = select(models.Visit).order_by(models.Visit.date.desc(), models.Visit.id.desc())
+    stmt = select(models.Visit).order_by(*models.NEWEST_FIRST)
     if chain_id is not None:
         stmt = stmt.where(models.Visit.chain_id == chain_id)
     return [_out(visit) for visit in session.scalars(stmt)]

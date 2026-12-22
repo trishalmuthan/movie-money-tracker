@@ -1,14 +1,15 @@
 import { Link } from 'react-router'
 import { ApiError, errorMessage } from '../api/errors'
+import { ErrorText } from './ErrorText'
 import { Page } from './Page'
 
 /** Why something can't be loaded: missing (404) or unreachable. */
 export function LoadMessage({ what, error }: { what: string; error: unknown }) {
   const missing = error instanceof ApiError && error.status === 404
   return (
-    <p role="alert" className="text-warn">
+    <ErrorText>
       {missing ? `This ${what} doesn't exist. It may have been deleted.` : errorMessage(error)}
-    </p>
+    </ErrorText>
   )
 }
 

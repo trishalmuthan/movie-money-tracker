@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.deps import NowDep, PosterDirDep, SessionDep, TmdbDep
-from app.api.v1.films import poster_url
+from app.api.film_result import poster_url
 from app.db import models
 from app.domain.films import Person, Role
 from app.domain.people import Regular, regulars
@@ -38,9 +38,8 @@ class PeopleOut(BaseModel):
 
 @router.get("", response_model=PeopleOut)
 def get_people(session: SessionDep) -> PeopleOut:
-    newest_first = (models.Visit.date.desc(), models.Visit.id.desc())
     latest: dict[int, models.Visit] = {}
-    for visit in session.scalars(select(models.Visit).order_by(*newest_first)):
+    for visit in session.scalars(select(models.Visit).order_by(*models.NEWEST_FIRST)):
         if visit.film is not None:
             latest.setdefault(visit.film.tmdb_id, visit)
     casts = [

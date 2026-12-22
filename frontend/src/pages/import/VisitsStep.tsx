@@ -1,21 +1,17 @@
 import type { Chain } from '../../api/chains'
 import type { ImportChoices, ImportProposal } from '../../api/imports'
+import { ErrorText } from '../../components/ErrorText'
 import { RadioGroup } from '../../components/RadioGroup'
 import { shortDate } from '../../lib/dates'
 import { withRowChoice } from '../../lib/importChoices'
 import { formatCents } from '../../lib/money'
+import { PAID_FROM, type PaidFrom } from '../../lib/payment'
 import { MoneyField } from './MoneyField'
 import { Step } from './Step'
 import { blockerFor, chainName } from './review'
 
 type Visit = ImportProposal['visits'][number]
 type Credit = ImportProposal['credits'][number]
-type Paid = 'gift_card' | 'bank'
-
-const PAID: { value: Paid; label: string }[] = [
-  { value: 'gift_card', label: 'Gift card' },
-  { value: 'bank', label: 'Bank' },
-]
 
 type VisitsStepProps = {
   chains: Chain[]
@@ -103,20 +99,18 @@ function VisitRow({ visit, chain, blocker, onChoose }: VisitRowProps) {
         <RadioGroup
           label="Paid with"
           value={visit.payment_source === 'bank' ? 'bank' : 'gift_card'}
-          options={PAID}
+          options={PAID_FROM}
           onChange={(source) => onChoose({ payment_source: source })}
         />
       </div>
       {blocker && (
-        <p role="alert" className="mt-2 text-sm text-warn">
-          {blocker}
-        </p>
+        <ErrorText className="mt-2 text-sm">{blocker}</ErrorText>
       )}
     </li>
   )
 }
 
-function RefundRow({ credit, title, onChoose }: { credit: Credit; title: string; onChoose: (destination: Paid) => void }) {
+function RefundRow({ credit, title, onChoose }: { credit: Credit; title: string; onChoose: (destination: PaidFrom) => void }) {
   return (
     <li aria-label={`Refund for ${title}`} className="py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -127,7 +121,7 @@ function RefundRow({ credit, title, onChoose }: { credit: Credit; title: string;
         <p className="money text-xl">-{formatCents(credit.amount)}</p>
       </div>
       <div className="mt-3">
-        <RadioGroup label="Refunded to" value={credit.destination} options={PAID} onChange={onChoose} />
+        <RadioGroup label="Refunded to" value={credit.destination} options={PAID_FROM} onChange={onChoose} />
       </div>
     </li>
   )

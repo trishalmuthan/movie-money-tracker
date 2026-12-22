@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Chain } from '../../api/chains'
+import { chainOptions, type Chain } from '../../api/chains'
 import type { ImportChoices, ImportProposal, RowKey } from '../../api/imports'
 import { secondaryButton } from '../../components/buttons'
 import { SelectField } from '../../components/SelectField'
@@ -69,7 +69,7 @@ function CardRow({ card, chains, blocker, onChoose }: CardRowProps) {
         <SelectField
           label="Chain"
           value=""
-          options={[{ value: '', label: 'Choose a chain' }, ...chains.map((c) => ({ value: String(c.id), label: c.name }))]}
+          options={[{ value: '', label: 'Choose a chain' }, ...chainOptions(chains)]}
           onChange={(e) => e.target.value && onChoose(card.key, { chain_id: Number(e.target.value) })}
         />
       )}

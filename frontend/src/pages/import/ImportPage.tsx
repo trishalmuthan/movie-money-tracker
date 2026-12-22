@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useChains, type Chain } from '../../api/chains'
 import { errorMessage } from '../../api/errors'
 import { useImportPreview, useImportStatus, type ImportChoices, type ImportFile } from '../../api/imports'
+import { ErrorText } from '../../components/ErrorText'
 import { LoadProblem, NeedsChain } from '../../components/LoadProblem'
 import { Page } from '../../components/Page'
 import { todayIso } from '../../lib/dates'
@@ -67,9 +68,7 @@ function ImportFlow({ chains }: { chains: Chain[] }) {
         <>
           <RulesStep chains={chains} choices={choices} onChange={setChoices} />
           {preview.isError && (
-            <p role="alert" className="text-warn">
-              {errorMessage(preview.error)}
-            </p>
+            <ErrorText>{errorMessage(preview.error)}</ErrorText>
           )}
           {preview.data && (
             <>

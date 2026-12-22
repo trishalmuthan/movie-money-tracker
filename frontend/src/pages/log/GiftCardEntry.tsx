@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useChains, type Chain } from '../../api/chains'
+import { chainOptions, useChains, type Chain } from '../../api/chains'
 import { fieldErrors } from '../../api/errors'
 import {
   useGiftCard,
@@ -8,12 +8,12 @@ import {
   type GiftCard,
   type GiftCardInput,
 } from '../../api/giftCards'
-import { primaryButton, quietButton } from '../../components/buttons'
 import { Field } from '../../components/Field'
 import { LoadMessage, NeedsChainMessage } from '../../components/LoadProblem'
 import { SelectField } from '../../components/SelectField'
 import { todayIso } from '../../lib/dates'
-import { discountPercent, formatCents, parseDollars } from '../../lib/money'
+import { centsToField, discountPercent, formatCents, tryPositiveCents } from '../../lib/money'
+import { EntryFooter } from './EntryFooter'
 import type { EntryProps } from './LogPopup'
 
 /** The form for a gift card you bought. */
@@ -53,16 +53,6 @@ const API_FIELDS: Record<string, FieldName> = {
   note: 'note',
 }
 
-const dollars = (cents: number) => formatCents(cents).replace('$', '')
-
-function tryPositiveCents(text: string): number | undefined {
-  try {
-    const cents = parseDollars(text)
-    return cents > 0 ? cents : undefined
-  } catch {
-    return undefined
-  }
-}
 
 type GiftCardFormProps = EntryProps & {
   chains: Chain[]
@@ -82,8 +72,8 @@ function GiftCardForm({
   const save = useSaveGiftCard(id)
   const [chainId, setChainId] = useState(String(card?.chain_id ?? defaultChainId))
   const [date, setDate] = useState(card?.date ?? todayIso())
-  const [paid, setPaid] = useState(card ? dollars(card.price_paid) : '')
-  const [face, setFace] = useState(card ? dollars(card.face_value) : '')
+  const [paid, setPaid] = useState(card ? centsToField(card.price_paid) : '')
+  const [face, setFace] = useState(card ? centsToField(card.face_value) : '')
   const [note, setNote] = useState(card?.note ?? '')
   const [errors, setErrors] = useState<Errors>({})
 
@@ -123,7 +113,7 @@ function GiftCardForm({
           label="Chain"
           value={chainId}
           onChange={(e) => setChainId(e.target.value)}
-          options={chains.map((c) => ({ value: String(c.id), label: c.name }))}
+          options={chainOptions(chains)}
           error={errors.chain}
         />
         <Field
@@ -183,19 +173,12 @@ function GiftCardForm({
         maxLength={200}
         placeholder="Where you bought it"
       />
-      {errors.form && (
-        <p role="alert" className="text-sm text-warn">
-          {errors.form}
-        </p>
-      )}
-      <div className="flex items-center gap-3">
-        <button type="submit" className={primaryButton} disabled={save.isPending}>
-          {id === undefined ? 'Save gift card' : 'Save changes'}
-        </button>
-        <button type="button" className={quietButton} onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
+      <EntryFooter
+        error={errors.form}
+        submitLabel={id === undefined ? 'Save gift card' : 'Save changes'}
+        busy={save.isPending}
+        onCancel={onCancel}
+      />
     </form>
   )
 }

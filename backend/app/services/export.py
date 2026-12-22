@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.db import models
 from app.domain.money import Cents
-from app.services.fees import ensure_fee_charges
+from app.services.fees import charges_with_chains, ensure_fee_charges
 
 SOURCES = {"free": "Free", "gift_card": "Gift card", "bank": "Bank"}
 
@@ -20,11 +20,6 @@ def export_zip(session: Session, today: dt.date) -> bytes:
     ensure_fee_charges(session, today)
     session.commit()
     chains = {chain.id: chain.name for chain in session.scalars(select(models.Chain))}
-    fees = session.execute(
-        select(models.FeeCharge, models.SubscriptionPlan.chain_id)
-        .join(models.SubscriptionPlan)
-        .order_by(models.FeeCharge.date)
-    )
     files = {
         "visits.csv": _csv(
             ("Date", "Film", "Chain", "My ticket", "Guests", "Guest tickets", "Paid with", "Note"),
@@ -57,7 +52,7 @@ def export_zip(session: Session, today: dt.date) -> bytes:
             ("Date", "Chain", "Amount", "Paid with"),
             (
                 (f.date, chains[chain_id], _dollars(f.amount), SOURCES[f.payment_source])
-                for f, chain_id in fees
+                for f, chain_id in charges_with_chains(session)
             ),
         ),
         "refunds.csv": _csv(

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useChains, type Chain } from '../../api/chains'
+import { chainOptions, useChains, type Chain } from '../../api/chains'
 import { fieldErrors } from '../../api/errors'
 import { useInTheaters } from '../../api/films'
 import {
@@ -10,24 +10,24 @@ import {
   type Visit,
   type VisitInput,
 } from '../../api/visits'
-import { primaryButton, quietButton } from '../../components/buttons'
 import { Field } from '../../components/Field'
 import { FilmField, type PickedFilm } from '../../components/FilmField'
 import { LoadMessage, NeedsChainMessage } from '../../components/LoadProblem'
 import { RadioGroup } from '../../components/RadioGroup'
 import { SelectField } from '../../components/SelectField'
 import { shortDate, todayIso } from '../../lib/dates'
-import { formatCents, parseDollars } from '../../lib/money'
+import { centsToField, formatCents, tryCents } from '../../lib/money'
+import { PAID_FROM } from '../../lib/payment'
 import { plural } from '../../lib/plural'
+import { EntryFooter } from './EntryFooter'
 import type { EntryProps } from './LogPopup'
 
 const PAYMENT_OPTIONS: { value: PaymentSource; label: string }[] = [
   { value: 'free', label: 'Free' },
-  { value: 'gift_card', label: 'Gift card' },
-  { value: 'bank', label: 'Bank' },
+  ...PAID_FROM,
 ]
 
-/** The form for logging a movie, or editing one. */
+/** The form for a trip to the theater. */
 export function VisitEntry({ id, againId, pickId, ...form }: EntryProps) {
   const chains = useChains()
   const visits = useVisits()
@@ -73,16 +73,6 @@ const API_FIELDS: Record<string, Exclude<keyof Errors, 'form'>> = {
   note: 'note',
 }
 
-const dollars = (cents: number) => formatCents(cents).replace('$', '')
-
-/** Cents for a cost field, or undefined while it doesn't parse. */
-function tryCents(text: string): number | undefined {
-  try {
-    return parseDollars(text)
-  } catch {
-    return undefined
-  }
-}
 
 /** Where the filled-in guests and prices came from, so they're never a surprise. */
 function describeLast(last: Visit): string {
@@ -122,9 +112,9 @@ function VisitForm({
   const [film, setFilm] = useState<PickedFilm | null>(
     filmFrom?.tmdb_id ? { tmdb_id: filmFrom.tmdb_id, poster_url: filmFrom.poster_url } : null,
   )
-  const [myCost, setMyCost] = useState(dollars(usual?.my_cost ?? 0))
+  const [myCost, setMyCost] = useState(centsToField(usual?.my_cost ?? 0))
   const [guests, setGuests] = useState(String(usual?.guest_count ?? 0))
-  const [guestCost, setGuestCost] = useState(dollars(usual?.guest_cost ?? 0))
+  const [guestCost, setGuestCost] = useState(centsToField(usual?.guest_cost ?? 0))
   const [note, setNote] = useState(visit?.note ?? '')
   const [copied, setCopied] = useState(
     !visit && last !== undefined && last.my_cost + last.guest_cost + last.guest_count > 0,
@@ -137,12 +127,13 @@ function VisitForm({
   const [errors, setErrors] = useState<Errors>({})
 
   const total = (tryCents(myCost) ?? 0) + (tryCents(guestCost) ?? 0)
-  const source: PaymentSource = chosenSource ?? (total === 0 ? 'free' : copied && last?.payment_source === 'gift_card' ? 'gift_card' : 'bank')
+  const usualSource = copied && last?.payment_source === 'gift_card' ? 'gift_card' : 'bank'
+  const source: PaymentSource = chosenSource ?? (total === 0 ? 'free' : usualSource)
 
   function startBlank() {
-    setMyCost(dollars(0))
+    setMyCost(centsToField(0))
     setGuests('0')
-    setGuestCost(dollars(0))
+    setGuestCost(centsToField(0))
     setCopied(false)
   }
 
@@ -217,7 +208,7 @@ function VisitForm({
           label="Chain"
           value={chainId}
           onChange={(e) => setChainId(e.target.value)}
-          options={chains.map((c) => ({ value: String(c.id), label: c.name }))}
+          options={chainOptions(chains)}
           error={errors.chain}
         />
       </div>
@@ -273,19 +264,12 @@ function VisitForm({
         error={errors.note}
         maxLength={200}
       />
-      {errors.form && (
-        <p role="alert" className="text-sm text-warn">
-          {errors.form}
-        </p>
-      )}
-      <div className="flex items-center gap-3">
-        <button type="submit" className={primaryButton} disabled={save.isPending}>
-          {id === undefined ? 'Save visit' : 'Save changes'}
-        </button>
-        <button type="button" className={quietButton} onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
+      <EntryFooter
+        error={errors.form}
+        submitLabel={id === undefined ? 'Save visit' : 'Save changes'}
+        busy={save.isPending}
+        onCancel={onCancel}
+      />
     </form>
   )
 }

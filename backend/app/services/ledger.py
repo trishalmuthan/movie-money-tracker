@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import models
 from app.domain import types as domain
-from app.services.fees import ensure_fee_charges
+from app.services.fees import charges_with_chains, ensure_fee_charges
 
 
 def load_ledger(session: Session, today: dt.date) -> domain.Ledger:
@@ -25,11 +25,7 @@ def load_ledger(session: Session, today: dt.date) -> domain.Ledger:
         ),
         fees=tuple(
             domain.FeeCharge(f.id, chain_id, f.date, f.amount, f.payment_source)
-            for f, chain_id in session.execute(
-                select(models.FeeCharge, models.SubscriptionPlan.chain_id).join(
-                    models.SubscriptionPlan
-                )
-            )
+            for f, chain_id in charges_with_chains(session)
         ),
         visits=tuple(
             domain.Visit(

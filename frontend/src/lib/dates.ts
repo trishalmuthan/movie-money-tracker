@@ -2,6 +2,10 @@
  * Today's date as YYYY-MM-DD in the viewer's own time zone.
  * (Date.toISOString() is UTC, which turns a late-evening visit into "tomorrow".)
  */
+/** The years some dates fall in, newest first: ["2026", "2025"]. */
+export const yearsOf = (dates: Iterable<string>): string[] =>
+  [...new Set([...dates].map((day) => day.slice(0, 4)))].toSorted().toReversed()
+
 export function todayIso(): string {
   const now = new Date()
   const month = String(now.getMonth() + 1).padStart(2, '0')

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import SessionDep, TodayDep, field_error
 from app.db import models
-from app.domain import import_proposal as ip
+from app.domain import import_types as ip
 from app.domain.types import CreditDestination, PaymentSource
 from app.services import importer
 

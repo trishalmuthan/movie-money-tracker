@@ -9,6 +9,7 @@ import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
 import { quietButton, secondaryButton } from './buttons'
 import { DeleteButton } from './DeleteButton'
+import { ErrorText } from './ErrorText'
 import { SidePanel } from './Overlay'
 import { Poster } from './Poster'
 
@@ -36,9 +37,7 @@ function OpenPanel({ visitId, onVisit }: OpenPanelProps) {
     <SidePanel title={film?.title ?? 'Film'} hideTitle onClosed={() => onVisit(null)}>
       {() =>
         films.isError ? (
-          <p role="alert" className="p-6 pr-14 text-warn">
-            {errorMessage(films.error)}
-          </p>
+          <ErrorText className="p-6 pr-14">{errorMessage(films.error)}</ErrorText>
         ) : film ? (
           <FilmDetails film={film} visitId={visitId} onVisit={onVisit} />
         ) : (

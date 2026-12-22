@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { discountPercent, formatCents, formatDollars, parseDollars } from './money'
+import {
+  centsToField,
+  discountPercent,
+  formatCents,
+  formatDollars,
+  parseDollars,
+  tryCents,
+  tryPositiveCents,
+} from './money'
 
 // Same cases as backend/tests/domain/test_money.py, so both sides agree on every input.
 describe('parseDollars', () => {
@@ -23,6 +31,21 @@ describe('parseDollars', () => {
       expect(() => parseDollars(text)).toThrow(/Not a dollar amount/)
     },
   )
+})
+
+describe('fields', () => {
+  it('reads what is typed without throwing', () => {
+    expect(tryCents('-7.17')).toBe(-717)
+    expect(tryCents('7.')).toBeUndefined()
+    expect(tryPositiveCents('0.01')).toBe(1)
+    expect(tryPositiveCents('0')).toBeUndefined()
+    expect(tryPositiveCents('-5')).toBeUndefined()
+  })
+
+  it('shows an amount that can be read back', () => {
+    expect(centsToField(123456)).toBe('1,234.56')
+    expect(tryCents(centsToField(123456))).toBe(123456)
+  })
 })
 
 describe('formatCents', () => {
