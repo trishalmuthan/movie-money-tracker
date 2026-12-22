@@ -25,6 +25,7 @@ beforeEach(() => {
     'GET /api/v1/gift-cards': () => [],
     'GET /api/v1/activity': () => [],
     'GET /api/v1/films': () => [],
+    'GET /api/v1/break-even': () => [],
     'GET /api/v1/dashboard': () => DASHBOARD,
   })
 })

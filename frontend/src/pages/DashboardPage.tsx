@@ -11,6 +11,7 @@ import { formatCents } from '../lib/money'
 import { plural } from '../lib/plural'
 import { outgoing, spendingParts } from '../lib/spending'
 import { MonthChart } from './MonthChart'
+import { PlanPayoff } from './PlanPayoff'
 
 const TITLE = 'Dashboard'
 const ALL = 'all'
@@ -110,6 +111,9 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
           label={allTime ? 'Spent, all time' : `Spent in ${year.year}${ongoing ? ' so far' : ''}`}
           picker={picker}
         />
+      </div>
+      <div className="mt-8">
+        <PlanPayoff year={allTime ? null : year.year} />
       </div>
       <MonthChart key={allTime ? ALL : year.year} months={months} movies={figures.movies} />
       <Comparisons figures={figures} before={before} />

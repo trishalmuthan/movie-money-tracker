@@ -19,7 +19,8 @@ const ACTIVITY = [
 ]
 
 function show(data: Dashboard = DASHBOARD, path = '/') {
-  mockApi({ 'GET /api/v1/dashboard': () => data, 'GET /api/v1/activity': () => ACTIVITY })
+  mockApi({ 'GET /api/v1/break-even': () => [],
+ 'GET /api/v1/dashboard': () => data, 'GET /api/v1/activity': () => ACTIVITY })
   return renderRoutes([{ path: '/', element: <DashboardPage /> }], path)
 }
 

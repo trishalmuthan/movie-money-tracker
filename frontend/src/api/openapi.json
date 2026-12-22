@@ -1691,6 +1691,32 @@
           }
         }
       }
+    },
+    "/api/v1/break-even": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Break Even",
+        "description": "Every subscription month, newest first.",
+        "operationId": "get_break_even_api_v1_break_even_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanMonthOut"
+                  },
+                  "type": "array",
+                  "title": "Response Get Break Even Api V1 Break Even Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3398,6 +3424,60 @@
           "payment_source"
         ],
         "title": "PlanIn"
+      },
+      "PlanMonthOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "chain_id": {
+            "type": "integer",
+            "title": "Chain Id"
+          },
+          "chain_name": {
+            "type": "string",
+            "title": "Chain Name"
+          },
+          "fee": {
+            "type": "integer",
+            "title": "Fee"
+          },
+          "ticket_price": {
+            "type": "integer",
+            "title": "Ticket Price"
+          },
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          },
+          "worth": {
+            "type": "integer",
+            "title": "Worth"
+          },
+          "more_needed": {
+            "type": "integer",
+            "title": "More Needed"
+          },
+          "ongoing": {
+            "type": "boolean",
+            "title": "Ongoing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "chain_id",
+          "chain_name",
+          "fee",
+          "ticket_price",
+          "movies",
+          "worth",
+          "more_needed",
+          "ongoing"
+        ],
+        "title": "PlanMonthOut",
+        "description": "A subscription month: its fee against the tickets it replaced."
       },
       "PlanOut": {
         "properties": {
