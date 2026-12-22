@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 import httpx2
 
-from app.domain.films import FilmInfo
+from app.domain.films import FilmDetails, FilmInfo
 
 API = "https://api.themoviedb.org/3"
 ATTEMPTS = 3
@@ -120,4 +120,12 @@ def _film(item: dict[str, Any]) -> FilmInfo:
         title=str(item["title"]),
         release_date=dt.date.fromisoformat(released) if released else None,
         poster_path=poster if _POSTER_PATH.fullmatch(poster) else None,
+        details=_details(item) if "runtime" in item else None,
+    )
+
+
+def _details(item: dict[str, Any]) -> FilmDetails:
+    return FilmDetails(
+        runtime=int(item["runtime"] or 0) or None,  # TMDB says 0 when it doesn't know
+        genres=tuple(str(genre["name"]) for genre in item.get("genres") or ()),
     )

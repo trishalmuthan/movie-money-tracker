@@ -29,6 +29,8 @@ def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) ->
             "title": "Night Harbor",
             "year": 2026,
             "poster_url": "/api/v1/films/posters/101",
+            "runtime": 101,
+            "genres": ["Drama"],
             "visits": 2,
             "my_cost": 650,
             "guest_tickets": 3,

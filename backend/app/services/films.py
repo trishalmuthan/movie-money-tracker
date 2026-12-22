@@ -5,9 +5,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.dialects.sqlite import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.db import models
 from app.domain.films import FilmInfo
@@ -29,12 +29,18 @@ def search(session: Session, tmdb: TmdbClient, query: str, now: dt.datetime) -> 
 
 def store(session: Session, info: FilmInfo, now: dt.datetime) -> None:
     """Insert or update in one statement: two searches may store the same film at once."""
-    details = {
+    details: dict[str, object] = {
         "title": info.title[:500],
         "release_date": info.release_date,
         "poster_path": info.poster_path,
         "fetched_at": now,
     }
+    if info.details is not None:
+        details |= {
+            "runtime": info.details.runtime,
+            "genres": list(info.details.genres),
+            "details_at": now,
+        }
     session.execute(
         insert(models.Film)
         .values(tmdb_id=info.tmdb_id, **details)
@@ -91,14 +97,24 @@ def poster_file(
 
 def refresh_all(session: Session, tmdb: TmdbClient, folder: Path, now: dt.datetime) -> None:
     """Refresh what's getting old, and drop what's too old to keep."""
+    old = now - REFRESH_AFTER
     stale = session.scalars(
-        select(models.Film).where(models.Film.fetched_at <= now - REFRESH_AFTER)
+        select(models.Film)
+        .where(
+            or_(
+                models.Film.fetched_at <= old,
+                models.Film.details_at <= old,
+                models.Film.details_at.is_(None),
+            )
+        )
+        .execution_options(populate_existing=True)
     ).all()
     seen = set(session.scalars(select(models.Visit.film_id).distinct()))
     reachable = True
     for film in stale:
         if film.id not in seen:  # only ever a search result
-            session.delete(film)
+            if film.fetched_at <= old:
+                session.delete(film)
             continue
         info = None
         if reachable:
@@ -115,6 +131,26 @@ def refresh_all(session: Session, tmdb: TmdbClient, folder: Path, now: dt.dateti
     _remove_expired_files(folder, now)
 
 
+def fetch_missing_details(
+    sessions: sessionmaker[Session], tmdb: TmdbClient, now: dt.datetime
+) -> None:
+    """Get the runtime and genres of films you've just logged. Run it after replying."""
+    with sessions() as session:
+        missing = session.scalars(
+            select(models.Film.tmdb_id)
+            .where(models.Film.details_at.is_(None))
+            .where(models.Film.id.in_(select(models.Visit.film_id)))
+        ).all()
+        for tmdb_id in missing:
+            try:
+                info = tmdb.film(tmdb_id)
+            except TmdbUnavailable:
+                return  # the next start tries again
+            if info is not None:
+                store(session, info, now)
+                session.commit()
+
+
 def _cached(session: Session, tmdb_id: int) -> models.Film | None:
     return session.scalars(
         select(models.Film)
@@ -127,6 +163,8 @@ def _expire(film: models.Film, now: dt.datetime) -> None:
     """Past the limit, keep only which film it is, so it can be fetched again."""
     if now - film.fetched_at >= EXPIRE_AFTER:
         film.title = film.release_date = film.poster_path = None
+    if film.details_at is not None and now - film.details_at >= EXPIRE_AFTER:
+        film.runtime = film.genres = film.details_at = None
 
 
 def _age(file: Path, now: dt.datetime) -> dt.timedelta | None:
