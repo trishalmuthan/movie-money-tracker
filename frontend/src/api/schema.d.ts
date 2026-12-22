@@ -565,6 +565,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get People */
+        get: operations["get_people_api_v1_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{tmdb_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Photo */
+        get: operations["get_photo_api_v1_people__tmdb_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1174,6 +1208,36 @@ export interface components {
          * @enum {string}
          */
         PaymentSource: "gift_card" | "bank" | "free";
+        /**
+         * PeopleOut
+         * @description People in at least two films you've seen, most films first.
+         */
+        PeopleOut: {
+            /** Actors */
+            actors: components["schemas"]["PersonOut"][];
+            /** Directors */
+            directors: components["schemas"]["PersonOut"][];
+        };
+        /** PersonFilm */
+        PersonFilm: {
+            /** Visit Id */
+            visit_id: number;
+            /** Title */
+            title: string;
+            /** Poster Url */
+            poster_url: string | null;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Name */
+            name: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Films */
+            films: components["schemas"]["PersonFilm"][];
+        };
         /** PlanIn */
         PlanIn: {
             /** Chain Id */
@@ -2854,6 +2918,55 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_people_api_v1_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeopleOut"];
+                };
+            };
+        };
+    };
+    get_photo_api_v1_people__tmdb_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tmdb_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

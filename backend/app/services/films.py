@@ -3,6 +3,8 @@
 import datetime as dt
 import os
 import tempfile
+from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 
 from sqlalchemy import or_, select
@@ -39,6 +41,7 @@ def store(session: Session, info: FilmInfo, now: dt.datetime) -> None:
         details |= {
             "runtime": info.details.runtime,
             "genres": list(info.details.genres),
+            "people": [asdict(person) for person in info.details.people],
             "details_at": now,
         }
     session.execute(
@@ -78,12 +81,29 @@ def poster_file(
     if film is None or film.poster_path is None:
         _remove_expired_files(folder, now)
         return None
-    file = folder / film.poster_path.lstrip("/")
+    return _image_file(tmdb.poster, folder, film.poster_path, now)
+
+
+def photo_file(
+    session: Session, tmdb: TmdbClient, folder: Path, person_id: int, now: dt.datetime
+) -> Path | None:
+    """The local file of a photo of someone in a film you've seen."""
+    everyone = session.scalars(select(models.Film.people).where(models.Film.people.is_not(None)))
+    for person in (person for people in everyone for person in people or ()):
+        if person["tmdb_id"] == person_id and person["photo_path"]:
+            return _image_file(tmdb.photo, folder, person["photo_path"], now)
+    return None
+
+
+def _image_file(
+    fetch: Callable[[str], bytes | None], folder: Path, path: str, now: dt.datetime
+) -> Path | None:
+    file = folder / path.lstrip("/")
     age = _age(file, now)
     if age is not None and age < REFRESH_AFTER:
         return file
     try:
-        image = tmdb.poster(film.poster_path)
+        image = fetch(path)
     except TmdbUnavailable:
         image = None
     if image is not None:
@@ -163,8 +183,8 @@ def _expire(film: models.Film, now: dt.datetime) -> None:
     """Past the limit, keep only which film it is, so it can be fetched again."""
     if now - film.fetched_at >= EXPIRE_AFTER:
         film.title = film.release_date = film.poster_path = None
-    if film.details_at is not None and now - film.details_at >= EXPIRE_AFTER:
-        film.runtime = film.genres = film.details_at = None
+    if now - (film.details_at or film.fetched_at) >= EXPIRE_AFTER:
+        film.runtime = film.genres = film.people = film.details_at = None
 
 
 def _age(file: Path, now: dt.datetime) -> dt.timedelta | None:

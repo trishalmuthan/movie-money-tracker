@@ -36,11 +36,12 @@ const SHORTS = {
 
 const NO_FACTS: Facts = { movies: 0, timed_movies: 0, minutes: 0, cost_per_hour: null, longest: null, genres: [] }
 
-function show(films: FilmSeen[], { path = '/films', unmatched = 0, facts = NO_FACTS } = {}) {
+function show(films: FilmSeen[], { path = '/films', unmatched = 0, facts = NO_FACTS, people = { actors: [], directors: [] } as object } = {}) {
   let current = films
   const api = mockApi({
     'GET /api/v1/films': () => current,
     'GET /api/v1/facts': () => facts,
+    'GET /api/v1/people': () => people,
     'GET /api/v1/films/match': () => ({ unmatched, has_key: true }),
     'GET /api/v1/chains': () => [{ id: 1, name: 'Rialto', standard_ticket_price: 1300 }],
     'DELETE /api/v1/visits/:id': ({ params }) => {
@@ -144,6 +145,27 @@ describe('Films', () => {
     await user.click(screen.getByRole('radio', { name: 'Posters' }))
     expect(router.state.location.search).toBe('')
     expect(screen.getByRole('list', { name: 'Films' })).toBeInTheDocument()
+  })
+
+  it('shows who you keep seeing, with the films you saw them in', async () => {
+    const films = [
+      { visit_id: 7, title: 'Night Harbor', poster_url: null },
+      { visit_id: 3, title: 'Paper Moons', poster_url: null },
+    ]
+    const ana = { tmdb_id: 1, name: 'Ana Reyes', photo_url: null, films }
+    show([HARBOR, MOONS], { path: '/films?view=people', people: { actors: [ana], directors: [] } })
+    const user = userEvent.setup()
+    const actors = await screen.findByRole('list', { name: 'Actors' })
+    expect(within(actors).getByRole('heading', { name: 'Ana Reyes' })).toBeInTheDocument()
+    expect(within(actors).getByText('2 films')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Directors' })).not.toBeInTheDocument()
+    await user.click(within(actors).getByRole('link', { name: 'Paper Moons' }))
+    expect(await screen.findByRole('dialog', { name: 'Paper Moons' })).toBeInTheDocument()
+  })
+
+  it('says when there are no regulars yet', async () => {
+    show([HARBOR], { path: '/films?view=people' })
+    expect(await screen.findByText(/Nobody yet/)).toBeInTheDocument()
   })
 
   it('offers matching while visits have no film', async () => {
