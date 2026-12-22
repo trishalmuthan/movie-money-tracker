@@ -9,6 +9,11 @@ export function todayIso(): string {
   return `${now.getFullYear()}-${month}-${day}`
 }
 
+/** Whether `year` is the one we're in, so its figures are "so far". */
+export function isCurrentYear(year: number): boolean {
+  return String(year) === todayIso().slice(0, 4)
+}
+
 /** "2026-02-15" as a local date. (new Date("2026-02-15") is UTC midnight: the 14th in the US.) */
 function localDate(iso: string): Date {
   const [year, month, day = 1] = iso.split('-').map(Number)
