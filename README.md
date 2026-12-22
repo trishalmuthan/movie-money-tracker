@@ -16,7 +16,7 @@ cd backend && uv sync && uv run uvicorn app.main:create_app --factory --reload
 cd frontend && npm install && npm run dev
 ```
 
-For everyday use, run `cd frontend && npm run build`, then start the API and open <http://127.0.0.1:8000>.
+For everyday use, run `cd frontend && npm run build` once, then put an icon on the desktop with `.\scripts\create-shortcut.ps1` (Windows). It starts the app if needed and opens <http://127.0.0.1:8000>. Closing its window stops it.
 
 The database is created and migrated automatically when the API starts.
 
