@@ -585,6 +585,8 @@ export interface components {
             tickets: number;
             /** Cost Per Movie */
             cost_per_movie: number | null;
+            /** Full Price Per Movie */
+            full_price_per_movie: number | null;
             /** Cost Per Ticket */
             cost_per_ticket: number | null;
             /** Saved Vs Full Price */
@@ -1143,6 +1145,8 @@ export interface components {
             tickets: number;
             /** Cost Per Movie */
             cost_per_movie: number | null;
+            /** Full Price Per Movie */
+            full_price_per_movie: number | null;
             /** Cost Per Ticket */
             cost_per_ticket: number | null;
             /** Saved Vs Full Price */

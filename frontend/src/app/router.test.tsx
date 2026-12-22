@@ -35,7 +35,7 @@ afterEach(() => {
 
 describe('routes', () => {
   it.each([
-    ['/', 'Dashboard'],
+    ['/', 'You pay $7.00 a movie instead of $15.00'],
     ['/activity', 'Activity'],
     ['/visits/new', 'Log a visit'],
     ['/visits/3/edit', 'Edit visit'],
@@ -85,7 +85,7 @@ describe('navigation', () => {
 describe('API status', () => {
   it('stays quiet while the API is up', async () => {
     renderAt('/')
-    await screen.findByRole('heading', { level: 1, name: 'Dashboard' })
+    await screen.findByRole('heading', { level: 1, name: /a movie/ })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 

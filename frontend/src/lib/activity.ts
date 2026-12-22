@@ -8,12 +8,18 @@ export type ActivityEntry = components['schemas']['ActivityEntry']
  * money already left when the card was bought. Same rule as backend cash_out (spec §4).
  */
 export function cashOut(entries: ActivityEntry[]): number {
-  return entries.reduce((total, entry) => {
-    if (entry.kind === 'gift_card') return total + entry.amount
-    if (entry.payment_source === 'bank') return total + entry.amount // visits and fees +, refunds −
-    return total
-  }, 0)
+  return entries.filter(leftBank).reduce((total, entry) => total + entry.amount, 0)
 }
+
+/** Whether an entry moved bank money, either way. */
+export const leftBank = (entry: ActivityEntry) =>
+  entry.kind === 'gift_card' || entry.payment_source === 'bank'
+
+const RESOURCE = { visit: 'visits', fee: 'fees', gift_card: 'gift-cards', credit: 'credits' } as const
+
+/** Where an entry is edited. */
+export const editPath = (entry: Pick<ActivityEntry, 'kind' | 'id'>) =>
+  `/${RESOURCE[entry.kind]}/${entry.id}/edit`
 
 /** Newest-first entries split into months, keeping their order. */
 export function groupByMonth(entries: ActivityEntry[]): { month: string; entries: ActivityEntry[] }[] {

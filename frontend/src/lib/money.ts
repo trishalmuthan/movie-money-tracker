@@ -28,3 +28,8 @@ export function formatCents(amount: number): string {
 export function discountPercent(price: number, face: number): number {
   return Math.round(((face - price) * 100) / face)
 }
+
+/** To the nearest dollar, for tight spaces: 599 → "$6". */
+export function formatDollars(cents: number): string {
+  return formatCents(Math.round(cents / 100) * 100).replace(/\.00$/, '')
+}

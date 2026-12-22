@@ -31,6 +31,7 @@ class Figures(BaseModel):
     movies: int
     tickets: int
     cost_per_movie: int | None  # my share, after gift card discounts; null without movies
+    full_price_per_movie: int | None  # the same movies at full price; null without movies
     cost_per_ticket: int | None  # everything spent over every ticket; null without tickets
     saved_vs_full_price: int
     gift_card_discounts: int
@@ -83,6 +84,7 @@ def _figures(ledger: Ledger, alloc: Allocation, period: Period) -> Figures:
         movies=metrics.visit_count(ledger, period),
         tickets=metrics.ticket_count(ledger, period),
         cost_per_movie=metrics.cost_per_movie(ledger, alloc, period),
+        full_price_per_movie=metrics.full_price_per_movie(ledger, period),
         cost_per_ticket=metrics.cost_per_ticket(ledger, period),
         saved_vs_full_price=metrics.unlimited_savings(ledger, alloc, period),
         gift_card_discounts=metrics.gift_card_discount(ledger, period),

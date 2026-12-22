@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
-import { useDashboard, type Dashboard, type Figures } from '../api/dashboard'
+import { useDashboard, type Dashboard, type Figures, type YearFigures } from '../api/dashboard'
 import { errorMessage } from '../api/errors'
+import { Money } from '../components/Money'
 import { Page } from '../components/Page'
 import { RadioGroup } from '../components/RadioGroup'
-import { isCurrentYear } from '../lib/dates'
+import { isCurrentYear, monthLabel } from '../lib/dates'
 import { formatCents } from '../lib/money'
-import { MonthlySpending, YearByYear } from './DashboardCharts'
+import { plural } from '../lib/plural'
+import { outgoing, spendingParts } from '../lib/spending'
+import { MonthChart } from './MonthChart'
 
 const TITLE = 'Dashboard'
 const ALL = 'all'
@@ -32,13 +35,11 @@ export function DashboardPage() {
   }
   if (dashboard.data.years.length === 0) return <GettingStarted />
   return (
-    <Page title={TITLE}>
-      <Overview
-        data={dashboard.data}
-        period={params.get('year')}
-        onPeriod={(year) => setParams({ year })}
-      />
-    </Page>
+    <Overview
+      data={dashboard.data}
+      period={params.get('year')}
+      onPeriod={(year) => setParams({ year })}
+    />
   )
 }
 
@@ -78,77 +79,156 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
   // Newest first; a year the URL names that has no entries falls back to the latest.
   const year = data.years.find((y) => String(y.year) === period) ?? data.years[0]
   const allTime = period === ALL
+  const figures = allTime ? data.all_time : year
+  const months = allTime ? data.years.toReversed().flatMap((y) => y.months) : year.months
+  const before = allTime ? undefined : data.years.find((y) => y.year === year.year - 1)
+  const ongoing = !allTime && isCurrentYear(year.year)
+  const picker = (
+    <RadioGroup
+      label="Show"
+      hideLabel
+      value={allTime ? ALL : String(year.year)}
+      options={[
+        ...data.years.map((y) => ({ value: String(y.year), label: String(y.year) })),
+        { value: ALL, label: 'All time' },
+      ]}
+      onChange={onPeriod}
+    />
+  )
   return (
     <>
-      <RadioGroup
-        label="Show"
-        value={allTime ? ALL : String(year.year)}
-        options={[
-          ...data.years.map((y) => ({ value: String(y.year), label: String(y.year) })),
-          { value: ALL, label: 'All time' },
-        ]}
-        onChange={onPeriod}
-      />
-      <FigureList
-        figures={allTime ? data.all_time : year}
-        spentLabel={allTime ? 'Spent, all time' : spentIn(year.year)}
-      />
-      {!allTime && <MonthlySpending months={year.months} />}
-      <YearByYear years={data.years} />
+      <div className="grid items-start gap-x-14 gap-y-8 md:grid-cols-[1.15fr_1fr]">
+        <Verdict
+          figures={figures}
+          ongoing={ongoing}
+          when={allTime ? '' : ` in ${year.year}${ongoing ? ' yet' : ''}`}
+        />
+        <Spent
+          figures={figures}
+          label={allTime ? 'Spent, all time' : `Spent in ${year.year}${ongoing ? ' so far' : ''}`}
+          picker={picker}
+        />
+      </div>
+      <MonthChart key={allTime ? ALL : year.year} months={months} movies={figures.movies} />
+      <Comparisons figures={figures} before={before} />
     </>
   )
 }
 
-function spentIn(year: number): string {
-  return `Spent in ${year}${isCurrentYear(year) ? ' so far' : ''}`
-}
-
-const orDash = (cents: number | null) => (cents === null ? '—' : formatCents(cents))
-
-function FigureList({ figures, spentLabel }: { figures: Figures; spentLabel: string }) {
-  const { movies, tickets } = figures
+/** The answer this app exists for: is it cheaper than buying tickets? */
+function Verdict({ figures, ongoing, when }: { figures: Figures; ongoing: boolean; when: string }) {
+  const { cost_per_movie: cost, full_price_per_movie: full } = figures
+  const heading = 'font-display text-4xl leading-none font-bold text-balance md:text-[3.25rem]'
+  if (cost === null || full === null) return <h1 className={heading}>No movies{when}</h1>
   return (
-    <dl className="mt-10">
-      <div>
-        <dt className="text-dim">{spentLabel}</dt>
-        <dd className="money text-7xl leading-none md:text-8xl">{formatCents(figures.spent)}</dd>
-        <dd className="mt-3 max-w-prose text-sm text-dim">
-          Money that left your bank: gift cards you bought, and fees and tickets you paid for directly, minus
-          refunds.
-        </dd>
+    <section>
+      <h1 className={heading}>
+        You {ongoing ? 'pay' : 'paid'} <span className="text-brass tabular-nums"><Money cents={cost} /></span> a movie
+        {cost <= full
+          ? ` instead of ${formatCents(full)}`
+          : `, more than the ${formatCents(full)} full price`}
+      </h1>
+      <div aria-hidden className="mt-4 h-3 rounded-r bg-house-raised">
+        <div
+          className="h-full origin-left animate-fill rounded-r bg-brass transition-[width] duration-500"
+          style={{ width: `${full > 0 ? Math.min(100, (cost / full) * 100) : 100}%` }}
+        />
       </div>
-      <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-velvet pt-8 md:grid-cols-3">
-        <Figure label="Movies" value={String(movies)} plain>
-          {tickets === movies ? 'All just you' : `${tickets} tickets, with guests`}
-        </Figure>
-        <Figure label="Cost per movie" value={orDash(figures.cost_per_movie)}>
-          Your subscription and your own tickets, after gift card discounts
-        </Figure>
-        <Figure label="Cost per ticket" value={orDash(figures.cost_per_ticket)}>
-          Everything you spent, divided by every ticket
-        </Figure>
-        <Figure label="Saved vs. full price" value={formatCents(figures.saved_vs_full_price)}>
-          {figures.saved_vs_full_price < 0
-            ? 'Full-price tickets would have cost less'
-            : 'Compared with a full-price ticket for each movie'}
-        </Figure>
-        <Figure label="Gift card discounts" value={formatCents(figures.gift_card_discounts)}>
-          What your cards were worth, minus what you paid
-        </Figure>
-      </div>
-    </dl>
+      <p className="mt-1.5 flex justify-between gap-4 text-sm text-dim">
+        <span>Your subscription and own tickets, after gift card discounts</span>
+        <span className="shrink-0">Full price {formatCents(full)}</span>
+      </p>
+    </section>
   )
 }
 
-type FigureProps = { label: string; value: string; plain?: boolean; children: ReactNode }
+type SpentProps = { figures: Figures; label: string; picker: ReactNode }
 
-/** Brass is for money, so a plain count is not. */
-function Figure({ label, value, plain = false, children }: FigureProps) {
+function Spent({ figures, label, picker }: SpentProps) {
+  const parts = spendingParts(figures.spending)
+  const total = outgoing(figures.spending)
+  const refunds = figures.spending.refunds
+  return (
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <dl>
+          <dt className="text-sm text-dim">{label}</dt>
+          <dd className="money text-4xl leading-none"><Money cents={figures.spent} /></dd>
+        </dl>
+        {picker}
+      </div>
+      <div aria-hidden className="mt-3 flex h-5 origin-left animate-fill gap-0.5">
+        {parts
+          .filter((part) => part.amount > 0)
+          .map((part) => (
+            <span
+              key={part.key}
+              className={`min-w-0.5 transition-[width] duration-500 last:rounded-r ${part.color}`}
+              style={{ width: `${(part.amount / total) * 100}%` }}
+            />
+          ))}
+      </div>
+      <dl className="mt-2.5 flex flex-wrap gap-x-7 gap-y-2">
+        {parts.map((part) => (
+          <div key={part.key}>
+            <dt className="flex items-center gap-1.5 text-sm text-dim">
+              <span aria-hidden className={`size-2.5 rounded-xs ${part.color}`} />
+              {part.label}
+            </dt>
+            <dd className="font-semibold tabular-nums">{formatCents(part.amount)}</dd>
+          </div>
+        ))}
+      </dl>
+      {refunds < 0 && (
+        <p className="mt-1.5 text-sm text-dim">Less {formatCents(-refunds)} refunded</p>
+      )}
+    </section>
+  )
+}
+
+/** The other figures, each beside the year before when there is one. */
+function Comparisons({ figures, before }: { figures: Figures; before: YearFigures | undefined }) {
+  const orDash = (cents: number | null) => (cents === null ? '—' : formatCents(cents))
+  const then = (show: (figures: Figures) => string, otherwise: string) =>
+    before ? `${show(before)} in ${before.year}` : otherwise
+  const movies = (f: Figures) => String(f.movies)
+  const perTicket = (f: Figures) => orDash(f.cost_per_ticket)
+  const saved = (f: Figures) => formatCents(f.saved_vs_full_price)
+  const discounts = (f: Figures) => formatCents(f.gift_card_discounts)
+  const firstMonth = before?.months[0].month
+  return (
+    <section className="mt-8">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
+        <Figure label="Movies" value={movies(figures)}>
+          {then(movies, `${plural(figures.tickets, 'ticket')} with guests`)}
+        </Figure>
+        <Figure label="Cost per ticket, with guests" value={perTicket(figures)}>
+          {then(perTicket, 'Everything spent, over every ticket')}
+        </Figure>
+        <Figure label="Saved vs. full price" value={saved(figures)}>
+          {figures.saved_vs_full_price < 0
+            ? 'Full-price tickets would have cost less'
+            : then(saved, 'On your own tickets')}
+        </Figure>
+        <Figure label="Gift card discounts" value={discounts(figures)}>
+          {then(discounts, 'Card value, minus what you paid')}
+        </Figure>
+      </dl>
+      {before && firstMonth && !firstMonth.endsWith('-01') && (
+        <p className="mt-3 text-sm text-dim">
+          Your {before.year} history starts in {monthLabel(firstMonth).split(' ')[0]}.
+        </p>
+      )}
+    </section>
+  )
+}
+
+function Figure({ label, value, children }: { label: string; value: string; children: ReactNode }) {
   return (
     <div>
       <dt className="text-sm text-dim">{label}</dt>
-      <dd className={`money text-4xl leading-tight ${plain ? 'text-screen' : ''}`}>{value}</dd>
-      <dd className="mt-1 text-sm text-dim">{children}</dd>
+      <dd className="font-display text-3xl leading-tight font-semibold tabular-nums">{value}</dd>
+      <dd className="text-sm text-dim">{children}</dd>
     </div>
   )
 }

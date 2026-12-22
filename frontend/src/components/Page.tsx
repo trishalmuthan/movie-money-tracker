@@ -4,11 +4,11 @@ import type { ReactNode } from 'react'
 export function Page({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
   return (
     <section>
-      <h1 className="font-display text-5xl leading-none font-bold tracking-tight md:text-6xl">
+      <h1 className="font-display text-4xl leading-none font-bold md:text-[2.75rem]">
         {title}
       </h1>
-      {intro && <p className="mt-4 max-w-prose text-dim">{intro}</p>}
-      {children && <div className="mt-8">{children}</div>}
+      {intro && <p className="mt-3 max-w-prose text-dim">{intro}</p>}
+      {children && <div className="mt-6">{children}</div>}
     </section>
   )
 }
