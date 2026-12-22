@@ -4,6 +4,7 @@ from app.api.v1 import (
     activity,
     backup,
     break_even,
+    budgets,
     chains,
     credits,
     dashboard,
@@ -31,5 +32,6 @@ for module in (
     films,
     backup,
     break_even,
+    budgets,
 ):
     api_router.include_router(module.router)

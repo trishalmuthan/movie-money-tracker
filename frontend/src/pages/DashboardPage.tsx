@@ -10,6 +10,7 @@ import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { plural } from '../lib/plural'
 import { outgoing, spendingParts } from '../lib/spending'
+import { BudgetCard } from './BudgetCard'
 import { MonthChart } from './MonthChart'
 import { PlanPayoff } from './PlanPayoff'
 
@@ -112,8 +113,10 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
           picker={picker}
         />
       </div>
-      <div className="mt-8">
+      {/* Either card may have nothing to say, and then the other takes the whole row. */}
+      <div className="mt-8 flex flex-col gap-4 *:grow md:flex-row md:*:basis-0">
         <PlanPayoff year={allTime ? null : year.year} />
+        {!allTime && <BudgetCard key={year.year} year={year.year} />}
       </div>
       <MonthChart key={allTime ? ALL : year.year} months={months} movies={figures.movies} />
       <Comparisons figures={figures} before={before} />

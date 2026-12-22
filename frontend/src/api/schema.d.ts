@@ -506,6 +506,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/budgets/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Budget */
+        get: operations["get_budget_api_v1_budgets__year__get"];
+        /** Set Budget */
+        put: operations["set_budget_api_v1_budgets__year__put"];
+        post?: never;
+        /** Remove Budget */
+        delete: operations["remove_budget_api_v1_budgets__year__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -562,6 +581,22 @@ export interface components {
             keeps: number;
             /** Problem */
             problem: string | null;
+        };
+        /** BudgetIn */
+        BudgetIn: {
+            /** Amount */
+            amount: number;
+        };
+        /** BudgetOut */
+        BudgetOut: {
+            /** Year */
+            year: number;
+            /** Amount */
+            amount: number | null;
+            /** Spent */
+            spent: number;
+            /** Estimate */
+            estimate: number | null;
         };
         /** ChainIn */
         ChainIn: {
@@ -2594,6 +2629,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanMonthOut"][];
+                };
+            };
+        };
+    };
+    get_budget_api_v1_budgets__year__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_budget_api_v1_budgets__year__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_budget_api_v1_budgets__year__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
