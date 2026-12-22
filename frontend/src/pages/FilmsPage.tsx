@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../api/errors'
 import { useFilms, useUnmatched, type FilmSeen } from '../api/films'
@@ -11,6 +11,7 @@ import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
 import { useGlide } from '../lib/useGlide'
 import { FactsStrip } from './FactsStrip'
+import { FilmCalendar } from './FilmCalendar'
 
 type Sort = 'recent' | 'cost' | 'guests' | 'title'
 
@@ -23,8 +24,14 @@ const SORTS: { value: Sort; label: string; compare: (a: FilmSeen, b: FilmSeen) =
 
 const TITLE = 'Films'
 
-/** Everything you've seen, as a wall of posters. Pick one for its visits. */
+const VIEWS = [
+  { value: 'wall', label: 'Posters' },
+  { value: 'calendar', label: 'Calendar' },
+]
+
+/** Everything you've seen, as a wall of posters or on a calendar. Pick one for its visits. */
 export function FilmsPage() {
+  const [params, setParams] = useSearchParams()
   const films = useFilms()
   const links = useLogLinks()
   if (films.isPending) return <Page title={TITLE} intro="Loading…" />
@@ -49,10 +56,25 @@ export function FilmsPage() {
       </Page>
     )
   }
-  return <Wall films={films.data} />
+  const view = params.get('view') === 'calendar' ? 'calendar' : 'wall'
+  const viewPicker = (
+    <RadioGroup
+      label="View as"
+      hideLabel
+      value={view}
+      options={VIEWS}
+      onChange={(value) =>
+        setParams((current) =>
+          withParams(current, { view: value === 'wall' ? null : value, year: null }),
+        )
+      }
+    />
+  )
+  const View = view === 'calendar' ? FilmCalendar : Wall
+  return <View films={films.data} viewPicker={viewPicker} />
 }
 
-function Wall({ films }: { films: FilmSeen[] }) {
+function Wall({ films, viewPicker }: { films: FilmSeen[]; viewPicker: ReactNode }) {
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState('')
   const list = useRef<HTMLUListElement>(null)
@@ -87,6 +109,7 @@ function Wall({ films }: { films: FilmSeen[] }) {
           options={SORTS}
           onChange={(value) => setParams((current) => withParams(current, { sort: value }))}
         />
+        {viewPicker}
       </div>
       <MatchPrompt />
       <FactsStrip
