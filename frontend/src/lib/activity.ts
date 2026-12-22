@@ -15,12 +15,6 @@ export function cashOut(entries: ActivityEntry[]): number {
 export const leftBank = (entry: ActivityEntry) =>
   entry.kind === 'gift_card' || entry.payment_source === 'bank'
 
-const RESOURCE = { visit: 'visits', fee: 'fees', gift_card: 'gift-cards', credit: 'credits' } as const
-
-/** Where an entry is edited. */
-export const editPath = (entry: Pick<ActivityEntry, 'kind' | 'id'>) =>
-  `/${RESOURCE[entry.kind]}/${entry.id}/edit`
-
 /** An entry worth listing as spending. A gift card always is, even one you got for nothing. */
 export const movedMoney = (entry: ActivityEntry) =>
   entry.kind === 'gift_card' || (leftBank(entry) && entry.amount !== 0)

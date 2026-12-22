@@ -1,15 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { useChains } from '../api/chains'
-import { errorMessage, fieldErrors } from '../api/errors'
-import { useFee, useResetFee, useSaveFee, type Fee } from '../api/fees'
-import { primaryButton, quietButton, secondaryButton } from '../components/buttons'
-import { Field } from '../components/Field'
-import { LoadProblem } from '../components/LoadProblem'
-import { Page } from '../components/Page'
-import { RadioGroup } from '../components/RadioGroup'
-import { monthLabel, shortDate } from '../lib/dates'
-import { formatCents, parseDollars } from '../lib/money'
+import { useChains } from '../../api/chains'
+import { errorMessage, fieldErrors } from '../../api/errors'
+import { useFee, useResetFee, useSaveFee, type Fee } from '../../api/fees'
+import { primaryButton, quietButton, secondaryButton } from '../../components/buttons'
+import { Field } from '../../components/Field'
+import { LoadMessage } from '../../components/LoadProblem'
+import { RadioGroup } from '../../components/RadioGroup'
+import { monthLabel, shortDate } from '../../lib/dates'
+import { formatCents, parseDollars } from '../../lib/money'
+import type { EntryProps } from './LogPopup'
 
 type Source = 'gift_card' | 'bank'
 
@@ -18,30 +17,30 @@ const SOURCES: { value: Source; label: string }[] = [
   { value: 'bank', label: 'Bank' },
 ]
 
-const TITLE = 'Edit fee'
-
-export function FeeFormPage() {
-  const id = Number(useParams().id)
-  const fee = useFee(id)
+/** The form for one month's subscription fee. Fees come from a plan, so there are no new ones here. */
+export function FeeEntry({ id, onSaved, onCancel }: EntryProps) {
+  const fee = useFee(id!)
   const chains = useChains()
 
-  if (fee.isError) return <LoadProblem title={TITLE} what="fee" error={fee.error} />
-  if (chains.isError) return <LoadProblem title={TITLE} what="fee" error={chains.error} />
-  if (fee.isPending || chains.isPending) return <Page title={TITLE} intro="Loading…" />
+  if (fee.isError) return <LoadMessage what="fee" error={fee.error} />
+  if (chains.isError) return <LoadMessage what="fee" error={chains.error} />
+  if (fee.isPending || chains.isPending) return <p className="text-dim">Loading…</p>
 
   const chain = chains.data.find((c) => c.id === fee.data.chain_id)?.name ?? 'Your'
   const intro = `${chain} subscription for ${monthLabel(fee.data.month)}, billed ${shortDate(fee.data.date).replace(' ', ' ')}.`
   return (
-    <Page title={TITLE} intro={intro}>
-      <FeeForm fee={fee.data} />
-    </Page>
+    <>
+      <p className="mb-6 text-dim">{intro}</p>
+      <FeeForm fee={fee.data} onSaved={onSaved} onCancel={onCancel} />
+    </>
   )
 }
 
 type Errors = Partial<Record<'amount' | 'source' | 'form', string>>
 
-function FeeForm({ fee }: { fee: Fee }) {
-  const navigate = useNavigate()
+type FeeFormProps = { fee: Fee } & Pick<EntryProps, 'onSaved' | 'onCancel'>
+
+function FeeForm({ fee, onSaved, onCancel }: FeeFormProps) {
   const save = useSaveFee(fee.id)
   const reset = useResetFee(fee.id)
   const [amount, setAmount] = useState(formatCents(fee.amount).replace('$', ''))
@@ -63,7 +62,7 @@ function FeeForm({ fee }: { fee: Fee }) {
     setErrors({})
     try {
       await save.mutateAsync({ amount: cents, payment_source: source })
-      navigate('/money')
+      onSaved('Saved the fee')
     } catch (error) {
       setErrors(fieldErrors(error, { amount: 'amount', payment_source: 'source' }))
     }
@@ -73,14 +72,14 @@ function FeeForm({ fee }: { fee: Fee }) {
     setErrors({})
     try {
       await reset.mutateAsync()
-      navigate('/money')
+      onSaved('Reset the fee to your plan')
     } catch (error) {
       setErrors({ form: errorMessage(error) })
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-xl flex-col gap-6">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       {fee.is_overridden && (
         <p className="text-sm">
           {fee.from_sheet
@@ -126,9 +125,9 @@ function FeeForm({ fee }: { fee: Fee }) {
             Reset to plan
           </button>
         )}
-        <Link to="/money" className={quietButton}>
+        <button type="button" className={quietButton} onClick={onCancel}>
           Cancel
-        </Link>
+        </button>
       </div>
     </form>
   )

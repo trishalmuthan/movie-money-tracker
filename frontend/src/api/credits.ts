@@ -15,6 +15,7 @@ export function useCredit(id: number | undefined) {
     queryFn: () =>
       unwrap(api.GET('/api/v1/credits/{credit_id}', { params: { path: { credit_id: id! } } })),
     enabled: id !== undefined,
+    gcTime: 0, // its form starts from this, so never from an old copy
   })
 }
 

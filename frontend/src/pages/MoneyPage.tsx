@@ -9,6 +9,7 @@ import { Page } from '../components/Page'
 import { RadioGroup } from '../components/RadioGroup'
 import { MONEY_TYPES, cashOut, moneyType, movedMoney, type ActivityEntry, type MoneyType } from '../lib/activity'
 import { monthLabel } from '../lib/dates'
+import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
 import { partColor } from '../lib/spending'
@@ -55,12 +56,13 @@ export function MoneyPage() {
 }
 
 function AddLinks() {
+  const links = useLogLinks()
   return (
     <div className="flex flex-wrap gap-2">
-      <Link to="/gift-cards/new" className={secondaryButton}>
+      <Link to={links.log('gift-card')} preventScrollReset className={secondaryButton}>
         Add a gift card
       </Link>
-      <Link to="/credits/new" className={secondaryButton}>
+      <Link to={links.log('refund')} preventScrollReset className={secondaryButton}>
         Add a refund
       </Link>
     </div>

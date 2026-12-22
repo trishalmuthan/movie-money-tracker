@@ -1,30 +1,23 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { FilmPanel } from '../components/FilmPanel'
 import { TmdbNotice } from '../components/TmdbNotice'
+import { useLogLinks } from '../lib/logLinks'
+import { LogPopup } from '../pages/log/LogPopup'
 import { useApiStatus } from './useApiStatus'
 
 const NAV = [
   { to: '/', label: 'Dashboard' },
   { to: '/films', label: 'Films' },
-  { to: '/visits/new', label: 'Log visit', primary: true },
+  'log',
   { to: '/money', label: 'Money' },
   { to: '/settings', label: 'Settings' },
 ] as const
 
-function navLinkClass(isActive: boolean, primary: boolean): string {
-  const base =
-    'flex items-center justify-center px-1 py-3 text-sm md:rounded-md md:px-4 md:py-1.5'
-  if (primary) {
-    // The one brass action: a filled button on wide screens, brass text in the tab bar.
-    return `${base} font-semibold text-brass md:bg-brass md:text-house md:order-last ${
-      isActive ? 'bg-velvet md:bg-brass md:ring-2 md:ring-screen/70' : ''
-    }`
-  }
-  return `${base} ${isActive ? 'bg-velvet text-screen' : 'text-dim hover:text-screen'}`
-}
+const NAV_LINK = 'flex items-center justify-center px-1 py-3 text-sm md:rounded-md md:px-4 md:py-1.5'
 
 export function Layout() {
   const status = useApiStatus()
+  const links = useLogLinks()
 
   return (
     <div className="relative isolate min-h-dvh">
@@ -37,17 +30,31 @@ export function Layout() {
             aria-label="Main"
             className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-velvet bg-house-raised pb-[env(safe-area-inset-bottom)] md:pb-0 md:static md:flex md:items-center md:gap-1 md:border-0 md:bg-transparent"
           >
-            {NAV.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                viewTransition
-                className={({ isActive }) => navLinkClass(isActive, 'primary' in item)}
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {NAV.map((item) =>
+              item === 'log' ? (
+                // The one brass action: a filled button on wide screens, brass text in the tab bar.
+                <Link
+                  key="log"
+                  to={links.log('movie')}
+                  preventScrollReset
+                  className={`${NAV_LINK} font-semibold text-brass transition-transform active:scale-95 md:order-last md:bg-brass md:px-6 md:text-house`}
+                >
+                  Log
+                </Link>
+              ) : (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  viewTransition
+                  className={({ isActive }) =>
+                    `${NAV_LINK} ${isActive ? 'bg-velvet text-screen' : 'text-dim hover:text-screen'}`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ),
+            )}
           </nav>
         </div>
       </header>
@@ -70,6 +77,7 @@ export function Layout() {
         <TmdbNotice />
       </footer>
       <FilmPanel />
+      <LogPopup />
     </div>
   )
 }

@@ -2,14 +2,33 @@ import { Link } from 'react-router'
 import { ApiError, errorMessage } from '../api/errors'
 import { Page } from './Page'
 
-/** What an edit page shows when its entry can't be loaded: missing (404) or unreachable. */
-export function LoadProblem({ title, what, error }: { title: string; what: string; error: unknown }) {
+/** Why something can't be loaded: missing (404) or unreachable. */
+export function LoadMessage({ what, error }: { what: string; error: unknown }) {
   const missing = error instanceof ApiError && error.status === 404
   return (
+    <p role="alert" className="text-warn">
+      {missing ? `This ${what} doesn't exist. It may have been deleted.` : errorMessage(error)}
+    </p>
+  )
+}
+
+/** What a form shows when there are no chains to pick from yet. */
+export function NeedsChainMessage({ what }: { what: string }) {
+  return (
+    <>
+      <p className="mb-4 text-dim">{what} belong to a theatre chain, and there aren't any yet.</p>
+      <Link to="/settings" className="text-brass underline underline-offset-4">
+        Add a chain in Settings
+      </Link>
+    </>
+  )
+}
+
+/** A whole page that couldn't load. */
+export function LoadProblem({ title, what, error }: { title: string; what: string; error: unknown }) {
+  return (
     <Page title={title}>
-      <p role="alert" className="text-warn">
-        {missing ? `This ${what} doesn't exist. It may have been deleted.` : errorMessage(error)}
-      </p>
+      <LoadMessage what={what} error={error} />
       <Link to="/" className="mt-4 inline-block text-brass underline underline-offset-4">
         Go to the dashboard
       </Link>
@@ -17,13 +36,11 @@ export function LoadProblem({ title, what, error }: { title: string; what: strin
   )
 }
 
-/** What a form page shows when there are no chains to pick from yet. */
+/** A whole page that needs a chain first. */
 export function NeedsChain({ title, what }: { title: string; what: string }) {
   return (
-    <Page title={title} intro={`${what} belong to a theatre chain, and there aren't any yet.`}>
-      <Link to="/settings" className="text-brass underline underline-offset-4">
-        Add a chain in Settings
-      </Link>
+    <Page title={title}>
+      <NeedsChainMessage what={what} />
     </Page>
   )
 }

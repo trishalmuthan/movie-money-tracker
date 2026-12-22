@@ -1,9 +1,8 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mockApi } from '../test/mockApi'
-import { renderRoutes } from '../test/renderRoutes'
-import { VisitFormPage } from './VisitFormPage'
+import { mockApi } from '../../test/mockApi'
+import { closedAfterSaving, renderLog } from '../../test/renderLog'
 
 const HARBOR = { tmdb_id: 101, title: 'Night Harbor', year: 2026, poster_url: '/api/v1/films/posters/101' }
 const HARBOR_1984 = { tmdb_id: 102, title: 'Night Harbor', year: 1984, poster_url: null }
@@ -34,16 +33,6 @@ function filmsApi(search: Search = () => ({ results: [HARBOR, HARBOR_1984], unav
   })
 }
 
-function renderAt(path: string) {
-  return renderRoutes(
-    [
-      { path: '/visits/new', element: <VisitFormPage mode="new" /> },
-      { path: '/visits/:id/edit', element: <VisitFormPage mode="edit" /> },
-    ],
-    path,
-  )
-}
-
 const saved = (api: ReturnType<typeof mockApi>, method: string) =>
   api.calls.find((c) => c.method === method)?.body
 
@@ -56,7 +45,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('Searching for a film', () => {
   it('picks a film with the keyboard, without submitting the form', async () => {
     const api = filmsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     const film = await screen.findByLabelText('Film')
     await user.type(film, 'night')
@@ -71,18 +60,18 @@ describe('Searching for a film', () => {
     expect(saved(api, 'POST')).toBeUndefined()
 
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved Night Harbor')
     expect(saved(api, 'POST')).toMatchObject({ title: 'Night Harbor', tmdb_id: 101 })
   })
 
   it('picks a film with the mouse', async () => {
     const api = filmsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'night')
     await user.click((await suggestions())[1])
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved Night Harbor')
     expect(saved(api, 'POST')).toMatchObject({ tmdb_id: 102 })
   })
 
@@ -92,7 +81,7 @@ describe('Searching for a film', () => {
       searched.push(q)
       return { results: [HARBOR], unavailable: null }
     })
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     const film = await screen.findByLabelText('Film')
     await user.type(film, 'n')
@@ -112,7 +101,7 @@ describe('Searching for a film', () => {
           })
         : { results: [HARBOR], unavailable: null },
     )
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     const film = await screen.findByLabelText('Film')
     await user.type(film, 'ni')
@@ -126,14 +115,14 @@ describe('Searching for a film', () => {
 
   it('closes with Escape and keeps what you typed', async () => {
     const api = filmsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'night')
     await suggestions()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved night')
     expect(saved(api, 'POST')).toMatchObject({ title: 'night', tmdb_id: null })
   })
 
@@ -142,13 +131,13 @@ describe('Searching for a film', () => {
     ['unreachable', "Can't search films right now."],
   ])('still saves a typed title when TMDB is unavailable (%s)', async (reason, message) => {
     const api = filmsApi(() => ({ results: [], unavailable: reason }))
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'Local Shorts Night')
     expect(await screen.findByText(new RegExp(message))).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved Local Shorts Night')
     expect(saved(api, 'POST')).toMatchObject({ title: 'Local Shorts Night', tmdb_id: null })
   })
 })
@@ -156,37 +145,37 @@ describe('Searching for a film', () => {
 describe('A visit that already has its film', () => {
   it('keeps it when you change something else', async () => {
     const api = filmsApi()
-    renderAt('/visits/7/edit')
+    renderLog('edit=visit-7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Note (optional)'), 'aisle seat')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved night harbor')
     expect(saved(api, 'PUT')).toMatchObject({ title: 'night harbor', tmdb_id: 101 })
   })
 
   it('drops it when you change the title', async () => {
     const api = filmsApi(() => ({ results: [], unavailable: null }))
-    renderAt('/visits/7/edit')
+    renderLog('edit=visit-7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), ' two')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved night harbor two')
     expect(saved(api, 'PUT')).toMatchObject({ title: 'night harbor two', tmdb_id: null })
   })
 
   it('can be removed without changing the title', async () => {
     const api = filmsApi()
-    renderAt('/visits/7/edit')
+    renderLog('edit=visit-7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Remove film match' }))
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved night harbor')
     expect(saved(api, 'PUT')).toMatchObject({ title: 'night harbor', tmdb_id: null })
   })
 
   it('does not search until you type', async () => {
     const api = filmsApi()
-    renderAt('/visits/7/edit')
+    renderLog('edit=visit-7')
     const user = userEvent.setup()
     await user.click(await screen.findByLabelText('Film'))
     await act(() => new Promise((done) => setTimeout(done, 400)))

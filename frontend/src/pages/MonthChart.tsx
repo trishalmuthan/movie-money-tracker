@@ -4,8 +4,9 @@ import { useActivity } from '../api/activity'
 import type { YearFigures } from '../api/dashboard'
 import { Glow } from '../components/Glow'
 import { Poster } from '../components/Poster'
-import { editPath, leftBank, type ActivityEntry } from '../lib/activity'
+import { leftBank, type ActivityEntry } from '../lib/activity'
 import { monthLabel } from '../lib/dates'
+import { useLogLinks } from '../lib/logLinks'
 import { formatCents, formatDollars } from '../lib/money'
 import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
@@ -154,6 +155,7 @@ type MonthDetailProps = { month: Month; entries: ActivityEntry[]; loading: boole
 function MonthDetail({ month, entries, loading }: MonthDetailProps) {
   const headingId = useId()
   const [params] = useSearchParams()
+  const links = useLogLinks()
   const visits = entries.filter((e) => e.kind === 'visit')
   const money = entries.filter((e) => leftBank(e) && e.amount !== 0)
   return (
@@ -193,7 +195,8 @@ function MonthDetail({ month, entries, loading }: MonthDetailProps) {
                   className="flex justify-between gap-4 py-0.5"
                 >
                   <Link
-                    to={editPath(entry)}
+                    to={links.edit(entry)}
+                    preventScrollReset
                     className="underline decoration-line underline-offset-4 hover:decoration-screen"
                   >
                     {entry.description}

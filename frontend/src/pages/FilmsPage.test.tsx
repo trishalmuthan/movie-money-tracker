@@ -102,7 +102,7 @@ describe('Films', () => {
 
   it('invites you to log a visit when there are none', async () => {
     show([])
-    expect(await screen.findByRole('link', { name: 'Log a visit' })).toHaveAttribute('href', '/visits/new')
+    expect(await screen.findByRole('link', { name: 'Log a visit' })).toHaveAttribute('href', '/films?log=movie')
   })
 })
 
@@ -118,7 +118,7 @@ describe('A film’s panel', () => {
     expect(panel.getByText('$26.00')).toBeInTheDocument()
     expect(panel.getByText('Matinee')).toBeInTheDocument()
     expect(panel.getByText('2 visits, cost you $6.50')).toBeInTheDocument()
-    expect(panel.getByRole('link', { name: 'Edit visit on Apr 2, 2026' })).toHaveAttribute('href', '/visits/7/edit')
+    expect(panel.getByRole('link', { name: 'Edit visit on Apr 2, 2026' })).toHaveAttribute('href', expect.stringMatching(/film=7.*&edit=visit-7$/))
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(router.state.location.search).toBe('?sort=title')

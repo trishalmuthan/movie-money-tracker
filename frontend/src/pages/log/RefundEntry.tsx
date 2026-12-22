@@ -1,22 +1,21 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { useChains, type Chain } from '../api/chains'
+import { useChains, type Chain } from '../../api/chains'
 import {
   useCredit,
   useSaveCredit,
   type Credit,
   type CreditDestination,
   type CreditInput,
-} from '../api/credits'
-import { fieldErrors } from '../api/errors'
-import { primaryButton, quietButton } from '../components/buttons'
-import { Field } from '../components/Field'
-import { LoadProblem } from '../components/LoadProblem'
-import { Page } from '../components/Page'
-import { RadioGroup } from '../components/RadioGroup'
-import { SelectField } from '../components/SelectField'
-import { todayIso } from '../lib/dates'
-import { formatCents, parseDollars } from '../lib/money'
+} from '../../api/credits'
+import { fieldErrors } from '../../api/errors'
+import { primaryButton, quietButton } from '../../components/buttons'
+import { Field } from '../../components/Field'
+import { LoadMessage } from '../../components/LoadProblem'
+import { RadioGroup } from '../../components/RadioGroup'
+import { SelectField } from '../../components/SelectField'
+import { todayIso } from '../../lib/dates'
+import { formatCents, parseDollars } from '../../lib/money'
+import type { EntryProps } from './LogPopup'
 
 const DESTINATIONS: { value: CreditDestination; label: string }[] = [
   { value: 'bank', label: 'Bank' },
@@ -26,22 +25,21 @@ const DESTINATIONS: { value: CreditDestination; label: string }[] = [
 const INTRO =
   "Money that came back to you, like a refunded ticket. A refund lowers what you've spent."
 
-export function CreditFormPage({ mode }: { mode: 'new' | 'edit' }) {
-  const params = useParams()
-  const id = mode === 'edit' ? Number(params.id) : undefined
+/** The form for money that came back. The API calls these credits. */
+export function RefundEntry({ id, ...form }: EntryProps) {
   const chains = useChains()
   const credit = useCredit(id)
-  const title = mode === 'new' ? 'Add a refund' : 'Edit refund'
 
-  if (credit.isError) return <LoadProblem title={title} what="refund" error={credit.error} />
-  if (chains.isError) return <LoadProblem title={title} what="refund" error={chains.error} />
+  if (credit.isError) return <LoadMessage what="refund" error={credit.error} />
+  if (chains.isError) return <LoadMessage what="refund" error={chains.error} />
   if (chains.isPending || (id !== undefined && credit.isPending)) {
-    return <Page title={title} intro="Loading…" />
+    return <p className="text-dim">Loading…</p>
   }
   return (
-    <Page title={title} intro={INTRO}>
-      <CreditForm id={id} chains={chains.data} credit={credit.data} />
-    </Page>
+    <>
+      <p className="mb-6 text-dim">{INTRO}</p>
+      <RefundForm id={id} chains={chains.data} credit={credit.data} {...form} />
+    </>
   )
 }
 
@@ -56,10 +54,16 @@ const API_FIELDS: Record<string, FieldName> = {
   note: 'note',
 }
 
-type CreditFormProps = { id: number | undefined; chains: Chain[]; credit: Credit | undefined }
+type RefundFormProps = EntryProps & { chains: Chain[]; credit: Credit | undefined }
 
-function CreditForm({ id, chains, credit }: CreditFormProps) {
-  const navigate = useNavigate()
+function RefundForm({
+  id,
+  chains,
+  credit,
+  autoFocus,
+  onSaved,
+  onCancel,
+}: RefundFormProps) {
   const save = useSaveCredit(id)
   const [date, setDate] = useState(credit?.date ?? todayIso())
   const [amount, setAmount] = useState(credit ? formatCents(credit.amount).replace('$', '') : '')
@@ -96,14 +100,14 @@ function CreditForm({ id, chains, credit }: CreditFormProps) {
     }
     try {
       await save.mutateAsync(input)
-      navigate('/money')
+      onSaved('Saved the refund')
     } catch (error) {
       setErrors(fieldErrors(error, API_FIELDS))
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-xl flex-col gap-6">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-4">
         <Field
           label="Amount"
@@ -112,6 +116,7 @@ function CreditForm({ id, chains, credit }: CreditFormProps) {
           error={errors.amount}
           inputMode="decimal"
           placeholder="7.17"
+          autoFocus={autoFocus}
         />
         <Field
           label="Date"
@@ -156,9 +161,9 @@ function CreditForm({ id, chains, credit }: CreditFormProps) {
         <button type="submit" className={primaryButton} disabled={save.isPending}>
           {id === undefined ? 'Save refund' : 'Save changes'}
         </button>
-        <Link to="/money" className={quietButton}>
+        <button type="button" className={quietButton} onClick={onCancel}>
           Cancel
-        </Link>
+        </button>
       </div>
     </form>
   )

@@ -100,8 +100,8 @@ describe('Dashboard', () => {
 
   it('shows how to start when nothing is logged', async () => {
     show(EMPTY_DASHBOARD)
-    expect(await screen.findByRole('link', { name: 'Log a visit' })).toHaveAttribute('href', '/visits/new')
-    expect(screen.getByRole('link', { name: 'Add a gift card' })).toHaveAttribute('href', '/gift-cards/new')
+    expect(await screen.findByRole('link', { name: 'Log a visit' })).toHaveAttribute('href', '/?log=movie')
+    expect(screen.getByRole('link', { name: 'Add a gift card' })).toHaveAttribute('href', '/?log=gift-card')
     expect(screen.getByRole('link', { name: 'Import your sheet' })).toHaveAttribute('href', '/import')
     expect(screen.queryByText('Movies')).not.toBeInTheDocument()
   })
@@ -139,7 +139,7 @@ describe('Months', () => {
 
     await user.click(await month(/^January 2026/))
     const january = within(screen.getByRole('region', { name: 'January 2026' }))
-    expect(january.getAllByRole('link', { name: 'Paper Moons (+2 guests)' }).map((l) => l.getAttribute('href'))).toEqual(['/?film=2', '/visits/2/edit'])
+    expect(january.getAllByRole('link', { name: 'Paper Moons (+2 guests)' }).map((l) => l.getAttribute('href'))).toEqual(['/?film=2', '/?edit=visit-2'])
     // The fee a gift card covered didn't leave the bank, so it isn't listed.
     expect(january.queryByText('Rialto subscription')).not.toBeInTheDocument()
     expect(await month(/^January 2026/)).toHaveAttribute('aria-pressed', 'true')

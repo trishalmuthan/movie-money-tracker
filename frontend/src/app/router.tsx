@@ -1,15 +1,12 @@
-import type { RouteObject } from 'react-router'
-import { CreditFormPage } from '../pages/CreditFormPage'
+import { Navigate, type RouteObject } from 'react-router'
 import { DashboardPage } from '../pages/DashboardPage'
-import { FeeFormPage } from '../pages/FeeFormPage'
 import { FilmsPage } from '../pages/FilmsPage'
-import { GiftCardFormPage } from '../pages/GiftCardFormPage'
 import { ImportPage } from '../pages/import/ImportPage'
 import { MatchFilmsPage } from '../pages/MatchFilmsPage'
 import { ActivityRedirect, MoneyPage } from '../pages/MoneyPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { SettingsPage } from '../pages/SettingsPage'
-import { VisitFormPage } from '../pages/VisitFormPage'
+import { EditRedirect } from './EditRedirect'
 import { Layout } from './Layout'
 
 export const routes: RouteObject[] = [
@@ -19,13 +16,14 @@ export const routes: RouteObject[] = [
       { index: true, element: <DashboardPage /> },
       { path: 'money', element: <MoneyPage /> },
       { path: 'activity', element: <ActivityRedirect /> },
-      { path: 'visits/new', element: <VisitFormPage mode="new" /> },
-      { path: 'visits/:id/edit', element: <VisitFormPage mode="edit" /> },
-      { path: 'gift-cards/new', element: <GiftCardFormPage mode="new" /> },
-      { path: 'gift-cards/:id/edit', element: <GiftCardFormPage mode="edit" /> },
-      { path: 'credits/new', element: <CreditFormPage mode="new" /> },
-      { path: 'credits/:id/edit', element: <CreditFormPage mode="edit" /> },
-      { path: 'fees/:id/edit', element: <FeeFormPage /> },
+      // Logging and editing had pages of their own before the pop-up.
+      { path: 'visits/new', element: <Navigate to="/films?log=movie" replace /> },
+      { path: 'visits/:id/edit', element: <EditRedirect page="films" type="visit" /> },
+      { path: 'gift-cards/new', element: <Navigate to="/money?log=gift-card" replace /> },
+      { path: 'gift-cards/:id/edit', element: <EditRedirect page="money" type="gift-card" /> },
+      { path: 'credits/new', element: <Navigate to="/money?log=refund" replace /> },
+      { path: 'credits/:id/edit', element: <EditRedirect page="money" type="refund" /> },
+      { path: 'fees/:id/edit', element: <EditRedirect page="money" type="fee" /> },
       { path: 'import', element: <ImportPage /> },
       { path: 'films', element: <FilmsPage /> },
       { path: 'films/match', element: <MatchFilmsPage /> },

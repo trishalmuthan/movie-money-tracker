@@ -20,6 +20,7 @@ export function useGiftCard(id: number | undefined) {
     queryFn: () =>
       unwrap(api.GET('/api/v1/gift-cards/{load_id}', { params: { path: { load_id: id! } } })),
     enabled: id !== undefined,
+    gcTime: 0, // its form starts from this, so never from an old copy
   })
 }
 

@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { useChains, type Chain } from '../api/chains'
-import { fieldErrors } from '../api/errors'
+import { useChains, type Chain } from '../../api/chains'
+import { fieldErrors } from '../../api/errors'
 import {
   useSaveVisit,
   useVisit,
@@ -9,16 +8,16 @@ import {
   type PaymentSource,
   type Visit,
   type VisitInput,
-} from '../api/visits'
-import { primaryButton, quietButton } from '../components/buttons'
-import { Field } from '../components/Field'
-import { FilmField, type PickedFilm } from '../components/FilmField'
-import { LoadProblem, NeedsChain } from '../components/LoadProblem'
-import { Page } from '../components/Page'
-import { RadioGroup } from '../components/RadioGroup'
-import { SelectField } from '../components/SelectField'
-import { todayIso } from '../lib/dates'
-import { formatCents, parseDollars } from '../lib/money'
+} from '../../api/visits'
+import { primaryButton, quietButton } from '../../components/buttons'
+import { Field } from '../../components/Field'
+import { FilmField, type PickedFilm } from '../../components/FilmField'
+import { LoadMessage, NeedsChainMessage } from '../../components/LoadProblem'
+import { RadioGroup } from '../../components/RadioGroup'
+import { SelectField } from '../../components/SelectField'
+import { todayIso } from '../../lib/dates'
+import { formatCents, parseDollars } from '../../lib/money'
+import type { EntryProps } from './LogPopup'
 
 const PAYMENT_OPTIONS: { value: PaymentSource; label: string }[] = [
   { value: 'free', label: 'Free' },
@@ -26,27 +25,29 @@ const PAYMENT_OPTIONS: { value: PaymentSource; label: string }[] = [
   { value: 'bank', label: 'Bank' },
 ]
 
-export function VisitFormPage({ mode }: { mode: 'new' | 'edit' }) {
-  const params = useParams()
-  const id = mode === 'edit' ? Number(params.id) : undefined
+/** The form for logging a movie, or editing one. */
+export function VisitEntry({ id, ...form }: EntryProps) {
   const chains = useChains()
   const visits = useVisits()
   const visit = useVisit(id)
-  const title = mode === 'new' ? 'Log a visit' : 'Edit visit'
 
-  if (visit.isError) return <LoadProblem title={title} what="visit" error={visit.error} />
-  if (chains.isError) return <LoadProblem title={title} what="visit" error={chains.error} />
+  if (visit.isError) return <LoadMessage what="visit" error={visit.error} />
+  if (chains.isError) return <LoadMessage what="visit" error={chains.error} />
   if (chains.isPending || visits.isPending || (id !== undefined && visit.isPending)) {
-    return <Page title={title} intro="Loading…" />
+    return <p className="text-dim">Loading…</p>
   }
-  if (chains.data.length === 0) return <NeedsChain title={title} what="Visits" />
+  if (chains.data.length === 0) return <NeedsChainMessage what="Visits" />
 
   // Default a new visit to wherever you went last.
   const lastChainId = visits.data?.[0]?.chain_id ?? chains.data[0].id
   return (
-    <Page title={title}>
-      <VisitForm id={id} chains={chains.data} visit={visit.data} defaultChainId={lastChainId} />
-    </Page>
+    <VisitForm
+      id={id}
+      chains={chains.data}
+      visit={visit.data}
+      defaultChainId={lastChainId}
+      {...form}
+    />
   )
 }
 
@@ -77,15 +78,21 @@ function tryCents(text: string): number | undefined {
   }
 }
 
-type VisitFormProps = {
-  id: number | undefined
+type VisitFormProps = EntryProps & {
   chains: Chain[]
   visit: Visit | undefined
   defaultChainId: number
 }
 
-function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
-  const navigate = useNavigate()
+function VisitForm({
+  id,
+  chains,
+  visit,
+  defaultChainId,
+  autoFocus,
+  onSaved,
+  onCancel,
+}: VisitFormProps) {
   const save = useSaveVisit(id)
 
   const [date, setDate] = useState(visit?.date ?? todayIso())
@@ -147,14 +154,14 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
     if (!input) return
     try {
       await save.mutateAsync(input)
-      navigate('/films')
+      onSaved(`Saved ${input.title}`)
     } catch (error) {
       setErrors(fieldErrors(error, API_FIELDS))
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-xl flex-col gap-6">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <FilmField
         title={filmTitle}
         film={film}
@@ -163,6 +170,7 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
           setFilm(picked)
         }}
         error={errors.film}
+        autoFocus={autoFocus}
       />
       <div className="grid gap-6 sm:grid-cols-2">
         <Field
@@ -230,9 +238,9 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
         <button type="submit" className={primaryButton} disabled={save.isPending}>
           {id === undefined ? 'Save visit' : 'Save changes'}
         </button>
-        <Link to="/films" className={quietButton}>
+        <button type="button" className={quietButton} onClick={onCancel}>
           Cancel
-        </Link>
+        </button>
       </div>
     </form>
   )

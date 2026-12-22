@@ -9,8 +9,9 @@ import {
 import { useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { DeleteButton } from '../components/DeleteButton'
-import { editPath, moneyType, movedMoney, type ActivityEntry } from '../lib/activity'
+import { moneyType, movedMoney, type ActivityEntry } from '../lib/activity'
 import { longDate, shortDate } from '../lib/dates'
+import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { partColor } from '../lib/spending'
 import { useGlide } from '../lib/useGlide'
@@ -130,6 +131,7 @@ type EntryLineProps = {
 }
 
 function EntryLine({ id, entry, date, biggest }: EntryLineProps) {
+  const links = useLogLinks()
   const moved = movedMoney(entry)
   const note = remark(entry)
   const color = partColor(moneyType(entry)) ?? 'bg-dim'
@@ -138,7 +140,8 @@ function EntryLine({ id, entry, date, biggest }: EntryLineProps) {
       <td className="px-1 py-1.5 whitespace-nowrap text-dim md:px-2">{date}</td>
       <td className="px-1 py-1.5 leading-snug break-words md:px-2">
         <Link
-          to={editPath(entry)}
+          to={links.edit(entry)}
+          preventScrollReset
           aria-label={`Edit ${entry.description}`}
           className="decoration-line underline-offset-4 hover:underline"
         >
