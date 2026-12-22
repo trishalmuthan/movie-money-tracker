@@ -10,6 +10,7 @@ from app.db.base import Base
 from app.domain.types import CreditDestination, PaymentSource
 
 __all__ = [
+    "Budget",
     "Chain",
     "Credit",
     "CreditDestination",
@@ -191,3 +192,13 @@ class Preference(Base):
 
     key: Mapped[str] = mapped_column(String(40), primary_key=True)
     value: Mapped[str] = mapped_column(String(1000))
+
+
+class Budget(Base):
+    """The most you want to spend in a year, counted the same way as the dashboard's Spent."""
+
+    __tablename__ = "budgets"
+    __table_args__ = (CheckConstraint("amount > 0", name="amount_positive"),)
+
+    year: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    amount: Mapped[int]
