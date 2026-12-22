@@ -110,3 +110,35 @@ def test_every_failure_has_a_reason_and_never_shows_the_key(
     # A traceback must not show the library error behind it, whose URL holds the key.
     assert caught.value.__context__ is None or caught.value.__suppress_context__
     assert KEY not in caplog.text
+
+
+@pytest.mark.parametrize(("drops", "succeeds"), [(1, True), (2, True), (3, False)])
+def test_a_dropped_connection_is_tried_again(drops: int, succeeds: bool) -> None:
+    calls = 0
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        nonlocal calls
+        calls += 1
+        if calls <= drops:
+            raise httpx2.ConnectError("reset", request=request)
+        return httpx2.Response(200, json={"results": []})
+
+    if succeeds:
+        assert _client(handler).search("x") == []
+    else:
+        with pytest.raises(TmdbUnavailable):
+            _client(handler).search("x")
+    assert calls == min(drops + 1, 3)
+
+
+def test_an_error_reply_is_not_tried_again() -> None:
+    calls = 0
+
+    def handler(_: httpx2.Request) -> httpx2.Response:
+        nonlocal calls
+        calls += 1
+        return httpx2.Response(500)
+
+    with pytest.raises(TmdbUnavailable):
+        _client(handler).search("x")
+    assert calls == 1
