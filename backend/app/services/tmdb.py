@@ -1,0 +1,108 @@
+"""The TMDB API (spec §6). Every failure becomes one TmdbUnavailable that never holds the key."""
+
+import datetime as dt
+import logging
+from typing import Any, Literal
+
+import httpx2
+
+from app.domain.films import FilmInfo
+
+API = "https://api.themoviedb.org/3"
+POSTERS = "https://image.tmdb.org/t/p/w342"
+
+# The HTTP library logs full URLs, and a v3 key travels in the URL.
+logging.getLogger("httpx2").setLevel(logging.WARNING)
+
+type Reason = Literal["no_key", "bad_key", "rate_limited", "unreachable"]
+
+
+class TmdbUnavailable(Exception):
+    def __init__(self, reason: Reason) -> None:
+        super().__init__(f"TMDB is unavailable: {reason}")
+        self.reason: Reason = reason
+
+
+class TmdbClient:
+    def __init__(self, key: str | None, transport: httpx2.BaseTransport | None = None) -> None:
+        self._key = (key or "").strip()
+        self._http = httpx2.Client(timeout=5, transport=transport)
+
+    def close(self) -> None:
+        self._http.close()
+
+    def check(self) -> None:
+        """Raise TmdbUnavailable unless TMDB answers and accepts the key."""
+        self._api("/configuration")
+
+    def search(self, query: str) -> list[FilmInfo]:
+        data = self._api("/search/movie", query=query)
+        try:
+            return [_film(item) for item in data["results"]]
+        except KeyError, TypeError, ValueError:
+            raise TmdbUnavailable("unreachable") from None
+
+    def film(self, tmdb_id: int) -> FilmInfo | None:
+        """The film's details, or None if TMDB doesn't have it."""
+        data = self._api(f"/movie/{tmdb_id}")
+        if data is None:
+            return None
+        try:
+            return _film(data)
+        except KeyError, TypeError, ValueError:
+            raise TmdbUnavailable("unreachable") from None
+
+    def poster(self, path: str) -> bytes | None:
+        """The poster image, or None if TMDB doesn't have it. Posters need no key to fetch."""
+        if not self._key:
+            raise TmdbUnavailable("no_key")
+        response = self._get(POSTERS + path, {}, {})
+        if response is None:
+            return None
+        # A public Wi-Fi sign-in page also answers 200.
+        if not response.headers.get("content-type", "").startswith("image/"):
+            raise TmdbUnavailable("unreachable")
+        return response.content
+
+    def _api(self, path: str, **params: str) -> Any:
+        if not self._key:
+            raise TmdbUnavailable("no_key")
+        headers: dict[str, str] = {}
+        if self._key.startswith("eyJ"):  # an API Read Access Token rather than a v3 key
+            headers["Authorization"] = f"Bearer {self._key}"
+        else:
+            params["api_key"] = self._key
+        response = self._get(API + path, params, headers)
+        if response is None:
+            return None
+        try:
+            return response.json()
+        except ValueError:
+            raise TmdbUnavailable("unreachable") from None
+
+    def _get(
+        self, url: str, params: dict[str, str], headers: dict[str, str]
+    ) -> httpx2.Response | None:
+        try:
+            response = self._http.get(url, params=params, headers=headers)
+        except httpx2.HTTPError, httpx2.InvalidURL:
+            raise TmdbUnavailable("unreachable") from None
+        if response.status_code == 404:
+            return None
+        if response.status_code == 401:
+            raise TmdbUnavailable("bad_key")
+        if response.status_code == 429:
+            raise TmdbUnavailable("rate_limited")
+        if response.status_code != 200:
+            raise TmdbUnavailable("unreachable")
+        return response
+
+
+def _film(item: dict[str, Any]) -> FilmInfo:
+    released = item.get("release_date")
+    return FilmInfo(
+        tmdb_id=int(item["id"]),
+        title=str(item["title"]),
+        release_date=dt.date.fromisoformat(released) if released else None,
+        poster_path=item.get("poster_path") or None,
+    )
