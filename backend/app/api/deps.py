@@ -1,11 +1,13 @@
 import datetime as dt
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db import models
+from app.services.tmdb import TmdbClient
 
 
 def get_session(request: Request) -> Iterator[Session]:
@@ -18,8 +20,23 @@ def get_today() -> dt.date:
     return dt.date.today()
 
 
+def get_now() -> dt.datetime:
+    return dt.datetime.now()
+
+
+def get_tmdb(request: Request) -> TmdbClient:
+    return request.app.state.tmdb
+
+
+def get_poster_dir(request: Request) -> Path:
+    return request.app.state.poster_dir
+
+
 SessionDep = Annotated[Session, Depends(get_session)]
 TodayDep = Annotated[dt.date, Depends(get_today)]
+NowDep = Annotated[dt.datetime, Depends(get_now)]
+TmdbDep = Annotated[TmdbClient, Depends(get_tmdb)]
+PosterDirDep = Annotated[Path, Depends(get_poster_dir)]
 
 
 def get_or_404[M](session: Session, model: type[M], id_: int) -> M:

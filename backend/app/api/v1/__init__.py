@@ -5,6 +5,7 @@ from app.api.v1 import (
     chains,
     credits,
     fees,
+    films,
     gift_cards,
     health,
     imports,
@@ -25,5 +26,6 @@ for module in (
     activity,
     wallets,
     imports,
+    films,
 ):
     api_router.include_router(module.router)

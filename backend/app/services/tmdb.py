@@ -2,6 +2,7 @@
 
 import datetime as dt
 import logging
+import re
 from typing import Any, Literal
 
 import httpx2
@@ -10,6 +11,7 @@ from app.domain.films import FilmInfo
 
 API = "https://api.themoviedb.org/3"
 POSTERS = "https://image.tmdb.org/t/p/w342"
+_POSTER_PATH = re.compile(r"/[\w-]+\.(jpg|jpeg|png|webp)")  # it becomes a local file name
 
 # The HTTP library logs full URLs, and a v3 key travels in the URL.
 logging.getLogger("httpx2").setLevel(logging.WARNING)
@@ -100,9 +102,10 @@ class TmdbClient:
 
 def _film(item: dict[str, Any]) -> FilmInfo:
     released = item.get("release_date")
+    poster = item.get("poster_path") or ""
     return FilmInfo(
         tmdb_id=int(item["id"]),
         title=str(item["title"]),
         release_date=dt.date.fromisoformat(released) if released else None,
-        poster_path=item.get("poster_path") or None,
+        poster_path=poster if _POSTER_PATH.fullmatch(poster) else None,
     )

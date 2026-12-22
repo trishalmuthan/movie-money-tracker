@@ -354,6 +354,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/films/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Films */
+        get: operations["search_films_api_v1_films_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/films/posters/{tmdb_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Poster */
+        get: operations["get_poster_api_v1_films_posters__tmdb_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tmdb/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tmdb Status */
+        get: operations["tmdb_status_api_v1_tmdb_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -472,6 +523,23 @@ export interface components {
             is_overridden: boolean;
             /** From Sheet */
             from_sheet: boolean;
+        };
+        /** FilmResult */
+        FilmResult: {
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+            /** Poster Url */
+            poster_url: string | null;
+        };
+        /** FilmSearchOut */
+        FilmSearchOut: {
+            /** Results */
+            results: components["schemas"]["FilmResult"][];
+            unavailable: components["schemas"]["Reason"] | null;
         };
         /** GiftCardIn */
         GiftCardIn: {
@@ -816,6 +884,13 @@ export interface components {
             /** From Month */
             from_month: string;
         };
+        /** @enum {string} */
+        Reason: "no_key" | "bad_key" | "rate_limited" | "unreachable";
+        /** TmdbStatusOut */
+        TmdbStatusOut: {
+            /** Status */
+            status: components["schemas"]["Reason"] | "ok";
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -858,6 +933,8 @@ export interface components {
             payment_source: components["schemas"]["PaymentSource"];
             /** Note */
             note?: string | null;
+            /** Tmdb Id */
+            tmdb_id?: number | null;
         };
         /** VisitOut */
         VisitOut: {
@@ -888,8 +965,12 @@ export interface components {
             payment_source: components["schemas"]["PaymentSource"];
             /** Note */
             note?: string | null;
+            /** Tmdb Id */
+            tmdb_id?: number | null;
             /** Id */
             id: number;
+            /** Poster Url */
+            poster_url: string | null;
         };
         /** WalletOut */
         WalletOut: {
@@ -1933,6 +2014,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_films_api_v1_films_search_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilmSearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_poster_api_v1_films_posters__tmdb_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tmdb_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tmdb_status_api_v1_tmdb_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TmdbStatusOut"];
                 };
             };
         };

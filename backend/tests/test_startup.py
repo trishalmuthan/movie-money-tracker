@@ -11,6 +11,7 @@ def _settings(db_file: Path) -> Settings:
         database_url=f"sqlite:///{db_file.as_posix()}",
         frontend_dist=None,
         migrate_on_startup=True,
+        tmdb_api_key=None,
     )
 
 

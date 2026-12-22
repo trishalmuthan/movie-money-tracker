@@ -2,6 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -13,6 +14,14 @@ class Settings(BaseSettings):
     frontend_dist: Path | None = REPO_ROOT / "frontend" / "dist"
     tmdb_api_key: str | None = None
     migrate_on_startup: bool = True
+    refresh_films_on_startup: bool = True
+
+    @property
+    def poster_dir(self) -> Path:
+        """Downloaded posters live next to the database."""
+        database = make_url(self.database_url).database
+        folder = Path(database).parent if database else REPO_ROOT / "data"
+        return folder / "posters"
 
 
 @lru_cache
