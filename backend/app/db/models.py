@@ -4,7 +4,7 @@ import datetime as dt
 from enum import StrEnum
 
 from sqlalchemy import CheckConstraint, Date, DateTime, Enum, ForeignKey, String, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.domain.types import CreditDestination, PaymentSource
@@ -14,6 +14,7 @@ __all__ = [
     "Credit",
     "CreditDestination",
     "FeeCharge",
+    "Film",
     "GiftCardLoad",
     "Import",
     "ImportFile",
@@ -59,6 +60,23 @@ class GiftCardLoad(Base):
     note: Mapped[str | None] = mapped_column(String(200))
 
 
+class Film(Base):
+    """A film as TMDB describes it. TMDB's terms let us keep these details for 6 months at most.
+
+    When they can't be refreshed in time they're blanked, and only `tmdb_id` stays, so a visit
+    you matched is still matched once TMDB is reachable again.
+    """
+
+    __tablename__ = "films"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tmdb_id: Mapped[int] = mapped_column(unique=True)
+    title: Mapped[str | None] = mapped_column(String(500))  # None once expired
+    release_date: Mapped[dt.date | None] = mapped_column(Date)
+    poster_path: Mapped[str | None] = mapped_column(String(200))
+    fetched_at: Mapped[dt.datetime] = mapped_column(DateTime)
+
+
 class Visit(Base):
     __tablename__ = "visits"
     __table_args__ = (
@@ -76,6 +94,12 @@ class Visit(Base):
     guest_cost: Mapped[int]
     payment_source: Mapped[PaymentSource] = mapped_column(_enum(PaymentSource))
     note: Mapped[str | None] = mapped_column(String(200))
+    film_id: Mapped[int | None] = mapped_column(
+        ForeignKey("films.id", ondelete="SET NULL"), index=True
+    )
+    film_skipped: Mapped[bool] = mapped_column(default=False)  # you said it isn't on TMDB
+
+    film: Mapped[Film | None] = relationship(lazy="joined")
 
 
 class Credit(Base):
