@@ -4,12 +4,11 @@ import type { FilmSeen } from '../api/films'
 import { Poster } from '../components/Poster'
 import { RadioGroup } from '../components/RadioGroup'
 import { longDate, monthLabel, todayIso } from '../lib/dates'
+import { countWeekdays, usualDay, WEEKDAYS } from '../lib/habits'
 import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
 
 type Seen = { id: number; title: string; poster: string | null }
-
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 type FilmCalendarProps = { films: FilmSeen[]; viewPicker: ReactNode }
 
@@ -141,13 +140,11 @@ function weekday(iso: string): number {
   return new Date(year, month - 1, day).getDay()
 }
 
-/** "Mostly on Tuesdays: 12 of 32.", when one weekday clearly leads. */
+/** "Most often on a Tuesday: 12 of 32.", when one weekday clearly leads. */
 function habit(days: [string, Seen[]][]): string {
-  const counts = WEEKDAYS.map(() => 0)
-  for (const [day, seen] of days) counts[weekday(day)] += seen.length
-  const total = counts.reduce((a, b) => a + b, 0)
-  const most = Math.max(...counts)
-  const leaders = counts.filter((count) => count === most).length
-  if (total < 5 || leaders > 1) return 'Pick a poster for its visit.'
-  return `Most often on a ${WEEKDAYS[counts.indexOf(most)]}: ${most} of ${total}.`
+  const dates = days.flatMap(([day, seen]) => seen.map(() => day))
+  const counts = countWeekdays(dates)
+  const usual = usualDay(counts)
+  if (usual === null) return 'Pick a poster for its visit.'
+  return `Most often on a ${WEEKDAYS[usual]}: ${counts[usual]} of ${dates.length}.`
 }

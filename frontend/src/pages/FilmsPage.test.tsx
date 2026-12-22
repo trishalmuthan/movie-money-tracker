@@ -147,6 +147,33 @@ describe('Films', () => {
     expect(screen.getByRole('list', { name: 'Films' })).toBeInTheDocument()
   })
 
+  it('shows when, where, who with and how often you go', async () => {
+    const tuesdays = ['2026-03-03', '2026-03-10', '2026-03-17', '2026-04-28'].map((date, i) => ({ ...visit, id: 20 + i, date }))
+    const saturday = { ...visit, id: 30, date: '2025-12-27', guest_count: 3 }
+    const router = show([{ ...HARBOR, log: [...tuesdays, saturday] }], { path: '/films?view=stats' }).router
+    const user = userEvent.setup()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tuesday is your theater day' })).toBeInTheDocument()
+    expect(screen.getByText('4 of your 5 visits')).toBeInTheDocument()
+    expect(screen.getByText('Saturday: 1 visit')).toBeInTheDocument()
+    expect(await screen.findByText('Rialto')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'You bring someone 20% of the time' })).toBeInTheDocument()
+    expect(screen.getByText('66 days')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: '2026' }))
+    expect(screen.getByRole('heading', { level: 1, name: '4 theater visits in 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'You always go alone' })).toBeInTheDocument()
+    expect(screen.getByText(/from Mar 17 to Apr 28, 2026/)).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?view=stats&year=2026')
+  })
+
+  it('does not call a thin lead your theater day', async () => {
+    // Sunday to Thursday once each, and Friday twice.
+    const days = ['01', '02', '03', '04', '05', '06', '13'].map((day, i) => ({ ...visit, id: 40 + i, date: `2026-03-${day}` }))
+    show([{ ...HARBOR, log: days }], { path: '/films?view=stats' })
+    expect(await screen.findByRole('heading', { level: 1, name: '7 theater visits' })).toBeInTheDocument()
+    expect(screen.getByText('Most often on a Friday: 2 of 7')).toBeInTheDocument()
+  })
+
   it('shows who you keep seeing, with the films you saw them in', async () => {
     const films = [
       { visit_id: 7, title: 'Night Harbor', poster_url: null },
