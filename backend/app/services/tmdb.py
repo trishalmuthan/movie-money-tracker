@@ -10,6 +10,7 @@ import httpx2
 from app.domain.films import FilmInfo
 
 API = "https://api.themoviedb.org/3"
+ATTEMPTS = 3
 POSTERS = "https://image.tmdb.org/t/p/w342"
 _POSTER_PATH = re.compile(r"/[\w-]+\.(jpg|jpeg|png|webp)")  # it becomes a local file name
 
@@ -85,10 +86,7 @@ class TmdbClient:
     def _get(
         self, url: str, params: dict[str, str], headers: dict[str, str]
     ) -> httpx2.Response | None:
-        try:
-            response = self._http.get(url, params=params, headers=headers)
-        except httpx2.HTTPError, httpx2.InvalidURL:
-            raise TmdbUnavailable("unreachable") from None
+        response = self._send(url, params, headers)
         if response.status_code == 404:
             return None
         if response.status_code == 401:
@@ -98,6 +96,16 @@ class TmdbClient:
         if response.status_code != 200:
             raise TmdbUnavailable("unreachable")
         return response
+
+    def _send(self, url: str, params: dict[str, str], headers: dict[str, str]) -> httpx2.Response:
+        for _ in range(ATTEMPTS):
+            try:
+                return self._http.get(url, params=params, headers=headers)
+            except httpx2.NetworkError, httpx2.RemoteProtocolError:
+                continue  # the connection dropped, which TMDB's do now and then
+            except httpx2.HTTPError, httpx2.InvalidURL:
+                break
+        raise TmdbUnavailable("unreachable")
 
 
 def _film(item: dict[str, Any]) -> FilmInfo:
