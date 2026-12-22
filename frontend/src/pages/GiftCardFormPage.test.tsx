@@ -74,7 +74,7 @@ describe('Add a gift card', () => {
     await user.click(screen.getByRole('button', { name: 'Save gift card' }))
 
     expect(await screen.findByRole('heading', { name: 'Activity page' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.pathname).toBe('/activity')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       chain_id: 2,
       date: '2026-10-15',

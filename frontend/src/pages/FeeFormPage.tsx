@@ -63,7 +63,7 @@ function FeeForm({ fee }: { fee: Fee }) {
     setErrors({})
     try {
       await save.mutateAsync({ amount: cents, payment_source: source })
-      navigate('/')
+      navigate('/activity')
     } catch (error) {
       setErrors(fieldErrors(error, { amount: 'amount', payment_source: 'source' }))
     }
@@ -73,7 +73,7 @@ function FeeForm({ fee }: { fee: Fee }) {
     setErrors({})
     try {
       await reset.mutateAsync()
-      navigate('/')
+      navigate('/activity')
     } catch (error) {
       setErrors({ form: errorMessage(error) })
     }
@@ -126,7 +126,7 @@ function FeeForm({ fee }: { fee: Fee }) {
             Reset to plan
           </button>
         )}
-        <Link to="/" className={quietButton}>
+        <Link to="/activity" className={quietButton}>
           Cancel
         </Link>
       </div>

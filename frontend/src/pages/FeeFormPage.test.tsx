@@ -56,7 +56,7 @@ describe('Edit a fee', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await screen.findByRole('heading', { name: 'Activity page' })
-    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.pathname).toBe('/activity')
     expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({ amount: 0, payment_source: 'gift_card' })
   })
 
@@ -91,7 +91,7 @@ describe('Edit a fee', () => {
     expect(await screen.findByText(/You've edited this month/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Reset to plan' }))
     await screen.findByRole('heading', { name: 'Activity page' })
-    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.pathname).toBe('/activity')
     expect(api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/fees/3/reset')).toBe(true)
   })
 

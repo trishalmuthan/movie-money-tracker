@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DASHBOARD } from '../test/dashboard'
 import { mockApi } from '../test/mockApi'
 import { routes } from './router'
 
@@ -24,6 +25,7 @@ beforeEach(() => {
     'GET /api/v1/gift-cards': () => [],
     'GET /api/v1/activity': () => [],
     'GET /api/v1/films': () => [],
+    'GET /api/v1/dashboard': () => DASHBOARD,
   })
 })
 
@@ -33,7 +35,8 @@ afterEach(() => {
 
 describe('routes', () => {
   it.each([
-    ['/', 'Activity'],
+    ['/', 'Dashboard'],
+    ['/activity', 'Activity'],
     ['/visits/new', 'Log a visit'],
     ['/visits/3/edit', 'Edit visit'],
     ['/gift-cards/new', 'Add a gift card'],
@@ -51,7 +54,7 @@ describe('routes', () => {
   it('shows a not-found page with a way back for unknown paths', async () => {
     renderAt('/films/42')
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Go to Activity' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Go to Activity' })).toHaveAttribute('href', '/activity')
   })
 })
 
@@ -75,14 +78,14 @@ describe('navigation', () => {
     const hrefs = within(nav)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(['/', '/films', '/visits/new', '/gift-cards/new', '/settings'])
+    expect(hrefs).toEqual(['/', '/activity', '/visits/new', '/films', '/settings'])
   })
 })
 
 describe('API status', () => {
   it('stays quiet while the API is up', async () => {
     renderAt('/')
-    await screen.findByRole('heading', { level: 1, name: 'Activity' })
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 

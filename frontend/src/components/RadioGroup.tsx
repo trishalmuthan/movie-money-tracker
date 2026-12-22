@@ -21,7 +21,7 @@ export function RadioGroup<T extends string>({
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-sm text-dim">{label}</legend>
-      <div className="flex w-fit overflow-hidden rounded-full border border-velvet">
+      <div className="flex w-fit flex-wrap overflow-hidden rounded-3xl border border-velvet">
         {options.map((option) => (
           <label
             key={option.value}

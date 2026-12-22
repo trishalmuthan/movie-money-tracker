@@ -96,7 +96,7 @@ function CreditForm({ id, chains, credit }: CreditFormProps) {
     }
     try {
       await save.mutateAsync(input)
-      navigate('/')
+      navigate('/activity')
     } catch (error) {
       setErrors(fieldErrors(error, API_FIELDS))
     }
@@ -156,7 +156,7 @@ function CreditForm({ id, chains, credit }: CreditFormProps) {
         <button type="submit" className={primaryButton} disabled={save.isPending}>
           {id === undefined ? 'Save refund' : 'Save changes'}
         </button>
-        <Link to="/" className={quietButton}>
+        <Link to="/activity" className={quietButton}>
           Cancel
         </Link>
       </div>

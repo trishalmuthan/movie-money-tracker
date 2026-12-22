@@ -3,10 +3,10 @@ import { TmdbNotice } from '../components/TmdbNotice'
 import { useApiStatus } from './useApiStatus'
 
 const NAV = [
-  { to: '/', label: 'Activity' },
-  { to: '/films', label: 'Films' },
+  { to: '/', label: 'Dashboard' },
+  { to: '/activity', label: 'Activity' },
   { to: '/visits/new', label: 'Log visit', primary: true },
-  { to: '/gift-cards/new', label: 'Gift card' },
+  { to: '/films', label: 'Films' },
   { to: '/settings', label: 'Settings' },
 ] as const
 
