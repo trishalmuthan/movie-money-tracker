@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useChains, type Chain } from '../../api/chains'
 import { fieldErrors } from '../../api/errors'
+import { useInTheaters } from '../../api/films'
 import {
   useSaveVisit,
   useVisit,
@@ -27,14 +28,15 @@ const PAYMENT_OPTIONS: { value: PaymentSource; label: string }[] = [
 ]
 
 /** The form for logging a movie, or editing one. */
-export function VisitEntry({ id, againId, ...form }: EntryProps) {
+export function VisitEntry({ id, againId, pickId, ...form }: EntryProps) {
   const chains = useChains()
   const visits = useVisits()
   const visit = useVisit(id)
+  const showings = useInTheaters(pickId !== undefined)
 
   if (visit.isError) return <LoadMessage what="visit" error={visit.error} />
   if (chains.isError) return <LoadMessage what="visit" error={chains.error} />
-  if (chains.isPending || visits.isPending || (id !== undefined && visit.isPending)) {
+  if (chains.isPending || visits.isPending || showings.isLoading || (id !== undefined && visit.isPending)) {
     return <p className="text-dim">Loading…</p>
   }
   if (chains.data.length === 0) return <NeedsChainMessage what="Visits" />
@@ -44,7 +46,11 @@ export function VisitEntry({ id, againId, ...form }: EntryProps) {
       id={id}
       chains={chains.data}
       visit={visit.data}
-      again={visits.data?.find((v) => v.id === againId)}
+      film={
+        visit.data ??
+        visits.data?.find((v) => v.id === againId) ??
+        showings.data?.films.find((f) => f.tmdb_id === pickId)
+      }
       last={visits.data?.[0]}
       {...form}
     />
@@ -91,8 +97,8 @@ function describeLast(last: Visit): string {
 type VisitFormProps = EntryProps & {
   chains: Chain[]
   visit: Visit | undefined
-  /** For a new visit: an earlier one to the same film. */
-  again: Visit | undefined
+  /** What to fill the film in from: this visit, an earlier one, or one in theaters now. */
+  film: Pick<Visit, 'title' | 'tmdb_id' | 'poster_url'> | undefined
   /** Your latest visit. A new one starts from where you went, with whom and what it cost. */
   last: Visit | undefined
 }
@@ -101,14 +107,13 @@ function VisitForm({
   id,
   chains,
   visit,
-  again,
+  film: filmFrom,
   last,
   autoFocus,
   onSaved,
   onCancel,
 }: VisitFormProps) {
   const save = useSaveVisit(id)
-  const filmFrom = visit ?? again
   const usual = visit ?? last
 
   const [date, setDate] = useState(visit?.date ?? todayIso())

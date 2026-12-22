@@ -3,6 +3,7 @@
 import datetime as dt
 import logging
 import re
+from dataclasses import dataclass
 from typing import Any, Literal
 
 import httpx2
@@ -11,6 +12,7 @@ from app.domain.films import FilmDetails, FilmInfo
 
 API = "https://api.themoviedb.org/3"
 ATTEMPTS = 3
+REGION = "US"  # whose theaters "in theaters now" means
 POSTERS = "https://image.tmdb.org/t/p/w342"
 _POSTER_PATH = re.compile(r"/[\w-]+\.(jpg|jpeg|png|webp)")  # it becomes a local file name
 
@@ -24,6 +26,12 @@ class TmdbUnavailable(Exception):
     def __init__(self, reason: Reason) -> None:
         super().__init__(f"TMDB is unavailable: {reason}")
         self.reason: Reason = reason
+
+
+@dataclass(frozen=True, slots=True)
+class Showing:
+    film: FilmInfo
+    overview: str
 
 
 class TmdbClient:
@@ -46,6 +54,16 @@ class TmdbClient:
         data = self._api("/search/movie", query=query)
         try:
             return [_film(item) for item in data["results"]]
+        except KeyError, TypeError, ValueError:
+            raise TmdbUnavailable("unreachable") from None
+
+    def in_theaters(self) -> list[Showing]:
+        """Films TMDB lists as in theaters now, most popular first."""
+        data = self._api("/movie/now_playing", region=REGION)
+        try:
+            return [
+                Showing(_film(item), str(item.get("overview") or "")) for item in data["results"]
+            ]
         except KeyError, TypeError, ValueError:
             raise TmdbUnavailable("unreachable") from None
 

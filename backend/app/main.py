@@ -18,6 +18,7 @@ from app.db.migrate import upgrade_to_head
 from app.db.session import make_engine
 from app.services.backup import Backups
 from app.services.films import refresh_all
+from app.services.in_theaters import InTheaters
 from app.services.tmdb import TmdbClient
 
 logger = logging.getLogger(__name__)
@@ -82,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     engine = make_engine(settings.database_url)
     app.state.engine = engine
     app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
+    app.state.in_theaters = InTheaters()
     app.state.tmdb = TmdbClient(settings.tmdb_api_key)
     app.state.backups = backups
     app.state.poster_dir = settings.poster_dir

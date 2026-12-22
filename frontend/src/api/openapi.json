@@ -1519,6 +1519,28 @@
         }
       }
     },
+    "/api/v1/films/in-theaters": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "In Theaters",
+        "description": "What's in theaters that you haven't seen. TMDB's list, not any one theater's showtimes.",
+        "operationId": "in_theaters_api_v1_films_in_theaters_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InTheatersOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/films/posters/{tmdb_id}": {
       "get": {
         "tags": [
@@ -3543,6 +3565,33 @@
         ],
         "title": "ImportVisit"
       },
+      "InTheatersOut": {
+        "properties": {
+          "films": {
+            "items": {
+              "$ref": "#/components/schemas/ShowingOut"
+            },
+            "type": "array",
+            "title": "Films"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "films",
+          "unavailable"
+        ],
+        "title": "InTheatersOut"
+      },
       "LinkedFilm": {
         "properties": {
           "title": {
@@ -3908,6 +3957,54 @@
           "rate_limited",
           "unreachable"
         ]
+      },
+      "ShowingOut": {
+        "properties": {
+          "tmdb_id": {
+            "type": "integer",
+            "title": "Tmdb Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "overview": {
+            "type": "string",
+            "title": "Overview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tmdb_id",
+          "title",
+          "release_date",
+          "poster_url",
+          "overview"
+        ],
+        "title": "ShowingOut"
       },
       "SpendingOut": {
         "properties": {
