@@ -5,7 +5,10 @@ import { renderRoutes } from '../test/renderRoutes'
 import { TmdbSection } from './TmdbSection'
 
 function show(status: string) {
-  mockApi({ 'GET /api/v1/tmdb/status': () => ({ status }) })
+  mockApi({
+    'GET /api/v1/tmdb/status': () => ({ status }),
+    'GET /api/v1/films/match': () => ({ unmatched: 3, has_key: true }),
+  })
   renderRoutes([{ path: '/settings', element: <TmdbSection /> }], '/settings')
 }
 
@@ -20,6 +23,10 @@ describe('Film posters in Settings', () => {
   it('says when TMDB is connected', async () => {
     show('ok')
     expect(await screen.findByText('Connected to TMDB.')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Match 3 visits to films' })).toHaveAttribute(
+      'href',
+      '/films/match',
+    )
     expect(screen.queryByText('TMDB_API_KEY', { exact: false })).not.toBeInTheDocument()
   })
 

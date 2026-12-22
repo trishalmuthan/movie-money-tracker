@@ -1,5 +1,6 @@
 import tmdbLogo from '../assets/tmdb.svg'
-import { useTmdbStatus, type TmdbStatus } from '../api/films'
+import { Link } from 'react-router'
+import { useTmdbStatus, useUnmatched, type TmdbStatus } from '../api/films'
 
 const PROBLEMS: Record<Exclude<TmdbStatus, 'ok' | 'no_key'>, string> = {
   bad_key: "TMDB didn't accept your key. Check TMDB_API_KEY in the .env file, then restart the app.",
@@ -25,7 +26,7 @@ export function TmdbSection() {
         ) : status.isError ? (
           <p>Can't check TMDB right now.</p>
         ) : status.data.status === 'ok' ? (
-          <p>Connected to TMDB.</p>
+          <Connected />
         ) : status.data.status === 'no_key' ? (
           <AddKey />
         ) : (
@@ -33,6 +34,23 @@ export function TmdbSection() {
         )}
       </div>
     </section>
+  )
+}
+
+function Connected() {
+  const { data } = useUnmatched()
+  return (
+    <>
+      <p>Connected to TMDB.</p>
+      {data && data.unmatched > 0 && (
+        <Link
+          to="/films/match"
+          className="mt-3 inline-block text-brass underline underline-offset-4"
+        >
+          Match {data.unmatched} visit{data.unmatched === 1 ? '' : 's'} to films
+        </Link>
+      )}
+    </>
   )
 }
 

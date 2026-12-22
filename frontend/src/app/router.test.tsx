@@ -42,6 +42,7 @@ describe('routes', () => {
     ['/credits/new', 'Add a refund'],
     ['/credits/3/edit', 'Edit refund'],
     ['/films', 'Films'],
+    ['/films/match', 'Match films'],
     ['/settings', 'Settings'],
   ])('%s shows the %s page', async (path, heading) => {
     renderAt(path)
