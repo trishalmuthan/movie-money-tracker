@@ -447,6 +447,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Backup */
+        get: operations["get_backup_api_v1_backup_get"];
+        /**
+         * Choose Folder
+         * @description Use this folder from now on, once a first copy has been saved there.
+         */
+        put: operations["choose_folder_api_v1_backup_put"];
+        /** Back Up Now */
+        post: operations["back_up_now_api_v1_backup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export */
+        get: operations["export_api_v1_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -483,6 +522,26 @@ export interface components {
             from_sheet: boolean;
             /** Poster Url */
             poster_url?: string | null;
+        };
+        /** BackupFolder */
+        BackupFolder: {
+            /** Folder */
+            folder: string;
+        };
+        /** BackupOut */
+        BackupOut: {
+            /** Folder */
+            folder: string;
+            /** Suggested Folder */
+            suggested_folder: string | null;
+            /** Last */
+            last: string | null;
+            /** Copies */
+            copies: number;
+            /** Keeps */
+            keeps: number;
+            /** Problem */
+            problem: string | null;
         };
         /** ChainIn */
         ChainIn: {
@@ -2381,6 +2440,97 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TmdbStatusOut"];
                 };
+            };
+        };
+    };
+    get_backup_api_v1_backup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupOut"];
+                };
+            };
+        };
+    };
+    choose_folder_api_v1_backup_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupFolder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    back_up_now_api_v1_backup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupOut"];
+                };
+            };
+        };
+    };
+    export_api_v1_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

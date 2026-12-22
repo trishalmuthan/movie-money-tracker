@@ -19,6 +19,7 @@ __all__ = [
     "Import",
     "ImportFile",
     "PaymentSource",
+    "Preference",
     "SubscriptionPlan",
     "Visit",
 ]
@@ -181,3 +182,12 @@ class ImportFile(Base):
     ticket_total: Mapped[int]
     imported_total: Mapped[int]
     imported_tickets: Mapped[int]
+
+
+class Preference(Base):
+    """A choice about the app itself, like where backups go."""
+
+    __tablename__ = "preferences"
+
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[str] = mapped_column(String(1000))

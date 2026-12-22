@@ -20,6 +20,8 @@ For everyday use, run `cd frontend && npm run build`, then start the API and ope
 
 The database is created and migrated automatically when the API starts.
 
+Each day the app runs, it saves a copy of the database to `data/backups`, or the folder chosen in Settings, and keeps the last 30. To go back to one, stop the app and copy it over `data/app.db`.
+
 Tests: `cd backend && uv run pytest` · `cd frontend && npx vitest run`
 
 ## Workflow

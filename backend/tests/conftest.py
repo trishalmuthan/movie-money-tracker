@@ -27,6 +27,7 @@ def settings(tmp_path: Path) -> Settings:
         migrate_on_startup=False,  # tests build the schema with create_all
         tmdb_api_key=None,  # never the key in your .env: tests make no live calls
         refresh_films_on_startup=False,
+        backup_on_startup=False,
     )
 
 

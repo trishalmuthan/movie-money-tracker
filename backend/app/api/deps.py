@@ -7,6 +7,7 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.db import models
+from app.services.backup import Backups
 from app.services.tmdb import TmdbClient
 
 
@@ -28,6 +29,10 @@ def get_tmdb(request: Request) -> TmdbClient:
     return request.app.state.tmdb
 
 
+def get_backups(request: Request) -> Backups:
+    return request.app.state.backups
+
+
 def get_poster_dir(request: Request) -> Path:
     return request.app.state.poster_dir
 
@@ -36,6 +41,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 TodayDep = Annotated[dt.date, Depends(get_today)]
 NowDep = Annotated[dt.datetime, Depends(get_now)]
 TmdbDep = Annotated[TmdbClient, Depends(get_tmdb)]
+BackupsDep = Annotated[Backups, Depends(get_backups)]
 PosterDirDep = Annotated[Path, Depends(get_poster_dir)]
 
 
