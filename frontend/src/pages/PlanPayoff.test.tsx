@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PlanMonth } from '../api/breakEven'
-import { PayoffParty } from '../components/PayoffParty'
+import { Celebrations } from '../components/Celebrations'
 import { mockApi } from '../test/mockApi'
 import { renderRoutes } from '../test/renderRoutes'
 import { PlanPayoff } from './PlanPayoff'
@@ -18,7 +18,7 @@ const month = (name: string, movies: number, more: number, ongoing = false): Pla
 const MONTHS = [month('2026-12', 1, 2, true), month('2026-11', 4, 0), month('2026-10', 1, 2), month('2025-12', 3, 0)]
 
 function show(year: number | null, months = MONTHS) {
-  mockApi({ 'GET /api/v1/break-even': () => months })
+  mockApi({ 'GET /api/v1/films': () => [], 'GET /api/v1/break-even': () => months })
   renderRoutes([{ path: '/', element: <PlanPayoff year={year} /> }], '/')
 }
 
@@ -51,7 +51,7 @@ describe('PlanPayoff', () => {
   })
 })
 
-describe('PayoffParty', () => {
+describe('Celebrations', () => {
   function Refetch() {
     const client = useQueryClient()
     return <button onClick={() => void client.invalidateQueries()}>Refresh</button>
@@ -59,8 +59,8 @@ describe('PayoffParty', () => {
 
   it('celebrates the movie that pays it off, once, and never on opening the app', async () => {
     let now = month('2026-12', 3, 0, true)
-    mockApi({ 'GET /api/v1/break-even': () => [now] })
-    renderRoutes([{ path: '/', element: <><PayoffParty /><PlanPayoff year={null} /><Refetch /></> }], '/')
+    mockApi({ 'GET /api/v1/films': () => [], 'GET /api/v1/break-even': () => [now] })
+    renderRoutes([{ path: '/', element: <><Celebrations /><PlanPayoff year={null} /><Refetch /></> }], '/')
     const user = userEvent.setup()
     await screen.findByText('Rialto has paid for itself this month')
     expect(confetti).not.toHaveBeenCalled()

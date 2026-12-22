@@ -11,6 +11,9 @@ import { formatCents } from '../lib/money'
 import { plural } from '../lib/plural'
 import { outgoing, spendingParts } from '../lib/spending'
 import { BudgetCard } from './BudgetCard'
+import { useBadges } from '../api/badges'
+import { Coin } from '../components/Coin'
+import { earnedOf } from '../lib/badges'
 import { InTheaters } from './InTheaters'
 import { MonthChart } from './MonthChart'
 import { PlanPayoff } from './PlanPayoff'
@@ -121,7 +124,10 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
         {!allTime && <BudgetCard key={year.year} year={year.year} />}
       </div>
       {ongoing && <InTheaters />}
-      {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && <RecapLink year={year.year} />}
+      <div className="mt-4 flex flex-col gap-4 empty:hidden *:grow md:flex-row md:*:basis-0">
+        {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && <RecapLink year={year.year} />}
+        <BadgesLink />
+      </div>
       <MonthChart key={allTime ? ALL : year.year} months={months} movies={figures.movies} />
       <Comparisons figures={figures} before={before} />
     </>
@@ -132,7 +138,7 @@ function RecapLink({ year }: { year: number }) {
   return (
     <Link
       to={`/recap/${year}`}
-      className="group mt-4 flex items-center gap-4 rounded-lg bg-velvet px-5 py-4 transition-[filter] duration-200 hover:brightness-125"
+      className="group flex items-center gap-4 rounded-lg bg-velvet px-5 py-4 transition-[filter] duration-200 hover:brightness-125"
     >
       <svg
         aria-hidden
@@ -142,6 +148,32 @@ function RecapLink({ year }: { year: number }) {
         <path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-2.5 6.6 7 4.4-7 4.4V7.6Z" />
       </svg>
       <span className="font-display text-2xl leading-tight font-bold">Play your {year} in movies</span>
+    </Link>
+  )
+}
+
+/** The latest badges, and how many there are. */
+function BadgesLink() {
+  const { badges } = useBadges()
+  const earned = badges ? earnedOf(badges) : []
+  if (!badges || earned.length === 0) return null
+  return (
+    <Link
+      to="/badges"
+      className="group flex items-center gap-4 rounded-lg bg-house-raised px-5 py-4 transition-[filter] duration-200 hover:brightness-125"
+    >
+      <span className="flex -space-x-2.5">
+        {earned.slice(0, 4).map((badge) => (
+          <Coin
+            key={badge.id}
+            badge={badge}
+            className="size-10 drop-shadow transition-transform duration-200 group-hover:-rotate-12"
+          />
+        ))}
+      </span>
+      <span className="font-display text-2xl leading-tight font-bold">
+        {earned.length} of {badges.length} badges
+      </span>
     </Link>
   )
 }

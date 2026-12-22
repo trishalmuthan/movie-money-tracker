@@ -1,0 +1,51 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { FilmSeen } from '../api/films'
+import { Celebrations } from '../components/Celebrations'
+import { mockApi } from '../test/mockApi'
+import { renderRoutes } from '../test/renderRoutes'
+import { BadgesPage } from './BadgesPage'
+
+vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
+
+const visit = { chain_id: 1, guest_count: 0, amount: 0, payment_source: 'free' as const, note: null }
+const harbor = (dates: string[]): FilmSeen => ({
+  tmdb_id: 101, title: 'Night Harbor', year: 2026, poster_url: null, runtime: 100, genres: [],
+  visits: dates.length, my_cost: 0, guest_tickets: 0, last_seen: dates[0],
+  log: dates.map((date, i) => ({ ...visit, id: i + 1, date })),
+})
+
+function Refetch() {
+  const client = useQueryClient()
+  return <button onClick={() => void client.invalidateQueries()}>Refetch</button>
+}
+
+function show(films: FilmSeen[]) {
+  const state = { films }
+  mockApi({ 'GET /api/v1/films': () => state.films, 'GET /api/v1/break-even': () => [] })
+  renderRoutes([{ path: '/', element: <><BadgesPage /><Celebrations /><Refetch /></> }], '/')
+  return state
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('BadgesPage', () => {
+  it('shows what you have earned and how close the rest are', async () => {
+    show([harbor(['2026-03-10'])])
+    const earned = await screen.findByRole('list', { name: 'Earned' })
+    expect(within(earned).getByRole('heading', { name: 'Opening night' })).toBeInTheDocument()
+    expect(within(earned).getByText('Mar 10, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Your longest is 100 of 180 minutes')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('celebrates a badge when you earn it', async () => {
+    const state = show([harbor(['2026-03-10'])])
+    await screen.findByRole('list', { name: 'Earned' })
+    state.films = [harbor(['2026-03-20', '2026-03-10'])]
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Refetch' }))
+    expect(await screen.findByText('New badge: Encore')).toBeInTheDocument()
+  })
+})

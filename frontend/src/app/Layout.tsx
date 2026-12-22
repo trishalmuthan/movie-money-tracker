@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { FilmPanel } from '../components/FilmPanel'
-import { PayoffParty } from '../components/PayoffParty'
+import { Celebrations } from '../components/Celebrations'
 import { TmdbNotice } from '../components/TmdbNotice'
 import { useLogLinks } from '../lib/logLinks'
 import { LogPopup } from '../pages/log/LogPopup'
@@ -79,7 +79,7 @@ export function Layout() {
       </footer>
       <FilmPanel />
       <LogPopup />
-      <PayoffParty />
+      <Celebrations />
     </div>
   )
 }
