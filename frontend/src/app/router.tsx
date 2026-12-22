@@ -5,6 +5,7 @@ import { FeeFormPage } from '../pages/FeeFormPage'
 import { FilmsPage } from '../pages/FilmsPage'
 import { GiftCardFormPage } from '../pages/GiftCardFormPage'
 import { ImportPage } from '../pages/import/ImportPage'
+import { MatchFilmsPage } from '../pages/MatchFilmsPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { SettingsPage } from '../pages/SettingsPage'
 import { VisitFormPage } from '../pages/VisitFormPage'
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
       { path: 'fees/:id/edit', element: <FeeFormPage /> },
       { path: 'import', element: <ImportPage /> },
       { path: 'films', element: <FilmsPage /> },
+      { path: 'films/match', element: <MatchFilmsPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -408,6 +408,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/films/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count Unmatched */
+        get: operations["count_unmatched_api_v1_films_match_get"];
+        /** Answer Match */
+        put: operations["answer_match_api_v1_films_match_put"];
+        /**
+         * Match Visits
+         * @description Link the visits we're certain about, and list the rest for you to answer.
+         */
+        post: operations["match_visits_api_v1_films_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tmdb/status": {
         parameters: {
             query?: never;
@@ -883,6 +905,40 @@ export interface components {
             guest_cost: number;
             payment_source: components["schemas"]["PaymentSource"];
         };
+        /** LinkedFilm */
+        LinkedFilm: {
+            /** Title */
+            title: string;
+            film: components["schemas"]["FilmResult"];
+            /** Dates */
+            dates: string[];
+        };
+        /** MatchAnswer */
+        MatchAnswer: {
+            /** Visit Ids */
+            visit_ids: number[];
+            /** Tmdb Id */
+            tmdb_id: number | null;
+        };
+        /** MatchGroup */
+        MatchGroup: {
+            /** Title */
+            title: string;
+            /** Visit Ids */
+            visit_ids: number[];
+            /** Dates */
+            dates: string[];
+            /** Suggestions */
+            suggestions: components["schemas"]["FilmResult"][];
+        };
+        /** MatchOut */
+        MatchOut: {
+            /** Linked */
+            linked: components["schemas"]["LinkedFilm"][];
+            /** Groups */
+            groups: components["schemas"]["MatchGroup"][];
+            unavailable: components["schemas"]["Reason"] | null;
+        };
         /**
          * PaymentSource
          * @enum {string}
@@ -937,6 +993,13 @@ export interface components {
         TmdbStatusOut: {
             /** Status */
             status: components["schemas"]["Reason"] | "ok";
+        };
+        /** UnmatchedOut */
+        UnmatchedOut: {
+            /** Unmatched */
+            unmatched: number;
+            /** Has Key */
+            has_key: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -2141,6 +2204,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_unmatched_api_v1_films_match_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnmatchedOut"];
+                };
+            };
+        };
+    };
+    answer_match_api_v1_films_match_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_visits_api_v1_films_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
                 };
             };
         };

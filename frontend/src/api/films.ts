@@ -1,10 +1,13 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import { unwrap } from './errors'
+import { useInvalidateAll } from './invalidate'
 import type { components } from './schema'
 
 export type FilmResult = components['schemas']['FilmResult']
 export type FilmSeen = components['schemas']['FilmSeen']
+export type MatchGroup = components['schemas']['MatchGroup']
+export type LinkedFilm = components['schemas']['LinkedFilm']
 export type TmdbStatus = components['schemas']['TmdbStatusOut']['status']
 
 /** Films matching `query`; pass an empty string to not search. */
@@ -23,6 +26,30 @@ export function useFilms() {
   return useQuery({
     queryKey: ['films', 'seen'],
     queryFn: () => unwrap(api.GET('/api/v1/films')),
+  })
+}
+
+/** How many visits have no film yet. */
+export function useUnmatched() {
+  return useQuery({
+    queryKey: ['films', 'unmatched'],
+    queryFn: () => unwrap(api.GET('/api/v1/films/match')),
+  })
+}
+
+/** Link every visit we're certain about; returns what was linked and what needs an answer. */
+export function useMatchVisits() {
+  const onSuccess = useInvalidateAll()
+  return useMutation({ mutationFn: () => unwrap(api.POST('/api/v1/films/match')), onSuccess })
+}
+
+/** Answer for some visits: their film, or null for "not on TMDB". */
+export function useAnswerMatch() {
+  const onSuccess = useInvalidateAll()
+  return useMutation({
+    mutationFn: (body: components['schemas']['MatchAnswer']) =>
+      unwrap(api.PUT('/api/v1/films/match', { body })),
+    onSuccess,
   })
 }
 

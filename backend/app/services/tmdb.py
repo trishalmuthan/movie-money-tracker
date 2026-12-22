@@ -31,6 +31,10 @@ class TmdbClient:
         self._key = (key or "").strip()
         self._http = httpx2.Client(timeout=5, transport=transport)
 
+    @property
+    def has_key(self) -> bool:
+        return bool(self._key)
+
     def close(self) -> None:
         self._http.close()
 

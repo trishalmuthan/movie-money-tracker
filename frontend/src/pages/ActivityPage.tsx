@@ -8,6 +8,7 @@ import {
   type EntryKind,
   type Wallet,
 } from '../api/activity'
+import { useUnmatched } from '../api/films'
 import { useChains, type Chain } from '../api/chains'
 import { errorMessage } from '../api/errors'
 import { dangerButton, quietButton, secondaryButton } from '../components/buttons'
@@ -61,6 +62,7 @@ export function ActivityPage() {
   return (
     <Page title="Activity">
       <WalletStrip />
+      <MatchPrompt />
       <Filters chains={chains.data ?? []} filters={filters} onChange={setFilter} />
 
       <div className="mt-8">
@@ -107,6 +109,20 @@ export function ActivityPage() {
         )}
       </div>
     </Page>
+  )
+}
+
+/** The way into matching, only while there's something to match and a TMDB key to do it with. */
+function MatchPrompt() {
+  const { data } = useUnmatched()
+  if (!data || !data.has_key || data.unmatched === 0) return null
+  return (
+    <p className="mb-8">
+      {data.unmatched} visit{data.unmatched === 1 ? ' has' : 's have'} no film yet.{' '}
+      <Link to="/films/match" className="text-brass underline underline-offset-4">
+        Match films
+      </Link>
+    </p>
   )
 }
 

@@ -1508,6 +1508,79 @@
         }
       }
     },
+    "/api/v1/films/match": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Count Unmatched",
+        "operationId": "count_unmatched_api_v1_films_match_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnmatchedOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Answer Match",
+        "operationId": "answer_match_api_v1_films_match_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Match Visits",
+        "description": "Link the visits we're certain about, and list the rest for you to answer.",
+        "operationId": "match_visits_api_v1_films_match_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tmdb/status": {
       "get": {
         "tags": [
@@ -2850,6 +2923,134 @@
         ],
         "title": "ImportVisit"
       },
+      "LinkedFilm": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "film": {
+            "$ref": "#/components/schemas/FilmResult"
+          },
+          "dates": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Dates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "film",
+          "dates"
+        ],
+        "title": "LinkedFilm"
+      },
+      "MatchAnswer": {
+        "properties": {
+          "visit_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Visit Ids"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visit_ids",
+          "tmdb_id"
+        ],
+        "title": "MatchAnswer"
+      },
+      "MatchGroup": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "visit_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Visit Ids"
+          },
+          "dates": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Dates"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/FilmResult"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "visit_ids",
+          "dates",
+          "suggestions"
+        ],
+        "title": "MatchGroup"
+      },
+      "MatchOut": {
+        "properties": {
+          "linked": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedFilm"
+            },
+            "type": "array",
+            "title": "Linked"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/MatchGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "linked",
+          "groups",
+          "unavailable"
+        ],
+        "title": "MatchOut"
+      },
       "PaymentSource": {
         "type": "string",
         "enum": [
@@ -3009,6 +3210,24 @@
           "status"
         ],
         "title": "TmdbStatusOut"
+      },
+      "UnmatchedOut": {
+        "properties": {
+          "unmatched": {
+            "type": "integer",
+            "title": "Unmatched"
+          },
+          "has_key": {
+            "type": "boolean",
+            "title": "Has Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unmatched",
+          "has_key"
+        ],
+        "title": "UnmatchedOut"
       },
       "ValidationError": {
         "properties": {
