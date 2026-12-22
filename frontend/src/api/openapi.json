@@ -1266,31 +1266,6 @@
         }
       }
     },
-    "/api/v1/wallets": {
-      "get": {
-        "tags": [
-          "wallets"
-        ],
-        "summary": "List Wallets",
-        "operationId": "list_wallets_api_v1_wallets_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/WalletOut"
-                  },
-                  "type": "array",
-                  "title": "Response List Wallets Api V1 Wallets Get"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/import": {
       "get": {
         "tags": [
@@ -3427,46 +3402,6 @@
           "poster_url"
         ],
         "title": "VisitOut"
-      },
-      "WalletOut": {
-        "properties": {
-          "chain_id": {
-            "type": "integer",
-            "title": "Chain Id"
-          },
-          "chain_name": {
-            "type": "string",
-            "title": "Chain Name"
-          },
-          "balance": {
-            "type": "integer",
-            "title": "Balance"
-          },
-          "uncovered": {
-            "type": "integer",
-            "title": "Uncovered"
-          },
-          "runway_months": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Runway Months"
-          }
-        },
-        "type": "object",
-        "required": [
-          "chain_id",
-          "chain_name",
-          "balance",
-          "uncovered",
-          "runway_months"
-        ],
-        "title": "WalletOut"
       }
     }
   }

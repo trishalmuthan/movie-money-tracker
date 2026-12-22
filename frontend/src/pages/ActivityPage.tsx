@@ -3,10 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import {
   useActivity,
   useDeleteEntry,
-  useWallets,
   type ActivityFilters,
   type EntryKind,
-  type Wallet,
 } from '../api/activity'
 import { useUnmatched } from '../api/films'
 import { useChains, type Chain } from '../api/chains'
@@ -61,7 +59,6 @@ export function ActivityPage() {
 
   return (
     <Page title="Activity">
-      <WalletStrip />
       <MatchPrompt />
       <Filters chains={chains.data ?? []} filters={filters} onChange={setFilter} />
 
@@ -123,44 +120,6 @@ function MatchPrompt() {
         Match films
       </Link>
     </p>
-  )
-}
-
-function WalletStrip() {
-  const wallets = useWallets()
-  if (!wallets.data || wallets.data.length === 0) return null
-  return (
-    <section aria-label="Gift card balances" className="mb-8 flex flex-wrap gap-x-10 gap-y-4">
-      {wallets.data.map((wallet) => (
-        <WalletBalance key={wallet.chain_id} wallet={wallet} />
-      ))}
-    </section>
-  )
-}
-
-function WalletBalance({ wallet }: { wallet: Wallet }) {
-  return (
-    <div>
-      <p className="text-sm text-dim">{wallet.chain_name}</p>
-      <p className={`money text-4xl leading-tight ${wallet.balance < 0 ? 'text-warn' : ''}`}>
-        {formatCents(wallet.balance)}
-      </p>
-      {wallet.uncovered > 0 && (
-        <p className="text-sm text-warn">
-          {formatCents(wallet.uncovered)} not covered by gift card balance
-        </p>
-      )}
-      {/* Runway: only for a gift-card-paid subscription, and not on top of an uncovered warning. */}
-      {wallet.runway_months !== null && wallet.uncovered === 0 && wallet.balance >= 0 && (
-        wallet.runway_months === 0 ? (
-          <p className="text-sm text-warn">Not enough for next month's fee</p>
-        ) : (
-          <p className="text-sm text-dim">
-            Covers about {wallet.runway_months} more month{wallet.runway_months === 1 ? '' : 's'}
-          </p>
-        )
-      )}
-    </div>
   )
 }
 

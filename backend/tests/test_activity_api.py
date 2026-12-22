@@ -136,20 +136,7 @@ def test_activity_filters(client: TestClient) -> None:
     assert client.get("/api/v1/activity?kind=bogus").status_code == 422
 
 
-def test_wallets_show_balance_per_chain(client: TestClient) -> None:
-    _seed(client)
-    assert client.get("/api/v1/wallets").json() == [
-        {
-            "chain_id": 1,
-            "chain_name": "Regal",
-            "balance": 5000 - 2600,
-            "uncovered": 0,
-            "runway_months": None,
-        }
-    ]
-
-
-def test_spending_without_card_money_shows_as_uncovered(client: TestClient) -> None:
+def test_spending_without_card_money_counts_in_full(client: TestClient) -> None:
     _post(client, "chains", {"name": "Cinemark", "standard_ticket_price": 1400})
     _post(
         client,
@@ -162,18 +149,8 @@ def test_spending_without_card_money_shows_as_uncovered(client: TestClient) -> N
             "payment_source": "gift_card",
         },
     )
-    assert client.get("/api/v1/wallets").json() == [
-        {
-            "chain_id": 1,
-            "chain_name": "Cinemark",
-            "balance": -500,
-            "uncovered": 500,
-            "runway_months": None,
-        }
-    ]
     assert client.get("/api/v1/activity").json()[0]["effective_cost"] == 500
 
 
 def test_empty_ledger(client: TestClient) -> None:
     assert client.get("/api/v1/activity").json() == []
-    assert client.get("/api/v1/wallets").json() == []

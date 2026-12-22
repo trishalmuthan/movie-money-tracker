@@ -20,7 +20,6 @@ from app.domain.types import (
     PaymentSource,
     Visit,
 )
-from app.domain.wallet import wallet_balance
 
 GC, BANK, FREE = PaymentSource.GIFT_CARD, PaymentSource.BANK, PaymentSource.FREE
 REGAL = 1
@@ -100,7 +99,3 @@ def test_unlimited_savings_compares_full_price_with_effective_cost() -> None:
 def test_unlimited_savings_can_be_negative() -> None:
     # January: one fee (419 effective) and no visits.
     assert unlimited_savings(SCENARIO, ALLOC, Period.month(2026, 1)) == -419
-
-
-def test_reference_scenario_wallet_ends_at_six_dollars_three() -> None:
-    assert wallet_balance(SCENARIO, REGAL) == 603  # 5000 - 3 × 599 - 650 - 1950
