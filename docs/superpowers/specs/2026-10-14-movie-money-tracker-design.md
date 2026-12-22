@@ -98,6 +98,7 @@ One row per billed month.
 | date | date | |
 | chain_id | FK Chain | |
 | film_id | FK Film? | Null if not matched to TMDB. |
+| film_skipped | bool | Set when you mark the title as not on TMDB, so matching stops asking. |
 | title | str | Always stored, so a visit renders without TMDB. |
 | my_cost | cents, ≥ 0 | Usually 0; e.g. 50 for an advance-booking fee. |
 | guest_count | int, ≥ 0 | Extra tickets bought for others. |
@@ -125,9 +126,9 @@ Money coming back, e.g. the 2025 "Mission Impossible: Final Reckoning" row of �
 | id | int | |
 | tmdb_id | int, unique | |
 | title | str | |
-| release_year | int? | |
+| release_date | date? | Shown as a year. Also used to match visits. |
 | poster_path | str? | TMDB path. The local cached file is derived from it. |
-| fetched_at | datetime | |
+| fetched_at | datetime | Refreshed after 5 months and deleted at 6 (§6). |
 
 ## 4. Money rules
 
@@ -227,9 +228,11 @@ The import runs once. Commit is refused if an import has already been committed.
 ## 6. TMDB integration
 
 - Uses the TMDB v3 API with a key from `TMDB_API_KEY` in `.env`. Free for non-commercial use.
-- Search results and film details are cached in the `Film` table. Poster images are downloaded once to a local cache directory and served by the backend.
+- Search results and film details are cached in the `Film` table. Poster images are downloaded to a local cache directory and served by the backend.
+- **Cache limit:** TMDB's terms forbid keeping its data longer than 6 months. Details and posters are fetched again after 5 months and deleted at 6 if that fails.
+- **Matching existing visits:** a visit is linked automatically only when exactly one result has the same title and was released between 12 months before the visit and 30 days after it. You pick the rest, or mark them as not on TMDB.
 - **Graceful degradation:** with no key, no network or no match, the app still works fully. Films show a generated title placeholder instead of a poster.
-- TMDB attribution ("This product uses the TMDB API but is not endorsed or certified by TMDB") appears in the app footer, as their terms require.
+- TMDB's logo and the notice "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." appear in the app, as their terms require: both in Settings, and the notice in the footer.
 
 ## 7. Architecture
 
@@ -278,7 +281,7 @@ movie-money-tracker/
   - Each rule in §4 has hand-worked cases, including the real-sheet fixtures.
   - Edge cases: no loads, negative wallet, zero visits, rounding.
 - **API:** FastAPI `TestClient` against a temporary SQLite database for each test. Covers CRUD, validation errors, fee generation idempotency and the import commit.
-- **TMDB:** the client is tested with recorded responses (`respx`). There are no live calls in CI.
+- **TMDB:** the client is tested with made-up responses through a fake transport. There are no live calls in CI.
 - **Frontend:** Vitest + Testing Library for forms and dashboard components.
 - **End-to-end:** one Playwright smoke test: start the app, log a visit, see it on the dashboard and in Activity.
 - **CI (GitHub Actions, every PR):**
