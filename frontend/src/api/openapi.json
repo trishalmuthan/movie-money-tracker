@@ -2143,6 +2143,13 @@
             "type": "string",
             "format": "date",
             "title": "Last Seen"
+          },
+          "log": {
+            "items": {
+              "$ref": "#/components/schemas/VisitSeen"
+            },
+            "type": "array",
+            "title": "Log"
           }
         },
         "type": "object",
@@ -2154,7 +2161,8 @@
           "visits",
           "my_cost",
           "guest_tickets",
-          "last_seen"
+          "last_seen",
+          "log"
         ],
         "title": "FilmSeen",
         "description": "A film you've seen, or a title when it has no film."
@@ -3577,6 +3585,57 @@
           "poster_url"
         ],
         "title": "VisitOut"
+      },
+      "VisitSeen": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "chain_id": {
+            "type": "integer",
+            "title": "Chain Id"
+          },
+          "guest_count": {
+            "type": "integer",
+            "title": "Guest Count"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "payment_source": {
+            "type": "string",
+            "title": "Payment Source"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "chain_id",
+          "guest_count",
+          "amount",
+          "payment_source",
+          "note"
+        ],
+        "title": "VisitSeen"
       },
       "YearFigures": {
         "properties": {

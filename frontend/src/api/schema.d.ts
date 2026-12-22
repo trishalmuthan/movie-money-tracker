@@ -635,6 +635,8 @@ export interface components {
              * Format: date
              */
             last_seen: string;
+            /** Log */
+            log: components["schemas"]["VisitSeen"][];
         };
         /** GiftCardIn */
         GiftCardIn: {
@@ -1133,6 +1135,26 @@ export interface components {
             id: number;
             /** Poster Url */
             poster_url: string | null;
+        };
+        /** VisitSeen */
+        VisitSeen: {
+            /** Id */
+            id: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Chain Id */
+            chain_id: number;
+            /** Guest Count */
+            guest_count: number;
+            /** Amount */
+            amount: number;
+            /** Payment Source */
+            payment_source: string;
+            /** Note */
+            note: string | null;
         };
         /** YearFigures */
         YearFigures: {

@@ -1,0 +1,132 @@
+import { Link, useSearchParams } from 'react-router'
+import { useChains } from '../api/chains'
+import { errorMessage } from '../api/errors'
+import { useFilms, type FilmSeen } from '../api/films'
+import { editPath } from '../lib/activity'
+import { longDate } from '../lib/dates'
+import { formatCents } from '../lib/money'
+import { withParams } from '../lib/params'
+import { plural } from '../lib/plural'
+import { quietButton } from './buttons'
+import { DeleteButton } from './DeleteButton'
+import { SidePanel } from './Overlay'
+import { Poster } from './Poster'
+
+/** The film of the visit named by ?film= in the URL, over whichever page you're on. */
+export function FilmPanel() {
+  const [params, setParams] = useSearchParams()
+  const id = params.get('film')
+  if (id === null) return null
+  return (
+    <OpenPanel
+      visitId={Number(id)}
+      onVisit={(visit) =>
+        setParams((current) => withParams(current, { film: visit }), { replace: true })
+      }
+    />
+  )
+}
+
+type OpenPanelProps = { visitId: number; onVisit: (id: number | null) => void }
+
+function OpenPanel({ visitId, onVisit }: OpenPanelProps) {
+  const films = useFilms()
+  const film = films.data?.find((f) => f.log.some((visit) => visit.id === visitId))
+  return (
+    <SidePanel title={film?.title ?? 'Film'} hideTitle onClosed={() => onVisit(null)}>
+      {() =>
+        films.isError ? (
+          <p role="alert" className="p-6 pr-14 text-warn">
+            {errorMessage(films.error)}
+          </p>
+        ) : film ? (
+          <FilmDetails film={film} visitId={visitId} onVisit={onVisit} />
+        ) : (
+          <p className="p-6 pr-14">
+            {films.isPending ? 'Loading…' : "This visit doesn't exist. It may have been deleted."}
+          </p>
+        )
+      }
+    </SidePanel>
+  )
+}
+
+const PAID_WITH: Record<string, string> = {
+  free: 'free',
+  gift_card: 'paid with gift card',
+  bank: 'paid by bank',
+}
+
+function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelProps) {
+  const chains = useChains()
+  const cost = film.my_cost === 0 ? 'free for you' : `cost you ${formatCents(film.my_cost)}`
+
+  function describe(visit: FilmSeen['log'][number]) {
+    return [
+      chains.data?.find((c) => c.id === visit.chain_id)?.name,
+      visit.guest_count > 0 && `with ${plural(visit.guest_count, 'guest')}`,
+      PAID_WITH[visit.payment_source],
+    ]
+      .filter(Boolean)
+      .join(', ')
+  }
+
+  // This panel is open on one of the film's visits; when that one goes, move to another.
+  function handleDeleted(id: number) {
+    if (id === visitId) onVisit(film.log.find((visit) => visit.id !== id)?.id ?? null)
+  }
+
+  return (
+    <div className="relative isolate p-6">
+      {film.poster_url && (
+        <img
+          src={film.poster_url}
+          alt=""
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 w-full scale-110 object-cover opacity-30 mask-b-from-10% blur-2xl"
+        />
+      )}
+      <Poster
+        url={film.poster_url}
+        title={film.title}
+        className="w-48 animate-drop shadow-xl shadow-black/50"
+      />
+      <p aria-hidden className="mt-5 font-display text-4xl leading-none font-bold text-balance">
+        {film.title}
+      </p>
+      {film.year !== null && <p className="mt-1.5 text-dim">{film.year}</p>}
+      <p className="mt-4">
+        {plural(film.visits, 'visit')}, {cost}
+      </p>
+      <ul className="mt-4 divide-y divide-line border-t border-line">
+        {film.log.map((visit) => {
+          const date = longDate(visit.date)
+          return (
+            <li key={visit.id} className="py-3">
+              <p className="flex justify-between gap-4">
+                <span>{date}</span>
+                <span className="tabular-nums">{formatCents(visit.amount)}</span>
+              </p>
+              <p className="text-sm text-dim">{describe(visit)}</p>
+              {visit.note && <p className="mt-1 text-sm">{visit.note}</p>}
+              <div className="mt-1 -ml-2 flex flex-wrap gap-1">
+                <Link
+                  to={editPath({ kind: 'visit', id: visit.id })}
+                  className={quietButton}
+                  aria-label={`Edit visit on ${date}`}
+                >
+                  Edit
+                </Link>
+                <DeleteButton
+                  kind="visit"
+                  id={visit.id}
+                  what={`visit on ${date}`}
+                  onDeleted={() => handleDeleted(visit.id)}
+                />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
