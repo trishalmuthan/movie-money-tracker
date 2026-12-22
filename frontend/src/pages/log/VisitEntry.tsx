@@ -15,8 +15,9 @@ import { FilmField, type PickedFilm } from '../../components/FilmField'
 import { LoadMessage, NeedsChainMessage } from '../../components/LoadProblem'
 import { RadioGroup } from '../../components/RadioGroup'
 import { SelectField } from '../../components/SelectField'
-import { todayIso } from '../../lib/dates'
+import { shortDate, todayIso } from '../../lib/dates'
 import { formatCents, parseDollars } from '../../lib/money'
+import { plural } from '../../lib/plural'
 import type { EntryProps } from './LogPopup'
 
 const PAYMENT_OPTIONS: { value: PaymentSource; label: string }[] = [
@@ -26,7 +27,7 @@ const PAYMENT_OPTIONS: { value: PaymentSource; label: string }[] = [
 ]
 
 /** The form for logging a movie, or editing one. */
-export function VisitEntry({ id, ...form }: EntryProps) {
+export function VisitEntry({ id, againId, ...form }: EntryProps) {
   const chains = useChains()
   const visits = useVisits()
   const visit = useVisit(id)
@@ -38,14 +39,13 @@ export function VisitEntry({ id, ...form }: EntryProps) {
   }
   if (chains.data.length === 0) return <NeedsChainMessage what="Visits" />
 
-  // Default a new visit to wherever you went last.
-  const lastChainId = visits.data?.[0]?.chain_id ?? chains.data[0].id
   return (
     <VisitForm
       id={id}
       chains={chains.data}
       visit={visit.data}
-      defaultChainId={lastChainId}
+      again={visits.data?.find((v) => v.id === againId)}
+      last={visits.data?.[0]}
       {...form}
     />
   )
@@ -78,41 +78,68 @@ function tryCents(text: string): number | undefined {
   }
 }
 
+/** Where the filled-in guests and prices came from, so they're never a surprise. */
+function describeLast(last: Visit): string {
+  const cost = last.my_cost + last.guest_cost
+  const what = [
+    last.guest_count > 0 && plural(last.guest_count, 'guest'),
+    cost > 0 && formatCents(cost),
+  ].filter(Boolean)
+  return `Filled in from ${last.title} on ${shortDate(last.date)}: ${what.join(', ')}.`
+}
+
 type VisitFormProps = EntryProps & {
   chains: Chain[]
   visit: Visit | undefined
-  defaultChainId: number
+  /** For a new visit: an earlier one to the same film. */
+  again: Visit | undefined
+  /** Your latest visit. A new one starts from where you went, with whom and what it cost. */
+  last: Visit | undefined
 }
 
 function VisitForm({
   id,
   chains,
   visit,
-  defaultChainId,
+  again,
+  last,
   autoFocus,
   onSaved,
   onCancel,
 }: VisitFormProps) {
   const save = useSaveVisit(id)
+  const filmFrom = visit ?? again
+  const usual = visit ?? last
 
   const [date, setDate] = useState(visit?.date ?? todayIso())
-  const [chainId, setChainId] = useState(String(visit?.chain_id ?? defaultChainId))
-  const [filmTitle, setFilmTitle] = useState(visit?.title ?? '')
+  const [chainId, setChainId] = useState(String(usual?.chain_id ?? chains[0].id))
+  const [filmTitle, setFilmTitle] = useState(filmFrom?.title ?? '')
   const [film, setFilm] = useState<PickedFilm | null>(
-    visit?.tmdb_id ? { tmdb_id: visit.tmdb_id, poster_url: visit.poster_url } : null,
+    filmFrom?.tmdb_id ? { tmdb_id: filmFrom.tmdb_id, poster_url: filmFrom.poster_url } : null,
   )
-  const [myCost, setMyCost] = useState(dollars(visit?.my_cost ?? 0))
-  const [guests, setGuests] = useState(String(visit?.guest_count ?? 0))
-  const [guestCost, setGuestCost] = useState(dollars(visit?.guest_cost ?? 0))
+  const [myCost, setMyCost] = useState(dollars(usual?.my_cost ?? 0))
+  const [guests, setGuests] = useState(String(usual?.guest_count ?? 0))
+  const [guestCost, setGuestCost] = useState(dollars(usual?.guest_cost ?? 0))
   const [note, setNote] = useState(visit?.note ?? '')
-  // The payment source follows the costs (free at $0, bank otherwise) until you pick one.
+  const [copied, setCopied] = useState(
+    !visit && last !== undefined && last.my_cost + last.guest_cost + last.guest_count > 0,
+  )
+  // The payment source follows the costs (free at $0, otherwise bank or as last time) until you
+  // pick one.
   const [chosenSource, setChosenSource] = useState<PaymentSource | undefined>(
     visit?.payment_source,
   )
   const [errors, setErrors] = useState<Errors>({})
 
   const total = (tryCents(myCost) ?? 0) + (tryCents(guestCost) ?? 0)
-  const source: PaymentSource = chosenSource ?? (total === 0 ? 'free' : 'bank')
+  const source: PaymentSource = chosenSource ?? (total === 0 ? 'free' : copied && last?.payment_source === 'gift_card' ? 'gift_card' : 'bank')
+
+  function startBlank() {
+    setMyCost(dollars(0))
+    setGuests('0')
+    setGuestCost(dollars(0))
+    setCopied(false)
+  }
 
   function validate(): { input?: VisitInput; errors: Errors } {
     const next: Errors = {}
@@ -189,6 +216,18 @@ function VisitForm({
           error={errors.chain}
         />
       </div>
+      {copied && last && (
+        <p className="-mb-2 rounded-md bg-house-raised px-4 py-2.5 text-sm">
+          {describeLast(last)}{' '}
+          <button
+            type="button"
+            onClick={startBlank}
+            className="cursor-pointer text-brass underline underline-offset-4"
+          >
+            Clear
+          </button>
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-4">
         <Field
           label="My ticket"

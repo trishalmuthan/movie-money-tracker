@@ -7,7 +7,7 @@ import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
-import { quietButton } from './buttons'
+import { quietButton, secondaryButton } from './buttons'
 import { DeleteButton } from './DeleteButton'
 import { SidePanel } from './Overlay'
 import { Poster } from './Poster'
@@ -98,6 +98,13 @@ function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelP
       <p className="mt-4">
         {plural(film.visits, 'visit')}, {cost}
       </p>
+      <Link
+        to={links.again(film.log[0].id)}
+        preventScrollReset
+        className={`mt-4 inline-block ${secondaryButton}`}
+      >
+        Seen it again
+      </Link>
       <ul className="mt-4 divide-y divide-line border-t border-line">
         {film.log.map((visit) => {
           const date = longDate(visit.date)
