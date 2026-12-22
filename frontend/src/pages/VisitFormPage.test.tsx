@@ -27,7 +27,7 @@ const PHM = {
 function renderAt(path: string) {
   const router = createMemoryRouter(
     [
-      { path: '/activity', element: <h1>Activity page</h1> },
+      { path: '/films', element: <h1>Films page</h1> },
       { path: '/visits/new', element: <VisitFormPage mode="new" /> },
       { path: '/visits/:id/edit', element: <VisitFormPage mode="edit" /> },
     ],
@@ -80,15 +80,15 @@ describe('Log a visit', () => {
     expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked()
   })
 
-  it('saves a free visit and returns to Activity', async () => {
+  it('saves a free visit and returns to Films', async () => {
     const api = visitsApi()
     const router = renderAt('/visits/new')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'Send Help')
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
 
-    expect(await screen.findByRole('heading', { name: 'Activity page' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/activity')
+    expect(await screen.findByRole('heading', { name: 'Films page' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/films')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       date: '2026-10-15',
       chain_id: 2,
@@ -139,7 +139,7 @@ describe('Log a visit', () => {
     await user.type(screen.getByLabelText('Guest tickets'), '19.50')
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
 
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({
       my_cost: 650,
       guest_count: 3,
@@ -208,7 +208,7 @@ describe('Log a visit', () => {
     await user.type(film, ' (IMAX)')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(api.calls.find((c) => c.method === 'PUT')).toMatchObject({
       path: '/api/v1/visits/7',
       body: { title: 'Project Hail Mary (IMAX)', my_cost: 650, guest_cost: 1950 },

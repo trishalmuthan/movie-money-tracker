@@ -90,7 +90,7 @@ export function SubscriptionsSection() {
         Subscriptions
       </h2>
       <p className="mt-2 text-dim">
-        Describe your subscription once and each month's fee is added to Activity on its billing
+        Describe your subscription once and each month's fee is added to Money on its billing
         day. A price change starts a new period, so earlier months keep the price you paid.
       </p>
       {body}

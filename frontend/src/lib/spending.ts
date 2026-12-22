@@ -10,6 +10,10 @@ const PARTS = [
   { key: 'tickets', label: 'Tickets', color: 'bg-chart-tickets' },
 ] as const
 
+/** A type of spending's chart colour. Refunds have none. */
+export const partColor = (key: string): string | undefined =>
+  PARTS.find((part) => part.key === key)?.color
+
 /** Spending split for a chart: my tickets and guests' together. Refunds aren't a part. */
 export function spendingParts(spending: Spending) {
   const amounts = {

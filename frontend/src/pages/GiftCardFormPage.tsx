@@ -103,7 +103,7 @@ function GiftCardForm({ id, chains, card, defaultChainId }: GiftCardFormProps) {
     }
     try {
       await save.mutateAsync(input)
-      navigate('/activity')
+      navigate('/money')
     } catch (error) {
       setErrors(fieldErrors(error, API_FIELDS))
     }
@@ -184,7 +184,7 @@ function GiftCardForm({ id, chains, card, defaultChainId }: GiftCardFormProps) {
         <button type="submit" className={primaryButton} disabled={save.isPending}>
           {id === undefined ? 'Save gift card' : 'Save changes'}
         </button>
-        <Link to="/activity" className={quietButton}>
+        <Link to="/money" className={quietButton}>
           Cancel
         </Link>
       </div>

@@ -21,14 +21,20 @@ const RESOURCE = { visit: 'visits', fee: 'fees', gift_card: 'gift-cards', credit
 export const editPath = (entry: Pick<ActivityEntry, 'kind' | 'id'>) =>
   `/${RESOURCE[entry.kind]}/${entry.id}/edit`
 
-/** Newest-first entries split into months, keeping their order. */
-export function groupByMonth(entries: ActivityEntry[]): { month: string; entries: ActivityEntry[] }[] {
-  const groups: { month: string; entries: ActivityEntry[] }[] = []
-  for (const entry of entries) {
-    const month = entry.date.slice(0, 7)
-    const last = groups.at(-1)
-    if (last?.month === month) last.entries.push(entry)
-    else groups.push({ month, entries: [entry] })
-  }
-  return groups
-}
+/** An entry worth listing as spending. A gift card always is, even one you got for nothing. */
+export const movedMoney = (entry: ActivityEntry) =>
+  entry.kind === 'gift_card' || (leftBank(entry) && entry.amount !== 0)
+
+export type MoneyType = 'gift_cards' | 'subscription' | 'tickets' | 'refunds'
+
+export const MONEY_TYPES: { value: MoneyType; label: string }[] = [
+  { value: 'gift_cards', label: 'Gift cards' },
+  { value: 'subscription', label: 'Subscription' },
+  { value: 'tickets', label: 'Tickets' },
+  { value: 'refunds', label: 'Refunds' },
+]
+
+const TYPE = { gift_card: 'gift_cards', fee: 'subscription', visit: 'tickets', credit: 'refunds' } as const
+
+/** Which total an entry counts toward: the dashboard's split. */
+export const moneyType = (entry: ActivityEntry): MoneyType => TYPE[entry.kind]
