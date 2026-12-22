@@ -119,6 +119,33 @@ describe('Films', () => {
     expect(within(wall).getAllByRole('listitem')).toHaveLength(3)
   })
 
+  it('shows a year as a calendar, with a poster on each day you went', async () => {
+    const older = { ...SHORTS, title: 'Old Reel', log: [{ ...visit, id: 9, date: '2025-12-31' }] }
+    const sameDay = { ...SHORTS, title: 'Double Bill', log: [{ ...visit, id: 8, date: '2026-04-02' }] }
+    const { router } = show([HARBOR, sameDay, MOONS, SHORTS, older])
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('radio', { name: 'Calendar' }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('5 movies in 2026')
+
+    const april = screen.getByRole('region', { name: 'April, 2 movies' })
+    expect(within(april).getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([
+      'Night Harbor, Apr 2, 2026',
+      'Double Bill, Apr 2, 2026',
+    ])
+    // April 1, 2026 was a Wednesday, the fourth column.
+    expect(within(april).getByText('1')).toHaveStyle({ gridColumnStart: '4' })
+    expect(within(april).getByRole('link', { name: /Night Harbor/ })).toHaveAttribute(
+      'href',
+      '/films?view=calendar&film=7',
+    )
+
+    await user.click(screen.getByRole('radio', { name: '2025' }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1 movie in 2025')
+    await user.click(screen.getByRole('radio', { name: 'Posters' }))
+    expect(router.state.location.search).toBe('')
+    expect(screen.getByRole('list', { name: 'Films' })).toBeInTheDocument()
+  })
+
   it('offers matching while visits have no film', async () => {
     show([HARBOR], { unmatched: 2 })
     expect(await screen.findByText(/2 visits have no film yet/)).toBeInTheDocument()
