@@ -12,6 +12,11 @@ function show(status: string) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Film posters in Settings', () => {
+  it("shows TMDB's logo, even before there's a key", async () => {
+    show('no_key')
+    expect(await screen.findByRole('img', { name: 'TMDB' })).toBeInTheDocument()
+  })
+
   it('says when TMDB is connected', async () => {
     show('ok')
     expect(await screen.findByText('Connected to TMDB.')).toBeInTheDocument()

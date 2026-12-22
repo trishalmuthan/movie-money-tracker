@@ -1,3 +1,4 @@
+import tmdbLogo from '../assets/tmdb.svg'
 import { useTmdbStatus, type TmdbStatus } from '../api/films'
 
 const PROBLEMS: Record<Exclude<TmdbStatus, 'ok' | 'no_key'>, string> = {
@@ -17,6 +18,7 @@ export function TmdbSection() {
       <p className="mt-2 text-dim">
         Posters and film search come from TMDB, a free film database.
       </p>
+      <img src={tmdbLogo} alt="TMDB" className="mt-4 h-8" />
       <div className="mt-4">
         {status.isPending ? (
           <p className="text-dim">Checking TMDB…</p>
