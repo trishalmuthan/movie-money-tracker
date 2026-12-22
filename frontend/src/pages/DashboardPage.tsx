@@ -16,6 +16,7 @@ import { PlanPayoff } from './PlanPayoff'
 
 const TITLE = 'Dashboard'
 const ALL = 'all'
+const ENOUGH_FOR_A_RECAP = 3
 
 /** What your moviegoing costs, for one year or all time. The choice lives in the URL. */
 export function DashboardPage() {
@@ -118,9 +119,28 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
         <PlanPayoff year={allTime ? null : year.year} />
         {!allTime && <BudgetCard key={year.year} year={year.year} />}
       </div>
+      {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && <RecapLink year={year.year} />}
       <MonthChart key={allTime ? ALL : year.year} months={months} movies={figures.movies} />
       <Comparisons figures={figures} before={before} />
     </>
+  )
+}
+
+function RecapLink({ year }: { year: number }) {
+  return (
+    <Link
+      to={`/recap/${year}`}
+      className="group mt-4 flex items-center gap-4 rounded-lg bg-velvet px-5 py-4 transition-[filter] duration-200 hover:brightness-125"
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="size-9 shrink-0 fill-brass transition-transform duration-200 group-hover:scale-110"
+      >
+        <path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-2.5 6.6 7 4.4-7 4.4V7.6Z" />
+      </svg>
+      <span className="font-display text-2xl leading-tight font-bold">Play your {year} in movies</span>
+    </Link>
   )
 }
 
