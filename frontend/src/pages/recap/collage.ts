@@ -1,4 +1,4 @@
-import type { FilmSeen } from '../../api/films'
+import { COLORS, cover, DISPLAY, fontsReady, loadPoster, titleCard } from '../../lib/draw'
 import { plural } from '../../lib/plural'
 import type { Recap } from './recap'
 
@@ -8,9 +8,6 @@ const MARGIN = 60
 const GAP = 12
 const TOP = 210
 const BOTTOM = 130
-const COLORS = { house: '#16131c', velvet: '#4a1e2c', screen: '#eee7d7', brass: '#d6a94f' }
-const DISPLAY = '"Big Shoulders Display Variable", "Arial Narrow", sans-serif'
-const TEXT = '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif'
 
 export type Grid = { columns: number; rows: number; width: number; height: number }
 
@@ -32,9 +29,8 @@ export async function drawCollage(canvas: HTMLCanvasElement, recap: Recap): Prom
   const context = canvas.getContext('2d')
   if (!context) return
   const [posters] = await Promise.all([
-    Promise.all(recap.films.map(loadPoster)),
-    document.fonts.load(`700 100px ${DISPLAY}`),
-    document.fonts.load(`400 30px ${TEXT}`),
+    Promise.all(recap.films.map((film) => loadPoster(film.poster_url))),
+    fontsReady(),
   ])
   const { width, height } = COLLAGE
   context.fillStyle = COLORS.house
@@ -68,59 +64,4 @@ export async function drawCollage(canvas: HTMLCanvasElement, recap: Recap): Prom
   context.fillStyle = COLORS.brass
   const line = [plural(recap.figures.movies, 'movie'), hours > 0 && `${plural(hours, 'hour')} in the dark`]
   context.fillText(line.filter(Boolean).join(', '), MARGIN, height - 55, width - MARGIN * 2)
-}
-
-/** Save the picture as a PNG. */
-export function saveCollage(canvas: HTMLCanvasElement, year: number) {
-  canvas.toBlob((blob) => {
-    if (!blob) return
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = `my-${year}-in-movies.png`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
-  }, 'image/png')
-}
-
-/** The poster, or null when there isn't one or it won't load. */
-async function loadPoster(film: FilmSeen): Promise<HTMLImageElement | null> {
-  if (!film.poster_url) return null
-  const image = new Image()
-  image.src = film.poster_url
-  try {
-    await image.decode()
-    return image
-  } catch {
-    return null
-  }
-}
-
-type Context = CanvasRenderingContext2D
-
-/** Fill the box with the picture, cropping what doesn't fit. */
-function cover(context: Context, image: HTMLImageElement, x: number, y: number, w: number, h: number) {
-  const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
-  const sw = w / scale
-  const sh = h / scale
-  const sx = (image.naturalWidth - sw) / 2
-  const sy = (image.naturalHeight - sh) / 2
-  context.drawImage(image, sx, sy, sw, sh, x, y, w, h)
-}
-
-function titleCard(context: Context, title: string, x: number, y: number, w: number, h: number) {
-  const size = Math.max(14, w / 6)
-  context.fillStyle = COLORS.velvet
-  context.fillRect(x, y, w, h)
-  context.fillStyle = COLORS.screen
-  context.font = `700 ${size}px ${DISPLAY}`
-  const lines: string[] = []
-  for (const word of title.split(' ')) {
-    const joined = lines.length > 0 ? `${lines.at(-1)} ${word}` : word
-    if (lines.length > 0 && context.measureText(joined).width <= w * 0.84) lines[lines.length - 1] = joined
-    else lines.push(word)
-  }
-  const shown = lines.slice(0, 6)
-  shown.forEach((line, i) =>
-    context.fillText(line, x + w * 0.08, y + h - w * 0.1 - (shown.length - 1 - i) * size, w * 0.84),
-  )
 }
