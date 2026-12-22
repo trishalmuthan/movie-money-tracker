@@ -2,7 +2,8 @@
 
 import datetime as dt
 
-from app.domain.import_proposal import (
+from app.domain.import_proposal import build_proposal
+from app.domain.import_types import (
     ChainSpan,
     Choices,
     Existing,
@@ -11,7 +12,6 @@ from app.domain.import_proposal import (
     Proposal,
     RowChoice,
     SheetFile,
-    build_proposal,
 )
 from app.domain.types import Chain, CreditDestination, PaymentSource
 

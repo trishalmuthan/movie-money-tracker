@@ -6,10 +6,11 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.deps import SessionDep, TodayDep
-from app.api.v1.films import poster_url
+from app.api.film_result import poster_url
 from app.db import models
 from app.domain.allocation import Allocation, allocate
 from app.domain.money import format_cents
+from app.services.fees import charges_with_chains
 from app.services.ledger import load_ledger
 
 router = APIRouter(tags=["activity"])
@@ -50,11 +51,7 @@ def list_activity(
         *(_visit_entry(v, alloc) for v in session.scalars(select(models.Visit))),
         *(
             _fee_entry(f, chain_id, chain_names, alloc)
-            for f, chain_id in session.execute(
-                select(models.FeeCharge, models.SubscriptionPlan.chain_id).join(
-                    models.SubscriptionPlan
-                )
-            )
+            for f, chain_id in charges_with_chains(session)
         ),
         *(_gift_card_entry(g, chain_names) for g in session.scalars(select(models.GiftCardLoad))),
         *(_credit_entry(c) for c in session.scalars(select(models.Credit))),

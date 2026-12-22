@@ -47,8 +47,9 @@ def count_unmatched(session: Session) -> int:
 def match_visits(session: Session, tmdb: TmdbClient, now: dt.datetime) -> MatchRun:
     """Link every certain visit and list the rest, saving as it goes."""
     by_title: dict[str, list[models.Visit]] = {}
-    newest_first = (models.Visit.date.desc(), models.Visit.id.desc())
-    for visit in session.scalars(select(models.Visit).where(*_UNMATCHED).order_by(*newest_first)):
+    for visit in session.scalars(
+        select(models.Visit).where(*_UNMATCHED).order_by(*models.NEWEST_FIRST)
+    ):
         by_title.setdefault(normalize_title(visit.title) or visit.title, []).append(visit)
 
     run = MatchRun()

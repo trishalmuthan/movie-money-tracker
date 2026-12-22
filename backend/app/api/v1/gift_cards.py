@@ -1,16 +1,15 @@
 import datetime as dt
-from typing import Annotated, Self
+from typing import Self
 
 from fastapi import APIRouter
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 
 from app.api.deps import SessionDep, TodayDep, get_or_404, reject_future, require_chain
+from app.api.v1.fields import Note
 from app.db import models
 
 router = APIRouter(prefix="/gift-cards", tags=["gift-cards"])
-
-Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 
 
 class GiftCardIn(BaseModel):

@@ -217,3 +217,6 @@ class Budget(Base):
 
     year: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     amount: Mapped[int]
+
+
+NEWEST_FIRST = (Visit.date.desc(), Visit.id.desc())  # the order visits are listed in

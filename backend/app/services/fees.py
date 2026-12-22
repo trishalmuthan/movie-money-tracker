@@ -51,3 +51,13 @@ def sync_plan(session: Session, plan: models.SubscriptionPlan, today: dt.date) -
     )
     session.flush()
     return sync
+
+
+def charges_with_chains(session: Session) -> list[tuple[models.FeeCharge, int]]:
+    """Every fee with the id of its plan's chain, oldest first."""
+    rows = session.execute(
+        select(models.FeeCharge, models.SubscriptionPlan.chain_id)
+        .join(models.SubscriptionPlan)
+        .order_by(models.FeeCharge.date, models.FeeCharge.id)
+    )
+    return [(charge, chain_id) for charge, chain_id in rows]
