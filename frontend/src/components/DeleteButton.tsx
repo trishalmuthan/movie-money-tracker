@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useDeleteEntry, type EntryKind } from '../api/activity'
 import { errorMessage } from '../api/errors'
-import { dangerButton, quietButton } from './buttons'
+import { quietButton } from './buttons'
+import { ConfirmDelete } from './ConfirmDelete'
 
 type DeleteButtonProps = {
   kind: Exclude<EntryKind, 'fee'>
@@ -40,17 +41,11 @@ export function DeleteButton({ kind, id, what, onDeleted, compact = false }: Del
           : 'inline-flex flex-wrap items-center gap-1'
       }
     >
-      <button
-        type="button"
-        className={dangerButton}
-        disabled={remove.isPending}
-        onClick={() => remove.mutate({ kind, id }, { onSuccess: onDeleted })}
-      >
-        Yes, delete
-      </button>
-      <button type="button" className={quietButton} onClick={() => setConfirming(false)}>
-        Keep it
-      </button>
+      <ConfirmDelete
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate({ kind, id }, { onSuccess: onDeleted })}
+        onCancel={() => setConfirming(false)}
+      />
       {remove.isError && (
         <span role="alert" className="text-sm text-warn">
           {errorMessage(remove.error)}

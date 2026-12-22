@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import type { FilmSeen } from '../../api/films'
 import { Poster } from '../../components/Poster'
 import { RadioGroup } from '../../components/RadioGroup'
-import { longDate, monthLabel, todayIso } from '../../lib/dates'
+import { longDate, monthLabel, todayIso, yearsOf } from '../../lib/dates'
 import { countWeekdays, usualDay, WEEKDAYS } from '../../lib/habits'
 import { withParams } from '../../lib/params'
 import { plural } from '../../lib/plural'
@@ -22,7 +22,7 @@ export function VisitCalendar({ films, viewPicker }: VisitCalendarProps) {
       byDay.set(visit.date, [...(byDay.get(visit.date) ?? []), seen])
     }
   }
-  const years = [...new Set([...byDay.keys()].map((day) => day.slice(0, 4)))].toSorted().toReversed()
+  const years = yearsOf(byDay.keys())
   const asked = params.get('year')
   const year = asked !== null && years.includes(asked) ? asked : years[0]
   const days = [...byDay].filter(([day]) => day.startsWith(year))

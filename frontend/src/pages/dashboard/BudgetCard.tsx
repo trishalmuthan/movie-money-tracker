@@ -4,7 +4,7 @@ import { fieldErrors } from '../../api/errors'
 import { quietButton, secondaryButton } from '../../components/buttons'
 import { Field } from '../../components/Field'
 import { isCurrentYear, todayIso } from '../../lib/dates'
-import { formatCents, formatDollars, parseDollars } from '../../lib/money'
+import { formatCents, formatDollars, tryPositiveCents } from '../../lib/money'
 
 const CARD = 'rounded-lg bg-house-raised/80 p-5'
 
@@ -136,13 +136,8 @@ function BudgetForm({ budget, onDone }: { budget: Budget; onDone: () => void }) 
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    let cents = 0
-    try {
-      cents = parseDollars(typed)
-    } catch {
-      // Not an amount, so it's refused below.
-    }
-    if (cents <= 0) setError('Enter an amount like 500')
+    const cents = tryPositiveCents(typed)
+    if (cents === undefined) setError('Enter an amount like 500')
     else void submit(cents)
   }
 

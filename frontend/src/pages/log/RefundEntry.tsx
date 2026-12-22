@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useChains, type Chain } from '../../api/chains'
+import { chainOptions, useChains, type Chain } from '../../api/chains'
 import {
   useCredit,
   useSaveCredit,
@@ -8,13 +8,13 @@ import {
   type CreditInput,
 } from '../../api/credits'
 import { fieldErrors } from '../../api/errors'
-import { primaryButton, quietButton } from '../../components/buttons'
 import { Field } from '../../components/Field'
 import { LoadMessage } from '../../components/LoadProblem'
 import { RadioGroup } from '../../components/RadioGroup'
 import { SelectField } from '../../components/SelectField'
 import { todayIso } from '../../lib/dates'
-import { formatCents, parseDollars } from '../../lib/money'
+import { centsToField, tryCents } from '../../lib/money'
+import { EntryFooter } from './EntryFooter'
 import type { EntryProps } from './LogPopup'
 
 const DESTINATIONS: { value: CreditDestination; label: string }[] = [
@@ -66,7 +66,7 @@ function RefundForm({
 }: RefundFormProps) {
   const save = useSaveCredit(id)
   const [date, setDate] = useState(credit?.date ?? todayIso())
-  const [amount, setAmount] = useState(credit ? formatCents(credit.amount).replace('$', '') : '')
+  const [amount, setAmount] = useState(credit ? centsToField(credit.amount) : '')
   const [destination, setDestination] = useState<CreditDestination>(
     credit?.destination ?? 'bank',
   )
@@ -78,13 +78,9 @@ function RefundForm({
     event.preventDefault()
     const next: Errors = {}
     if (!date) next.date = 'Enter the date'
-    let cents: number | undefined
-    try {
-      cents = parseDollars(amount)
-      if (cents <= 0) next.amount = 'Enter the amount you got back as a positive number'
-    } catch {
-      next.amount = 'Enter an amount like 7.17'
-    }
+    const cents = tryCents(amount)
+    if (cents === undefined) next.amount = 'Enter an amount like 7.17'
+    else if (cents <= 0) next.amount = 'Enter the amount you got back as a positive number'
     if (destination === 'gift_card' && !chainId) {
       next.chain = 'Choose whose gift card got the money'
     }
@@ -140,7 +136,7 @@ function RefundForm({
         onChange={(e) => setChainId(e.target.value)}
         options={[
           { value: '', label: destination === 'bank' ? 'No chain' : 'Choose a chain' },
-          ...chains.map((c) => ({ value: String(c.id), label: c.name })),
+          ...chainOptions(chains),
         ]}
         error={errors.chain}
       />
@@ -152,19 +148,12 @@ function RefundForm({
         maxLength={200}
         placeholder="What it was for"
       />
-      {errors.form && (
-        <p role="alert" className="text-sm text-warn">
-          {errors.form}
-        </p>
-      )}
-      <div className="flex items-center gap-3">
-        <button type="submit" className={primaryButton} disabled={save.isPending}>
-          {id === undefined ? 'Save refund' : 'Save changes'}
-        </button>
-        <button type="button" className={quietButton} onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
+      <EntryFooter
+        error={errors.form}
+        submitLabel={id === undefined ? 'Save refund' : 'Save changes'}
+        busy={save.isPending}
+        onCancel={onCancel}
+      />
     </form>
   )
 }

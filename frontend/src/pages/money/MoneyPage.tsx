@@ -4,6 +4,7 @@ import { useActivity } from '../../api/activity'
 import { useChains } from '../../api/chains'
 import { errorMessage } from '../../api/errors'
 import { secondaryButton } from '../../components/buttons'
+import { ErrorText } from '../../components/ErrorText'
 import { Money } from '../../components/Money'
 import { Page } from '../../components/Page'
 import { RadioGroup } from '../../components/RadioGroup'
@@ -39,9 +40,7 @@ export function MoneyPage() {
   if (activity.isError) {
     return (
       <Page title={TITLE}>
-        <p role="alert" className="text-warn">
-          {errorMessage(activity.error)}
-        </p>
+        <ErrorText>{errorMessage(activity.error)}</ErrorText>
       </Page>
     )
   }

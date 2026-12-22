@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { useChains } from '../../api/chains'
 import type { FilmSeen } from '../../api/films'
 import { RadioGroup } from '../../components/RadioGroup'
-import { longDate, shortDate } from '../../lib/dates'
+import { longDate, shortDate, yearsOf } from '../../lib/dates'
 import { habitsOf, usualDay, WEEKDAYS, type Habits } from '../../lib/habits'
 import { withParams } from '../../lib/params'
 import { plural } from '../../lib/plural'
@@ -17,9 +17,7 @@ type TheaterStatsProps = { films: FilmSeen[]; viewPicker: ReactNode }
 /** When you go to the theater, where, who with and how often. */
 export function TheaterStats({ films, viewPicker }: TheaterStatsProps) {
   const [params, setParams] = useSearchParams()
-  const years = [...new Set(films.flatMap((film) => film.log.map((visit) => visit.date.slice(0, 4))))]
-    .toSorted()
-    .toReversed()
+  const years = yearsOf(films.flatMap((film) => film.log.map((visit) => visit.date)))
   const year = years.find((y) => y === params.get('year')) ?? null
   const habits = habitsOf(films, year)
   const usual = usualDay(habits.weekdays)

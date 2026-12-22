@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
+import { useBadges } from '../../api/badges'
 import { useDashboard, type Dashboard, type Figures, type YearFigures } from '../../api/dashboard'
 import { errorMessage } from '../../api/errors'
+import { Coin } from '../../components/Coin'
+import { ErrorText } from '../../components/ErrorText'
 import { Money } from '../../components/Money'
 import { Page } from '../../components/Page'
 import { RadioGroup } from '../../components/RadioGroup'
+import { earnedOf } from '../../lib/badges'
 import { isCurrentYear, monthLabel } from '../../lib/dates'
 import { useLogLinks } from '../../lib/logLinks'
 import { formatCents } from '../../lib/money'
 import { plural } from '../../lib/plural'
 import { outgoing, spendingParts } from '../../lib/spending'
 import { BudgetCard } from './BudgetCard'
-import { useBadges } from '../../api/badges'
-import { Coin } from '../../components/Coin'
-import { earnedOf } from '../../lib/badges'
 import { InTheaters } from './InTheaters'
 import { MonthChart } from './MonthChart'
 import { PlanPayoff } from './PlanPayoff'
@@ -35,9 +36,7 @@ export function DashboardPage() {
   if (dashboard.isError) {
     return (
       <Page title={TITLE}>
-        <p role="alert" className="text-warn">
-          {errorMessage(dashboard.error)}
-        </p>
+        <ErrorText>{errorMessage(dashboard.error)}</ErrorText>
       </Page>
     )
   }

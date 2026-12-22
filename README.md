@@ -24,6 +24,25 @@ Each day the app runs, it saves a copy of the database to `data/backups`, or the
 
 Tests: `cd backend && uv run pytest` · `cd frontend && npx vitest run`
 
+## Where things are
+
+```text
+backend/app/
+  domain/      money rules and other pure functions, with no database or network
+  services/    work that touches the database, TMDB or files
+  api/v1/      one module per group of endpoints
+  db/          tables, sessions and migrations at startup
+frontend/src/
+  api/         one module of hooks per endpoint group; schema.d.ts is generated
+  components/  parts used on more than one page
+  lib/         plain functions and hooks
+  pages/       a folder per area: dashboard, visits, money, settings, log, import, recap
+```
+
+After changing the API, run `cd frontend && npm run gen:api` to update the generated types. CI checks this.
+
+Amounts are integer cents everywhere. "Movie" in the API's field names means one theater visit.
+
 ## Workflow
 
 Issue → branch `<type>/<issue#>-<slug>` → PR with `Closes #n` → green CI → squash merge. Decisions are recorded in [`docs/adr/`](docs/adr/).

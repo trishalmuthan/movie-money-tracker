@@ -11,6 +11,7 @@ import {
   type MatchGroup,
 } from '../../api/films'
 import { primaryButton, quietButton, secondaryButton } from '../../components/buttons'
+import { ErrorText } from '../../components/ErrorText'
 import { Field } from '../../components/Field'
 import { Page } from '../../components/Page'
 import { Poster } from '../../components/Poster'
@@ -42,17 +43,13 @@ export function MatchFilmsPage() {
       intro="Give the visits you've already logged their posters. Your titles and costs stay as they are."
     >
       {match.isError && (
-        <p role="alert" className="mb-6 text-warn">
-          {errorMessage(match.error)}
-        </p>
+        <ErrorText className="mb-6">{errorMessage(match.error)}</ErrorText>
       )}
       {!match.data ? (
         unmatched.isPending ? (
           <p className="text-dim">Loading…</p>
         ) : unmatched.isError ? (
-          <p role="alert" className="text-warn">
-            {errorMessage(unmatched.error)}
-          </p>
+          <ErrorText>{errorMessage(unmatched.error)}</ErrorText>
         ) : unmatched.data.unmatched === 0 ? (
           <AllDone />
         ) : (
@@ -91,11 +88,11 @@ export function MatchFilmsPage() {
           )}
           {stopped && !current && (
             <div>
-              <p role="alert" className="mb-4 text-warn">
+              <ErrorText className="mb-4">
                 {match.data.unavailable === 'no_key'
                   ? 'Add a TMDB key in Settings first.'
                   : 'TMDB stopped answering before every visit was checked. What was matched is saved.'}
-              </p>
+              </ErrorText>
               <button type="button" className={secondaryButton} disabled={match.isPending} onClick={run}>
                 Try again
               </button>
@@ -182,9 +179,9 @@ function Question({ group, left, onAnswered, onLater }: QuestionProps) {
         </p>
       )}
       {(search.isError || (query && search.data?.unavailable)) && (
-        <p role="alert" className="mt-4 text-sm text-warn">
+        <ErrorText className="mt-4 text-sm">
           Can't search films right now. Try again in a minute.
-        </p>
+        </ErrorText>
       )}
 
       <form onSubmit={handleSearch} className="mt-8 flex items-end gap-3">
@@ -202,9 +199,7 @@ function Question({ group, left, onAnswered, onLater }: QuestionProps) {
       </form>
 
       {answer.isError && (
-        <p role="alert" className="mt-4 text-sm text-warn">
-          {errorMessage(answer.error)}
-        </p>
+        <ErrorText className="mt-4 text-sm">{errorMessage(answer.error)}</ErrorText>
       )}
       <div className="mt-6 flex items-center gap-3">
         <button

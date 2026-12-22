@@ -7,6 +7,7 @@ import {
 } from '../../api/backup'
 import { errorMessage, fieldErrors } from '../../api/errors'
 import { quietButton, secondaryButton } from '../../components/buttons'
+import { ErrorText } from '../../components/ErrorText'
 import { Field } from '../../components/Field'
 import { longDate, todayIso } from '../../lib/dates'
 
@@ -25,9 +26,7 @@ export function BackupSection() {
       {backup.isPending ? (
         <p className="mt-4 text-dim">Checking your backups…</p>
       ) : backup.isError ? (
-        <p role="alert" className="mt-4 text-warn">
-          {errorMessage(backup.error)}
-        </p>
+        <ErrorText className="mt-4">{errorMessage(backup.error)}</ErrorText>
       ) : (
         <Status backup={backup.data} />
       )}
@@ -51,9 +50,9 @@ function Status({ backup }: { backup: BackupStatus }) {
       </p>
       <p className="mt-1 text-sm break-all text-dim">{backup.folder}</p>
       {problem && (
-        <p role="alert" className="mt-2 text-warn">
+        <ErrorText className="mt-2">
           The last backup didn't work. {problem}
-        </p>
+        </ErrorText>
       )}
       {backup.suggested_folder && !changing && (
         <p className="mt-3 rounded-md bg-house-raised px-4 py-3">

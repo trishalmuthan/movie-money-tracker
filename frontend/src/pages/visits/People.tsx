@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../../api/errors'
 import { usePeople, type Regular } from '../../api/films'
+import { ErrorText } from '../../components/ErrorText'
 import { Poster } from '../../components/Poster'
 import { withParams } from '../../lib/params'
 import { plural } from '../../lib/plural'
@@ -28,9 +29,7 @@ export function People({ viewPicker }: { viewPicker: ReactNode }) {
         {viewPicker}
       </div>
       {error && (
-        <p role="alert" className="text-warn">
-          {errorMessage(error)}
-        </p>
+        <ErrorText>{errorMessage(error)}</ErrorText>
       )}
       {data && <Group title="Actors" people={data.actors} />}
       {data && <Group title="Directors" people={data.directors} />}

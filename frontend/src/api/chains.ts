@@ -14,6 +14,9 @@ export function useChains() {
   })
 }
 
+/** Chains as a dropdown's options. */
+export const chainOptions = (chains: Chain[]) =>
+  chains.map((chain) => ({ value: String(chain.id), label: chain.name }))
 
 export function useCreateChain() {
   const onSuccess = useInvalidateAll()

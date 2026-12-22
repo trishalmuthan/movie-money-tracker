@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Field } from '../../components/Field'
-import { formatCents, parseDollars } from '../../lib/money'
+import { centsToField, tryCents } from '../../lib/money'
 
 type MoneyFieldProps = {
   label: string
@@ -12,18 +12,14 @@ type MoneyFieldProps = {
 
 /** A dollar amount that's sent (as cents) when you leave the field, not on every keystroke. */
 export function MoneyField({ label, cents, onCommit, error, className = 'w-32' }: MoneyFieldProps) {
-  const [text, setText] = useState(formatCents(cents).replace('$', ''))
+  const [text, setText] = useState(centsToField(cents))
   const [invalid, setInvalid] = useState(false)
 
   function commit() {
-    try {
-      const value = parseDollars(text)
-      if (value < 0) throw new Error('negative')
-      setInvalid(false)
-      if (value !== cents) onCommit(value)
-    } catch {
-      setInvalid(true)
-    }
+    const value = tryCents(text)
+    const valid = value !== undefined && value >= 0
+    setInvalid(!valid)
+    if (valid && value !== cents) onCommit(value)
   }
 
   return (

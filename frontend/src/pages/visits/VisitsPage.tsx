@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../../api/errors'
 import { useFilms, useUnmatched, type FilmSeen } from '../../api/films'
+import { ErrorText } from '../../components/ErrorText'
 import { Page } from '../../components/Page'
 import { Poster } from '../../components/Poster'
 import { RadioGroup } from '../../components/RadioGroup'
@@ -44,9 +45,7 @@ export function VisitsPage() {
   if (films.isError) {
     return (
       <Page title={TITLE}>
-        <p role="alert" className="text-warn">
-          {errorMessage(films.error)}
-        </p>
+        <ErrorText>{errorMessage(films.error)}</ErrorText>
       </Page>
     )
   }
