@@ -19,9 +19,12 @@ import { SheetSection } from './import/SheetSection'
 export function SettingsPage() {
   return (
     <Page title="Settings">
-      <div className="flex flex-col gap-16">
+      {/* On wide screens subscriptions, the longest, get the right column to themselves. */}
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
         <ChainsSection />
-        <SubscriptionsSection />
+        <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          <SubscriptionsSection />
+        </div>
         <SheetSection />
         <TmdbSection />
       </div>
@@ -52,14 +55,14 @@ function ChainsSection() {
       ) : chains.data.length === 0 ? (
         <p className="mt-6">No chains yet. Add the theatre chain you go to below.</p>
       ) : (
-        <ul className="mt-6 divide-y divide-velvet/60 border-y border-velvet/60">
+        <ul className="mt-4 divide-y divide-velvet/60 border-y border-velvet/60">
           {chains.data.map((chain) => (
             <ChainRow key={chain.id} chain={chain} />
           ))}
         </ul>
       )}
 
-      <div className="mt-8">
+      <div className="mt-6">
         <h3 className="mb-3 font-semibold">Add a chain</h3>
         <ChainForm
           submitLabel="Add chain"
@@ -79,7 +82,7 @@ function ChainRow({ chain }: { chain: Chain }) {
   const remove = useDeleteChain()
 
   return (
-    <li aria-label={chain.name} className="py-4">
+    <li aria-label={chain.name} className="py-2.5">
       {mode === 'edit' ? (
         <ChainForm
           initial={chain}

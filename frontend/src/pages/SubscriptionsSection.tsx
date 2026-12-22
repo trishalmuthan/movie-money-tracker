@@ -70,13 +70,13 @@ export function SubscriptionsSection() {
         {plans.data.length === 0 ? (
           <p className="mt-6">No subscriptions yet.</p>
         ) : (
-          <ul className="mt-6 divide-y divide-velvet/60 border-y border-velvet/60">
+          <ul className="mt-4 divide-y divide-velvet/60 border-y border-velvet/60">
             {sorted.map((plan) => (
               <PlanRow key={plan.id} plan={plan} chainName={chainNames.get(plan.chain_id) ?? ''} />
             ))}
           </ul>
         )}
-        <div className="mt-8">
+        <div className="mt-6">
           <h3 className="mb-3 font-semibold">Add a subscription</h3>
           <PlanForm chains={chains.data} onSubmit={(input) => create.mutateAsync(input)} />
         </div>
@@ -108,35 +108,44 @@ function PlanRow({ plan, chainName }: { plan: Plan; chainName: string }) {
     ? `${longDate(plan.start_date)} to ${longDate(plan.end_date)}`
     : `From ${longDate(plan.start_date)}`
 
+  const ended = Boolean(plan.end_date && plan.end_date < todayIso())
+
   function open(next: RowMode) {
     remove.reset()
     setMode(next)
   }
 
   return (
-    <li className="py-4">
-      <p className="money text-2xl leading-none">{formatCents(plan.amount)}</p>
-      <p className="mt-2">
-        {chainName}, billed on the {ordinal(plan.billing_day)}, {source}
-      </p>
-      <p className="text-sm text-dim">{period}</p>
-      {mode === 'view' && (
-        <div className="-ml-2 mt-1 flex flex-wrap gap-1">
-          {plan.end_date === null && (
-            <>
-              <button type="button" className={quietButton} onClick={() => open('change-price')}>
-                Change price
-              </button>
-              <button type="button" className={quietButton} onClick={() => open('end')}>
-                End
-              </button>
-            </>
-          )}
-          <button type="button" className={quietButton} onClick={() => open('confirm-delete')}>
-            Delete
-          </button>
+    <li className="py-2.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {/* Brass for what you pay now; an ended period is history. */}
+        <p className={`money w-16 text-2xl leading-none ${ended ? 'text-dim' : ''}`}>
+          {formatCents(plan.amount)}
+        </p>
+        <div className="min-w-48 flex-1">
+          <p>
+            {chainName}, billed on the {ordinal(plan.billing_day)}, {source}
+          </p>
+          <p className="text-sm text-dim">{period}</p>
         </div>
-      )}
+        {mode === 'view' && (
+          <div className="-mx-2 flex flex-wrap gap-1">
+            {plan.end_date === null && (
+              <>
+                <button type="button" className={quietButton} onClick={() => open('change-price')}>
+                  Change price
+                </button>
+                <button type="button" className={quietButton} onClick={() => open('end')}>
+                  End
+                </button>
+              </>
+            )}
+            <button type="button" className={quietButton} onClick={() => open('confirm-delete')}>
+              Delete
+            </button>
+          </div>
+        )}
+      </div>
 
       {mode === 'change-price' && <ChangePriceForm plan={plan} onDone={() => setMode('view')} />}
       {mode === 'end' && <EndForm plan={plan} onDone={() => setMode('view')} />}
