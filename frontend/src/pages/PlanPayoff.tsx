@@ -1,0 +1,82 @@
+import { useId } from 'react'
+import { useBreakEven, type PlanMonth } from '../api/breakEven'
+import { TicketStub } from '../components/TicketStub'
+import { monthLabel } from '../lib/dates'
+import { formatCents } from '../lib/money'
+import { plural } from '../lib/plural'
+
+const paidOff = (month: PlanMonth) => month.more_needed === 0
+
+/** Whether the subscription is worth its price: this month as tickets, and how past months went. */
+export function PlanPayoff({ year }: { year: number | null }) {
+  const headingId = useId()
+  const { data } = useBreakEven()
+  const months = (data ?? []).filter((m) => year === null || m.month.startsWith(String(year)))
+  if (months.length === 0) return null
+  const ongoing = months.filter((m) => m.ongoing)
+  const past = months.filter((m) => !m.ongoing).toReversed()
+  const record = `${past.filter(paidOff).length} of ${plural(past.length, 'month')}`
+  return (
+    <section aria-labelledby={headingId} className="rounded-lg bg-house-raised/80 p-5">
+      <h2 id={headingId} className={ongoing.length > 0 ? 'sr-only' : 'font-display text-2xl leading-tight font-bold'}>
+        {ongoing.length > 0 ? 'Is your subscription worth it?' : `Your subscription paid off in ${record}`}
+      </h2>
+      {ongoing.map((month) => (
+        <ThisMonth key={month.chain_id} month={month} />
+      ))}
+      {past.length > 0 && (
+        <div className={ongoing.length > 0 ? 'mt-5 border-t border-line pt-4' : 'mt-3'}>
+          {ongoing.length > 0 && <p className="mb-2 text-sm text-dim">Paid off in {record} before this</p>}
+          <ul className="flex flex-wrap gap-1">
+            {past.map((month) => (
+              <PastMonth key={`${month.month}-${month.chain_id}`} month={month} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ThisMonth({ month }: { month: PlanMonth }) {
+  const { chain_name: chain, more_needed: more } = month
+  return (
+    <div className="not-first-of-type:mt-6">
+      <h3 className="font-display text-2xl leading-tight font-bold text-balance">
+        {more === 0
+          ? `${chain} has paid for itself this month`
+          : `${plural(more, 'more movie')} and ${chain} pays for itself this month`}
+      </h3>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {Array.from({ length: month.movies + more }, (_, i) => (
+          <TicketStub key={i} used={i < month.movies} delay={i * 70} className="w-14" />
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-dim">
+        {month.movies === 0 ? 'No movies yet' : `${plural(month.movies, 'movie')}, worth ${formatCents(month.worth)}`}
+        {' '}against the {formatCents(month.fee)} fee
+      </p>
+    </div>
+  )
+}
+
+function PastMonth({ month }: { month: PlanMonth }) {
+  const name = monthLabel(month.month)
+  const label = `${name}, ${month.chain_name}: ${plural(month.movies, 'movie')}, ${
+    paidOff(month) ? 'paid off' : `${month.more_needed} short`
+  }`
+  return (
+    <li
+      title={label}
+      className={`grid h-10 w-9 place-content-center rounded-sm border text-center leading-none ${
+        paidOff(month) ? 'border-brass/60 bg-brass/20 text-screen' : 'border-dashed border-line text-dim'
+      }`}
+    >
+      <span className="sr-only">{label}</span>
+      <span aria-hidden className="text-[0.6875rem]">{name.slice(0, 3)}</span>
+      <span aria-hidden className="mt-0.5 font-display text-base leading-none font-bold">
+        {month.movies}
+      </span>
+    </li>
+  )
+}
