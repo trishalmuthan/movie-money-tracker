@@ -13,6 +13,7 @@ import { useGlide } from '../lib/useGlide'
 import { FactsStrip } from './FactsStrip'
 import { FilmCalendar } from './FilmCalendar'
 import { People } from './People'
+import { TheaterStats } from './TheaterStats'
 import { Tickets } from './Tickets'
 
 type Sort = 'recent' | 'cost' | 'guests' | 'title'
@@ -30,6 +31,7 @@ const VIEWS = [
   { value: 'wall', label: 'Posters', View: Wall },
   { value: 'calendar', label: 'Calendar', View: FilmCalendar },
   { value: 'tickets', label: 'Tickets', View: Tickets },
+  { value: 'stats', label: 'Stats', View: TheaterStats },
   { value: 'people', label: 'People', View: People },
 ]
 

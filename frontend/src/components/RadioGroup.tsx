@@ -28,7 +28,7 @@ export function RadioGroup<T extends string>({
         {options.map((option) => (
           <label
             key={option.value}
-            className="cursor-pointer rounded-sm px-3 py-1.5 text-sm text-dim has-checked:bg-velvet has-checked:text-screen has-focus-visible:outline-2 has-focus-visible:outline-brass"
+            className="cursor-pointer rounded-sm px-2 py-1.5 sm:px-3 text-sm text-dim has-checked:bg-velvet has-checked:text-screen has-focus-visible:outline-2 has-focus-visible:outline-brass"
           >
             <input
               type="radio"
