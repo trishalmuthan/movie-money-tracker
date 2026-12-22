@@ -25,7 +25,7 @@ export function InTheaters() {
         <h2 id="in-theaters" className="font-display text-2xl leading-tight font-bold">
           {needed > 0 ? `In theaters now: pick your next ${needed === 1 ? 'one' : needed}` : 'In theaters now'}
         </h2>
-        <p className="text-sm text-dim">You haven't seen these. Check your theater for showtimes.</p>
+        <p className="text-sm text-dim">You haven't seen these. Check your theater for times.</p>
       </div>
       <ul
         aria-label="In theaters now"

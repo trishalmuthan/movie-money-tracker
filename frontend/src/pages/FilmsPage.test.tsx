@@ -71,7 +71,7 @@ describe('Films', () => {
       'Paper Moons, cost you $9.00',
       'Local Shorts Night, free',
     ])
-    expect(screen.getByRole('heading', { level: 1, name: '3 films' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '4 theater visits' })).toBeInTheDocument()
     const harbor = screen.getByRole('link', { name: /Night Harbor/ })
     expect(harbor.querySelector('img')).toHaveAttribute('src', HARBOR.poster_url)
     fireEvent.error(harbor.querySelector('img')!)
@@ -100,16 +100,16 @@ describe('Films', () => {
     expect(screen.getByText('No films match “MOONzz”.')).toBeInTheDocument()
   })
 
-  it('says how long you watched, and filters the wall by genre', async () => {
+  it('says how long you sat there, and filters the wall by genre', async () => {
     const facts = {
       movies: 4, timed_movies: 3, minutes: 405, cost_per_hour: 251,
       longest: { title: 'Paper Moons', minutes: 165 }, genres: [],
     }
     const { router } = show([HARBOR, MOONS, SHORTS], { facts })
     const user = userEvent.setup()
-    expect(await screen.findByText('7 hours in the dark, at $2.51 an hour')).toBeInTheDocument()
+    expect(await screen.findByText('7 hours in a theater seat, at $2.51 an hour')).toBeInTheDocument()
     expect(
-      screen.getByText('Longest: Paper Moons, 2h 45m. Leaves out 1 visit with no known length.'),
+      screen.getByText('Longest sit: Paper Moons, 2h 45m. Leaves out 1 visit with no known length.'),
     ).toBeInTheDocument()
 
     const wall = screen.getByRole('list', { name: 'Films' })
@@ -126,9 +126,9 @@ describe('Films', () => {
     const { router } = show([HARBOR, sameDay, MOONS, SHORTS, older])
     const user = userEvent.setup()
     await user.click(await screen.findByRole('radio', { name: 'Calendar' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('5 movies in 2026')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('5 visits in 2026')
 
-    const april = screen.getByRole('region', { name: 'April, 2 movies' })
+    const april = screen.getByRole('region', { name: 'April, 2 visits' })
     expect(within(april).getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([
       'Night Harbor, Apr 2, 2026',
       'Double Bill, Apr 2, 2026',
@@ -141,7 +141,7 @@ describe('Films', () => {
     )
 
     await user.click(screen.getByRole('radio', { name: '2025' }))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1 movie in 2025')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1 visit in 2025')
     await user.click(screen.getByRole('radio', { name: 'Posters' }))
     expect(router.state.location.search).toBe('')
     expect(screen.getByRole('list', { name: 'Films' })).toBeInTheDocument()

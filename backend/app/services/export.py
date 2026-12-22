@@ -26,7 +26,7 @@ def export_zip(session: Session, today: dt.date) -> bytes:
         .order_by(models.FeeCharge.date)
     )
     files = {
-        "movies.csv": _csv(
+        "visits.csv": _csv(
             ("Date", "Film", "Chain", "My ticket", "Guests", "Guest tickets", "Paid with", "Note"),
             (
                 (

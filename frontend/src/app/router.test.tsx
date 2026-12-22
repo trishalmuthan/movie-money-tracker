@@ -38,10 +38,10 @@ afterEach(() => {
 
 describe('routes', () => {
   it.each([
-    ['/', 'You pay $7.00 a movie instead of $15.00'],
+    ['/', 'You pay $7.00 a visit instead of $15.00'],
     ['/money', 'Money'],
     ['/activity', 'Money'],
-    ['/films', 'Films'],
+    ['/films', 'Visits'],
     ['/films/match', 'Match films'],
     ['/settings', 'Settings'],
   ])('%s shows the %s page', async (path, heading) => {
@@ -97,7 +97,7 @@ describe('navigation', () => {
 describe('API status', () => {
   it('stays quiet while the API is up', async () => {
     renderAt('/')
-    await screen.findByRole('heading', { level: 1, name: /a movie/ })
+    await screen.findByRole('heading', { level: 1, name: /a visit/ })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 

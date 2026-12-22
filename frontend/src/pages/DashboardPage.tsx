@@ -55,7 +55,7 @@ function GettingStarted() {
   const links = useLogLinks()
   const link = 'text-brass underline underline-offset-4'
   return (
-    <Page title={TITLE} intro="What your moviegoing costs will show up here.">
+    <Page title={TITLE} intro="What going to the theater costs you will show up here.">
       <ul className="flex flex-col gap-3">
         <li>
           <Link to="/import" className={link}>
@@ -147,7 +147,7 @@ function RecapLink({ year }: { year: number }) {
       >
         <path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-2.5 6.6 7 4.4-7 4.4V7.6Z" />
       </svg>
-      <span className="font-display text-2xl leading-tight font-bold">Play your {year} in movies</span>
+      <span className="font-display text-2xl leading-tight font-bold">Play your {year} at the theater</span>
     </Link>
   )
 }
@@ -182,11 +182,11 @@ function BadgesLink() {
 function Verdict({ figures, ongoing, when }: { figures: Figures; ongoing: boolean; when: string }) {
   const { cost_per_movie: cost, full_price_per_movie: full } = figures
   const heading = 'font-display text-4xl leading-none font-bold text-balance md:text-[3.25rem]'
-  if (cost === null || full === null) return <h1 className={heading}>No movies{when}</h1>
+  if (cost === null || full === null) return <h1 className={heading}>No visits{when}</h1>
   return (
     <section>
       <h1 className={heading}>
-        You {ongoing ? 'pay' : 'paid'} <span className="text-brass tabular-nums"><Money cents={cost} /></span> a movie
+        You {ongoing ? 'pay' : 'paid'} <span className="text-brass tabular-nums"><Money cents={cost} /></span> a visit
         {cost <= full
           ? ` instead of ${formatCents(full)}`
           : `, more than the ${formatCents(full)} full price`}
@@ -262,7 +262,7 @@ function Comparisons({ figures, before }: { figures: Figures; before: YearFigure
   return (
     <section className="mt-8">
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
-        <Figure label="Movies" value={movies(figures)}>
+        <Figure label="Theater visits" value={movies(figures)}>
           {then(movies, `${plural(figures.tickets, 'ticket')} with guests`)}
         </Figure>
         <Figure label="Cost per ticket, with guests" value={perTicket(figures)}>

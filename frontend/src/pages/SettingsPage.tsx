@@ -41,7 +41,7 @@ function ChainsSection() {
   return (
     <section aria-labelledby="chains-heading" className="max-w-2xl">
       <h2 id="chains-heading" className="font-display text-3xl font-bold">
-        Theatre chains
+        Theater chains
       </h2>
       <p className="mt-2 text-dim">
         The ticket price is what one standard adult ticket costs at that chain. It's used to show
@@ -55,7 +55,7 @@ function ChainsSection() {
           {errorMessage(chains.error)}
         </p>
       ) : chains.data.length === 0 ? (
-        <p className="mt-6">No chains yet. Add the theatre chain you go to below.</p>
+        <p className="mt-6">No chains yet. Add the theater chain you go to below.</p>
       ) : (
         <ul className="mt-4 divide-y divide-velvet/60 border-y border-velvet/60">
           {chains.data.map((chain) => (

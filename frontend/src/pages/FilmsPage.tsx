@@ -24,7 +24,7 @@ const SORTS: { value: Sort; label: string; compare: (a: FilmSeen, b: FilmSeen) =
   { value: 'title', label: 'A to Z', compare: (a, b) => a.title.localeCompare(b.title) },
 ]
 
-const TITLE = 'Films'
+const TITLE = 'Visits'
 
 const VIEWS = [
   { value: 'wall', label: 'Posters', View: Wall },
@@ -33,7 +33,7 @@ const VIEWS = [
   { value: 'people', label: 'People', View: People },
 ]
 
-/** Everything you've seen, in a few ways. Pick a film for its visits. */
+/** Your visits, in a few ways. Posters group them by film; pick one for its visits. */
 export function FilmsPage() {
   const [params, setParams] = useSearchParams()
   const films = useFilms()
@@ -52,7 +52,7 @@ export function FilmsPage() {
     return (
       <Page title={TITLE}>
         <p>
-          The films you see will show up here.{' '}
+          Your trips to the theater will show up here.{' '}
           <Link to={links.log('movie')} className="text-brass underline underline-offset-4">
             Log a visit
           </Link>
@@ -95,7 +95,7 @@ function Wall({ films, viewPicker }: { films: FilmSeen[]; viewPicker: ReactNode 
     <section>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto font-display text-4xl leading-none font-bold md:text-[2.75rem]">
-          {plural(films.length, 'film')}
+          {plural(films.reduce((total, film) => total + film.visits, 0), 'theater visit')}
         </h1>
         <input
           type="search"

@@ -1,6 +1,7 @@
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { useChains } from '../../api/chains'
 import { useBreakEven } from '../../api/breakEven'
 import { useDashboard } from '../../api/dashboard'
 import { errorMessage } from '../../api/errors'
@@ -16,25 +17,26 @@ export function RecapPage() {
   const films = useFilms()
   const plans = useBreakEven()
   const facts = useFacts(year)
-  const failed = [dashboard, films, plans, facts].find((query) => query.isError)
+  const chains = useChains()
+  const failed = [dashboard, films, plans, facts, chains].find((query) => query.isError)
   const figures = dashboard.data?.years.find((y) => y.year === year)
 
   const recap = useMemo(
     () =>
-      figures && films.data && plans.data && facts.data
-        ? buildRecap(figures, films.data, plans.data, facts.data)
+      figures && films.data && plans.data && facts.data && chains.data
+        ? buildRecap(figures, films.data, plans.data, facts.data, chains.data)
         : undefined,
-    [figures, films.data, plans.data, facts.data],
+    [figures, films.data, plans.data, facts.data, chains.data],
   )
   if (recap && recap.figures.movies > 0) return <Show recap={recap} />
   const message = failed
     ? errorMessage(failed.error)
     : dashboard.data && (!figures || figures.movies === 0)
-      ? `You have no movies logged for ${year}.`
+      ? `You have no visits logged for ${year}.`
       : 'Loading…'
   return (
     <main className="flex min-h-dvh flex-col items-start justify-center gap-4 p-8">
-      <h1 className="font-display text-4xl font-bold">Your year in movies</h1>
+      <h1 className="font-display text-4xl font-bold">Your year at the theater</h1>
       <p role={failed ? 'alert' : undefined}>{message}</p>
       <Link to="/" className="text-brass underline underline-offset-4">
         Back to the dashboard

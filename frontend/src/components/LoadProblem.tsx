@@ -16,7 +16,7 @@ export function LoadMessage({ what, error }: { what: string; error: unknown }) {
 export function NeedsChainMessage({ what }: { what: string }) {
   return (
     <>
-      <p className="mb-4 text-dim">{what} belong to a theatre chain, and there aren't any yet.</p>
+      <p className="mb-4 text-dim">{what} belong to a theater chain, and there aren't any yet.</p>
       <Link to="/settings" className="text-brass underline underline-offset-4">
         Add a chain in Settings
       </Link>

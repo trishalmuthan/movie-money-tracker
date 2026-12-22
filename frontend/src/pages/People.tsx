@@ -21,8 +21,8 @@ export function People({ viewPicker }: { viewPicker: ReactNode }) {
             {isPending
               ? 'Loading…'
               : none
-                ? "Nobody yet. People show up here once you've seen them in two films."
-                : 'The people you keep seeing, from the main cast of each film.'}
+                ? "Nobody yet. People show up here once two of their films have got you to the theater."
+                : 'The people who keep getting you to the theater, from the main cast of each film.'}
           </p>
         </div>
         {viewPicker}

@@ -1,3 +1,4 @@
+import type { Chain } from '../../api/chains'
 import type { PlanMonth } from '../../api/breakEven'
 import type { YearFigures } from '../../api/dashboard'
 import type { Facts, FilmSeen } from '../../api/films'
@@ -11,6 +12,8 @@ export type Recap = {
   films: FilmSeen[]
   minutes: number
   longest: Facts['longest']
+  /** Where you went, most visits first. */
+  theaters: { name: string; visits: number }[]
   /** The subscription month whose tickets beat its fee by the most. */
   bestMonth: PlanMonth | undefined
   /** The outing that cost the most, guests included. */
@@ -28,6 +31,7 @@ export function buildRecap(
   films: FilmSeen[],
   plans: PlanMonth[],
   facts: Facts,
+  chains: Pick<Chain, 'id' | 'name'>[],
 ): Recap {
   const { year } = figures
   const outings = films
@@ -53,6 +57,13 @@ export function buildRecap(
     films: [...new Set(outings.map((o) => o.film))],
     minutes: facts.minutes,
     longest: facts.longest,
+    theaters: chains
+      .map(({ id, name }) => ({
+        name,
+        visits: outings.filter(({ visit }) => visit.chain_id === id).length,
+      }))
+      .filter((theater) => theater.visits > 0)
+      .toSorted((a, b) => b.visits - a.visits),
     bestMonth,
     priciest,
     busiest: {

@@ -39,19 +39,28 @@ const FACTS: Facts = {
   genres: [{ name: 'Drama', movies: 3 }, { name: 'War', movies: 1 }],
 }
 
+const CHAINS = [{ id: 2, name: 'Bijou' }, { id: 1, name: 'Rialto' }, { id: 3, name: 'Never' }]
+
 describe('buildRecap', () => {
   it('picks the highlights of that year only', () => {
-    const recap = buildRecap(YEAR, [HARBOR, MOONS, OLD], PLANS, FACTS)
+    const recap = buildRecap(YEAR, [HARBOR, MOONS, OLD], PLANS, FACTS, CHAINS)
     expect(recap.films).toEqual([HARBOR, MOONS])
     expect(recap.priciest?.visit.id).toBe(2)
+    expect(recap.theaters).toEqual([{ name: 'Rialto', visits: 3 }])
     expect(recap.bestMonth?.month).toBe('2026-02')
     expect(recap.busiest).toEqual({ months: ['2026-02'], movies: 2, films: [MOONS, HARBOR] })
     expect(recap.genres).toEqual([{ name: 'Drama', movies: 3 }])
   })
 
+  it('ranks theaters by visits', () => {
+    const away = film('Away', [{ ...visit, id: 9, date: '2026-02-09', chain_id: 2 }])
+    const recap = buildRecap(YEAR, [away, HARBOR, MOONS, OLD], PLANS, FACTS, CHAINS)
+    expect(recap.theaters).toEqual([{ name: 'Rialto', visits: 3 }, { name: 'Bijou', visits: 1 }])
+  })
+
   it('claims nothing it cannot back up', () => {
     const flat = { ...YEAR, months: YEAR.months.map((m) => ({ ...m, movies: 1 })) }
-    const recap = buildRecap(flat, [MOONS], [plan('2026-01', 1500)], { ...FACTS, genres: [] })
+    const recap = buildRecap(flat, [MOONS], [plan('2026-01', 1500)], { ...FACTS, genres: [] }, CHAINS)
     expect(recap.priciest).toBeUndefined()
     expect(recap.bestMonth).toBeUndefined()
     expect(recap.busiest.months).toEqual([])
@@ -80,6 +89,7 @@ describe('RecapPage', () => {
       'GET /api/v1/films': () => [HARBOR, MOONS, OLD],
       'GET /api/v1/break-even': () => PLANS,
       'GET /api/v1/facts': () => FACTS,
+      'GET /api/v1/chains': () => CHAINS,
     })
   })
   afterEach(() => {
@@ -90,12 +100,15 @@ describe('RecapPage', () => {
   it('plays through to the picture by button and keyboard', async () => {
     renderRoutes(routes, '/recap/2026')
     const user = userEvent.setup()
-    expect(await screen.findByRole('heading', { name: 'Your 2026 in movies' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your 2026 at the theater' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText(/That's 6 hours in the dark\. The longest was Paper Moons, at 2h 45m\./)).toBeInTheDocument()
+    expect(screen.getByText(/That's 6 hours in the dark\. Your longest sit was Paper Moons, at 2h 45m\./)).toBeInTheDocument()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('heading', { name: 'Rialto' })).toBeInTheDocument()
+    expect(screen.getByText('You went nowhere else.')).toBeInTheDocument()
     await user.keyboard('{ArrowRight}{ArrowRight}')
     expect(screen.getByRole('heading', { name: 'February' })).toBeInTheDocument()
-    expect(screen.getByText('2 movies worth $30.00, for a $20.00 fee at Rialto.')).toBeInTheDocument()
+    expect(screen.getByText('2 visits worth $30.00, for a $20.00 fee at Rialto.')).toBeInTheDocument()
     await user.keyboard('{ArrowLeft}')
     expect(screen.getByRole('heading', { name: /You spent/ })).toBeInTheDocument()
     await user.keyboard('{ArrowRight>9/}')
@@ -104,8 +117,8 @@ describe('RecapPage', () => {
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
   })
 
-  it('says so when a year has no movies', async () => {
+  it('says so when a year has no visits', async () => {
     renderRoutes(routes, '/recap/2019')
-    expect(await screen.findByText('You have no movies logged for 2019.')).toBeInTheDocument()
+    expect(await screen.findByText('You have no visits logged for 2019.')).toBeInTheDocument()
   })
 })

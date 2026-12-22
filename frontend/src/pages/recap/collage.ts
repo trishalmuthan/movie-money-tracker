@@ -38,7 +38,7 @@ export async function drawCollage(canvas: HTMLCanvasElement, recap: Recap): Prom
   context.textBaseline = 'alphabetic'
   context.fillStyle = COLORS.screen
   context.font = `700 112px ${DISPLAY}`
-  context.fillText(`My ${recap.year} in movies`, MARGIN, 150, width - MARGIN * 2)
+  context.fillText(`My ${recap.year} at the theater`, MARGIN, 150, width - MARGIN * 2)
 
   const space = { width: width - MARGIN * 2, height: height - TOP - BOTTOM }
   const grid = fitGrid(recap.films.length, space.width, space.height, GAP)
@@ -62,6 +62,6 @@ export async function drawCollage(canvas: HTMLCanvasElement, recap: Recap): Prom
   const hours = Math.round(recap.minutes / 60)
   context.font = `600 52px ${DISPLAY}`
   context.fillStyle = COLORS.brass
-  const line = [plural(recap.figures.movies, 'movie'), hours > 0 && `${plural(hours, 'hour')} in the dark`]
+  const line = [plural(recap.figures.movies, 'visit'), hours > 0 && `${plural(hours, 'hour')} in the dark`]
   context.fillText(line.filter(Boolean).join(', '), MARGIN, height - 55, width - MARGIN * 2)
 }

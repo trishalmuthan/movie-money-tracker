@@ -23,7 +23,7 @@ const month = (yearMonth: string) => monthLabel(yearMonth).split(' ')[0]
 
 /** The slides worth showing: one with nothing to say is left out. */
 export function slidesFor(recap: Recap): Slide[] {
-  const { year, figures, films, bestMonth, priciest, busiest, genres, longest } = recap
+  const { year, figures, films, bestMonth, priciest, busiest, genres, longest, theaters } = recap
   const hours = Math.round(recap.minutes / 60)
   const posterOf = (i: number) => films[i % films.length]?.poster_url ?? null
   const slides: (Slide | false | undefined)[] = [
@@ -33,7 +33,7 @@ export function slidesFor(recap: Recap): Slide[] {
       content: (
         <>
           <Fan films={films.slice(-5)} />
-          <Big as="h1">Your {year} in movies</Big>
+          <Big as="h1">Your {year} at the theater</Big>
           <Small>{isCurrentYear(year) ? `So far, through ${longDate(todayIso())}` : 'The whole year'}</Small>
         </>
       ),
@@ -44,14 +44,32 @@ export function slidesFor(recap: Recap): Slide[] {
       content: (
         <>
           <Big>
-            <Hero><Count to={figures.movies} /></Hero> {figures.movies === 1 ? 'movie' : 'movies'}
+            <Hero><Count to={figures.movies} /></Hero> {figures.movies === 1 ? 'visit' : 'visits'}
           </Big>
           {hours > 0 && (
             <Small>
               That's {plural(hours, 'hour')} in the dark.
-              {longest && ` The longest was ${longest.title}, at ${Math.floor(longest.minutes / 60)}h ${longest.minutes % 60}m.`}
+              {longest && ` Your longest sit was ${longest.title}, at ${Math.floor(longest.minutes / 60)}h ${longest.minutes % 60}m.`}
             </Small>
           )}
+        </>
+      ),
+    },
+    theaters.length > 0 && {
+      key: 'theater',
+      poster: posterOf(4),
+      content: (
+        <>
+          <Small>Your home theater</Small>
+          <Big><Hero>{theaters[0].name}</Hero></Big>
+          <Small>
+            {theaters.length === 1
+              ? 'You went nowhere else.'
+              : `${theaters[0].visits} of your ${plural(figures.movies, 'visit')}. The rest were at ${theaters
+                  .slice(1)
+                  .map((theater) => theater.name)
+                  .join(' and ')}.`}
+          </Small>
         </>
       ),
     },
@@ -65,7 +83,7 @@ export function slidesFor(recap: Recap): Slide[] {
           </Big>
           {figures.cost_per_movie !== null && figures.full_price_per_movie !== null && (
             <Small>
-              Your own seat came to {formatCents(figures.cost_per_movie)} a movie, against{' '}
+              Your own seat came to {formatCents(figures.cost_per_movie)} a visit, against{' '}
               {formatCents(figures.full_price_per_movie)} at full price.
             </Small>
           )}
@@ -80,7 +98,7 @@ export function slidesFor(recap: Recap): Slide[] {
           <Small>Your best-value month</Small>
           <Big><Hero>{month(bestMonth.month)}</Hero></Big>
           <Small>
-            {plural(bestMonth.movies, 'movie')} worth {formatCents(bestMonth.worth)}, for a{' '}
+            {plural(bestMonth.movies, 'visit')} worth {formatCents(bestMonth.worth)}, for a{' '}
             {formatCents(bestMonth.fee)} fee at {bestMonth.chain_name}.
           </Small>
         </>
@@ -94,7 +112,7 @@ export function slidesFor(recap: Recap): Slide[] {
           <Small>You couldn't stay away in</Small>
           <Big><Hero>{busiest.months.map(month).join(' and ')}</Hero></Big>
           <Small>
-            {plural(busiest.movies, 'movie')}
+            {plural(busiest.movies, 'visit')}
             {busiest.months.length > 1 ? ' in each month.' : ' in one month.'}
           </Small>
           <Row films={busiest.films} />
@@ -127,10 +145,10 @@ export function slidesFor(recap: Recap): Slide[] {
       poster: posterOf(3),
       content: (
         <>
-          <Small>You kept coming back for</Small>
+          <Small>What got you to the theater</Small>
           <Big><Hero>{genres.map((genre) => genre.name).join(' and ')}</Hero></Big>
           <Small>
-            {genres[0].movies} of your {plural(figures.movies, 'movie')}
+            {genres[0].movies} of your {plural(figures.movies, 'visit')}
             {genres.length > 1 && ' each'}.
           </Small>
         </>
@@ -251,7 +269,7 @@ function Collage({ recap }: { recap: Recap }) {
             type="button"
             className={primaryButton}
             disabled={!ready}
-            onClick={() => canvas.current && savePicture(canvas.current, `my-${recap.year}-in-movies`)}
+            onClick={() => canvas.current && savePicture(canvas.current, `my-${recap.year}-at-the-theater`)}
           >
             Save as an image
           </button>
