@@ -24,6 +24,7 @@ beforeEach(() => {
     'GET /api/v1/gift-cards': () => [],
     'GET /api/v1/activity': () => [],
     'GET /api/v1/wallets': () => [],
+    'GET /api/v1/films': () => [],
   })
 })
 
@@ -40,6 +41,7 @@ describe('routes', () => {
     ['/gift-cards/3/edit', 'Edit gift card'],
     ['/credits/new', 'Add a refund'],
     ['/credits/3/edit', 'Edit refund'],
+    ['/films', 'Films'],
     ['/settings', 'Settings'],
   ])('%s shows the %s page', async (path, heading) => {
     renderAt(path)
@@ -73,7 +75,7 @@ describe('navigation', () => {
     const hrefs = within(nav)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(['/', '/visits/new', '/gift-cards/new', '/credits/new', '/settings'])
+    expect(hrefs).toEqual(['/', '/films', '/visits/new', '/gift-cards/new', '/settings'])
   })
 })
 

@@ -10,8 +10,9 @@ import {
 } from '../api/activity'
 import { useChains, type Chain } from '../api/chains'
 import { errorMessage } from '../api/errors'
-import { dangerButton, quietButton } from '../components/buttons'
+import { dangerButton, quietButton, secondaryButton } from '../components/buttons'
 import { Page } from '../components/Page'
+import { Poster } from '../components/Poster'
 import { cashOut, groupByMonth, type ActivityEntry } from '../lib/activity'
 import { monthLabel, shortDate } from '../lib/dates'
 import { formatCents } from '../lib/money'
@@ -200,6 +201,9 @@ function Filters({ chains, filters, onChange }: FiltersProps) {
           onChange={(e) => onChange('month', e.target.value)}
         />
       </label>
+      <Link to="/credits/new" className={`${secondaryButton} mb-0.5 ml-auto self-end`}>
+        Add a refund
+      </Link>
     </div>
   )
 }
@@ -266,7 +270,10 @@ function EntryRow({ entry, chainNames }: { entry: ActivityEntry; chainNames: Map
 
   return (
     <li aria-label={entry.description} className="flex gap-4 py-3">
-      <p className="w-14 shrink-0 pt-0.5 text-sm text-dim">{shortDate(entry.date)}</p>
+      <div className="w-14 shrink-0 pt-0.5">
+        <p className="text-sm text-dim">{shortDate(entry.date)}</p>
+        {entry.poster_url && <Poster url={entry.poster_url} className="mt-1.5 w-9" />}
+      </div>
       <div className="min-w-0 flex-1">
         <p className="break-words">{entry.description}</p>
         <p className="text-sm text-dim">{meta.join(', ')}</p>

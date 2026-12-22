@@ -55,6 +55,7 @@ def test_fees_show_in_activity_with_fifo_effective_costs(client: TestClient) -> 
         "effective_cost": 419,  # 599 × 3500 / 5000
         "is_overridden": False,
         "from_sheet": False,
+        "poster_url": None,
     }
     assert fees["2026-06"]["amount"] == 1299
 
