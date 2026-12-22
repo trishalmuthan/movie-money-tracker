@@ -3,6 +3,7 @@ import logging
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
@@ -22,15 +23,24 @@ logger = logging.getLogger(__name__)
 
 
 class SPAStaticFiles(StaticFiles):
-    """Serve the built frontend; unknown non-API paths fall back to index.html."""
+    """Serve the built frontend; unknown non-API paths fall back to index.html.
+
+    The page names the current build's files, so browsers must check it every time. Files under
+    assets/ get a new name whenever they change, so browsers can keep them.
+    """
 
     async def get_response(self, path: str, scope: Scope) -> Response:
+        is_asset = Path(path).parts[:1] == ("assets",)
         try:
-            return await super().get_response(path, scope)
+            response = await super().get_response(path, scope)
         except StarletteHTTPException as exc:
-            if exc.status_code == 404 and not path.startswith("api"):
-                return await super().get_response("index.html", scope)
-            raise
+            if exc.status_code != 404 or is_asset or path.startswith("api"):
+                raise
+            response = await super().get_response("index.html", scope)
+        response.headers["Cache-Control"] = (
+            "public, max-age=31536000, immutable" if is_asset else "no-cache"
+        )
+        return response
 
 
 def _refresh_films(app: FastAPI) -> None:
