@@ -14,6 +14,9 @@
   --color-dim: #8c8497;
   --color-brass: #d6a94f;
   --color-warn: #e37565;
+  --color-chart-cards: #c08a2e;
+  --color-chart-fees: #4f8fd0;
+  --color-chart-tickets: #c0567a;
 
   --font-display: "Big Shoulders Display Variable", "Arial Narrow", sans-serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;

@@ -4,8 +4,9 @@ import { useDashboard, type Dashboard, type Figures } from '../api/dashboard'
 import { errorMessage } from '../api/errors'
 import { Page } from '../components/Page'
 import { RadioGroup } from '../components/RadioGroup'
-import { todayIso } from '../lib/dates'
+import { isCurrentYear } from '../lib/dates'
 import { formatCents } from '../lib/money'
+import { MonthlySpending, YearByYear } from './DashboardCharts'
 
 const TITLE = 'Dashboard'
 const ALL = 'all'
@@ -92,13 +93,14 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
         figures={allTime ? data.all_time : year}
         spentLabel={allTime ? 'Spent, all time' : spentIn(year.year)}
       />
+      {!allTime && <MonthlySpending months={year.months} />}
+      <YearByYear years={data.years} />
     </>
   )
 }
 
 function spentIn(year: number): string {
-  const current = String(year) === todayIso().slice(0, 4)
-  return `Spent in ${year}${current ? ' so far' : ''}`
+  return `Spent in ${year}${isCurrentYear(year) ? ' so far' : ''}`
 }
 
 const orDash = (cents: number | null) => (cents === null ? '—' : formatCents(cents))
