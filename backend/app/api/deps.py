@@ -17,6 +17,10 @@ def get_session(request: Request) -> Iterator[Session]:
         yield session
 
 
+def get_sessions(request: Request) -> sessionmaker[Session]:
+    return request.app.state.session_factory
+
+
 def get_today() -> dt.date:
     return dt.date.today()
 
@@ -38,6 +42,7 @@ def get_poster_dir(request: Request) -> Path:
 
 
 SessionDep = Annotated[Session, Depends(get_session)]
+SessionsDep = Annotated[sessionmaker[Session], Depends(get_sessions)]
 TodayDep = Annotated[dt.date, Depends(get_today)]
 NowDep = Annotated[dt.datetime, Depends(get_now)]
 TmdbDep = Annotated[TmdbClient, Depends(get_tmdb)]

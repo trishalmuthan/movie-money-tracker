@@ -2,7 +2,7 @@ import datetime as dt
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -11,6 +11,7 @@ from app.api.deps import (
     NowDep,
     PosterDirDep,
     SessionDep,
+    SessionsDep,
     TmdbDep,
     TodayDep,
     field_error,
@@ -55,6 +56,8 @@ class FilmSeen(BaseModel):
     title: str
     year: int | None
     poster_url: str | None
+    runtime: int | None  # minutes
+    genres: list[str]
     visits: int
     my_cost: int  # what my tickets really cost, after gift card discounts
     guest_tickets: int
@@ -125,6 +128,8 @@ def list_films(session: SessionDep, today: TodayDep) -> list[FilmSeen]:
                 title=(film.title if film else None) or visit.title,
                 year=film.release_date.year if film and film.release_date else None,
                 poster_url=poster_url(film),
+                runtime=film.runtime if film else None,
+                genres=(film.genres if film else None) or [],
                 visits=0,
                 my_cost=0,
                 guest_tickets=0,
@@ -181,9 +186,16 @@ def count_unmatched(session: SessionDep, tmdb: TmdbDep) -> UnmatchedOut:
 
 
 @router.post("/films/match", response_model=MatchOut)
-def match_visits(session: SessionDep, tmdb: TmdbDep, now: NowDep) -> MatchOut:
+def match_visits(
+    session: SessionDep,
+    tmdb: TmdbDep,
+    now: NowDep,
+    later: BackgroundTasks,
+    sessions: SessionsDep,
+) -> MatchOut:
     """Link the visits we're certain about, and list the rest for you to answer."""
     run = film_matching.match_visits(session, tmdb, now)
+    later.add_task(films.fetch_missing_details, sessions, tmdb, now)
     return MatchOut(
         linked=[
             LinkedFilm(title=m.title, film=film_result(m.film), dates=m.dates) for m in run.linked
@@ -202,7 +214,14 @@ def match_visits(session: SessionDep, tmdb: TmdbDep, now: NowDep) -> MatchOut:
 
 
 @router.put("/films/match", status_code=204)
-def answer_match(body: MatchAnswer, session: SessionDep, tmdb: TmdbDep, now: NowDep) -> None:
+def answer_match(
+    body: MatchAnswer,
+    session: SessionDep,
+    tmdb: TmdbDep,
+    now: NowDep,
+    later: BackgroundTasks,
+    sessions: SessionsDep,
+) -> None:
     visits = [get_or_404(session, models.Visit, visit_id) for visit_id in body.visit_ids]
     film = None
     if body.tmdb_id is not None:
@@ -217,6 +236,7 @@ def answer_match(body: MatchAnswer, session: SessionDep, tmdb: TmdbDep, now: Now
             raise field_error("tmdb_id", "TMDB doesn't have this film", body.tmdb_id)
     film_matching.answer(visits, film)
     session.commit()
+    later.add_task(films.fetch_missing_details, sessions, tmdb, now)
 
 
 @router.get("/tmdb/status", response_model=TmdbStatusOut)

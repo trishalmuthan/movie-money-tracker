@@ -9,6 +9,14 @@ PREVIEW_DAYS = 30  # how long before its release date a film might be seen
 
 
 @dataclass(frozen=True, slots=True)
+class FilmDetails:
+    """What only a film's own page has, not search results."""
+
+    runtime: int | None  # minutes
+    genres: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class FilmInfo:
     """What TMDB says about one film."""
 
@@ -16,6 +24,7 @@ class FilmInfo:
     title: str
     release_date: dt.date | None
     poster_path: str | None
+    details: FilmDetails | None = None
 
 
 def normalize_title(title: str) -> str:

@@ -10,6 +10,7 @@ import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
 import { useGlide } from '../lib/useGlide'
+import { FactsStrip } from './FactsStrip'
 
 type Sort = 'recent' | 'cost' | 'guests' | 'title'
 
@@ -58,8 +59,10 @@ function Wall({ films }: { films: FilmSeen[] }) {
 
   const sort = SORTS.find((s) => s.value === params.get('sort')) ?? SORTS[0]
   const wanted = search.trim().toLowerCase()
+  const genre = params.get('genre')
   const shown = films
     .filter((film) => film.title.toLowerCase().includes(wanted))
+    .filter((film) => genre === null || film.genres.includes(genre))
     .toSorted(sort.compare)
   useGlide(list, shown.map(keyOf).join())
 
@@ -86,7 +89,16 @@ function Wall({ films }: { films: FilmSeen[] }) {
         />
       </div>
       <MatchPrompt />
-      {shown.length === 0 && <p>No films match “{search.trim()}”.</p>}
+      <FactsStrip
+        films={films}
+        genre={genre}
+        onGenre={(value) => setParams((current) => withParams(current, { genre: value }))}
+      />
+      {shown.length === 0 && (
+        <p>
+          No {genre && `${genre} `}films match{wanted ? ` “${search.trim()}”` : ''}.
+        </p>
+      )}
       <ul
         ref={list}
         aria-label="Films"

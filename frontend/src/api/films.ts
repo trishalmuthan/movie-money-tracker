@@ -6,6 +6,7 @@ import type { components } from './schema'
 
 export type FilmResult = components['schemas']['FilmResult']
 export type FilmSeen = components['schemas']['FilmSeen']
+export type Facts = components['schemas']['FactsOut']
 export type MatchGroup = components['schemas']['MatchGroup']
 export type LinkedFilm = components['schemas']['LinkedFilm']
 export type TmdbStatus = components['schemas']['TmdbStatusOut']['status']
@@ -26,6 +27,14 @@ export function useFilms() {
   return useQuery({
     queryKey: ['films', 'seen'],
     queryFn: () => unwrap(api.GET('/api/v1/films')),
+  })
+}
+
+/** Time and genres for one year, or for everything. */
+export function useFacts(year?: number) {
+  return useQuery({
+    queryKey: ['films', 'facts', year ?? 'all'],
+    queryFn: () => unwrap(api.GET('/api/v1/facts', { params: { query: { year } } })),
   })
 }
 

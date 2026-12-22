@@ -1,13 +1,14 @@
 import datetime as dt
 from typing import Annotated, Self
 
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import select
 
 from app.api.deps import (
     NowDep,
     SessionDep,
+    SessionsDep,
     TmdbDep,
     TodayDep,
     get_or_404,
@@ -17,7 +18,7 @@ from app.api.deps import (
 from app.api.v1.films import poster_url
 from app.db import models
 from app.domain.types import PaymentSource
-from app.services.films import find_film
+from app.services.films import fetch_missing_details, find_film
 
 router = APIRouter(prefix="/visits", tags=["visits"])
 
@@ -82,13 +83,20 @@ def get_visit(visit_id: int, session: SessionDep) -> VisitOut:
 
 @router.post("", response_model=VisitOut, status_code=201)
 def create_visit(
-    body: VisitIn, session: SessionDep, today: TodayDep, tmdb: TmdbDep, now: NowDep
+    body: VisitIn,
+    session: SessionDep,
+    today: TodayDep,
+    tmdb: TmdbDep,
+    now: NowDep,
+    later: BackgroundTasks,
+    sessions: SessionsDep,
 ) -> VisitOut:
     reject_future(body.date, today)
     require_chain(session, body.chain_id)
     visit = models.Visit(**body.model_dump(exclude={"tmdb_id"}))
     if body.tmdb_id is not None:
         visit.film = find_film(session, tmdb, body.tmdb_id, now)
+        later.add_task(fetch_missing_details, sessions, tmdb, now)
     session.add(visit)
     session.commit()
     session.refresh(visit)
@@ -103,6 +111,8 @@ def update_visit(
     today: TodayDep,
     tmdb: TmdbDep,
     now: NowDep,
+    later: BackgroundTasks,
+    sessions: SessionsDep,
 ) -> VisitOut:
     visit = get_or_404(session, models.Visit, visit_id)
     reject_future(body.date, today)
@@ -118,6 +128,7 @@ def update_visit(
         else:
             visit.film = find_film(session, tmdb, body.tmdb_id, now)
             visit.film_skipped = False
+            later.add_task(fetch_missing_details, sessions, tmdb, now)
     for field, value in body.model_dump(exclude={"tmdb_id"}).items():
         setattr(visit, field, value)
     session.commit()

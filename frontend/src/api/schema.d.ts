@@ -300,6 +300,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Facts
+         * @description Time and genres for one year, or for everything.
+         */
+        get: operations["get_facts_api_v1_facts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/import": {
         parameters: {
             query?: never;
@@ -659,6 +679,20 @@ export interface components {
         };
         /** @enum {string} */
         EntryKind: "visit" | "fee" | "gift_card" | "credit";
+        /** FactsOut */
+        FactsOut: {
+            /** Movies */
+            movies: number;
+            /** Timed Movies */
+            timed_movies: number;
+            /** Minutes */
+            minutes: number;
+            /** Cost Per Hour */
+            cost_per_hour: number | null;
+            longest: components["schemas"]["LongestFilm"] | null;
+            /** Genres */
+            genres: components["schemas"]["GenreCount"][];
+        };
         /** FeeIn */
         FeeIn: {
             /** Amount */
@@ -738,6 +772,10 @@ export interface components {
             year: number | null;
             /** Poster Url */
             poster_url: string | null;
+            /** Runtime */
+            runtime: number | null;
+            /** Genres */
+            genres: string[];
             /** Visits */
             visits: number;
             /** My Cost */
@@ -751,6 +789,13 @@ export interface components {
             last_seen: string;
             /** Log */
             log: components["schemas"]["VisitSeen"][];
+        };
+        /** GenreCount */
+        GenreCount: {
+            /** Name */
+            name: string;
+            /** Movies */
+            movies: number;
         };
         /** GiftCardIn */
         GiftCardIn: {
@@ -1054,6 +1099,13 @@ export interface components {
             film: components["schemas"]["FilmResult"];
             /** Dates */
             dates: string[];
+        };
+        /** LongestFilm */
+        LongestFilm: {
+            /** Title */
+            title: string;
+            /** Minutes */
+            minutes: number;
         };
         /** MatchAnswer */
         MatchAnswer: {
@@ -2261,6 +2313,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+        };
+    };
+    get_facts_api_v1_facts_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

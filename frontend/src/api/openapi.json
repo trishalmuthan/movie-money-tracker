@@ -1287,6 +1287,56 @@
         }
       }
     },
+    "/api/v1/facts": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Facts",
+        "description": "Time and genres for one year, or for everything.",
+        "operationId": "get_facts_api_v1_facts_get",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/import": {
       "get": {
         "tags": [
@@ -2255,6 +2305,60 @@
           "credit"
         ]
       },
+      "FactsOut": {
+        "properties": {
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          },
+          "timed_movies": {
+            "type": "integer",
+            "title": "Timed Movies"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "cost_per_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Hour"
+          },
+          "longest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LongestFilm"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "genres": {
+            "items": {
+              "$ref": "#/components/schemas/GenreCount"
+            },
+            "type": "array",
+            "title": "Genres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "movies",
+          "timed_movies",
+          "minutes",
+          "cost_per_hour",
+          "longest",
+          "genres"
+        ],
+        "title": "FactsOut"
+      },
       "FeeIn": {
         "properties": {
           "amount": {
@@ -2508,6 +2612,24 @@
             ],
             "title": "Poster Url"
           },
+          "runtime": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime"
+          },
+          "genres": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Genres"
+          },
           "visits": {
             "type": "integer",
             "title": "Visits"
@@ -2539,6 +2661,8 @@
           "title",
           "year",
           "poster_url",
+          "runtime",
+          "genres",
           "visits",
           "my_cost",
           "guest_tickets",
@@ -2547,6 +2671,24 @@
         ],
         "title": "FilmSeen",
         "description": "A film you've seen, or a title when it has no film."
+      },
+      "GenreCount": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "movies"
+        ],
+        "title": "GenreCount"
       },
       "GiftCardIn": {
         "properties": {
@@ -3426,6 +3568,24 @@
           "dates"
         ],
         "title": "LinkedFilm"
+      },
+      "LongestFilm": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "minutes"
+        ],
+        "title": "LongestFilm"
       },
       "MatchAnswer": {
         "properties": {

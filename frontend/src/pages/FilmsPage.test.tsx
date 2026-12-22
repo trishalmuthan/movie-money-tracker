@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Outlet } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { FilmSeen } from '../api/films'
+import type { Facts, FilmSeen } from '../api/films'
 import { FilmPanel } from '../components/FilmPanel'
 import { mockApi } from '../test/mockApi'
 import { renderRoutes } from '../test/renderRoutes'
@@ -14,6 +14,8 @@ const HARBOR = {
   title: 'Night Harbor',
   year: 2026,
   poster_url: '/api/v1/films/posters/101',
+  runtime: 120,
+  genres: ['Drama', 'Thriller'],
   visits: 2,
   my_cost: 650,
   guest_tickets: 3,
@@ -24,18 +26,21 @@ const HARBOR = {
   ],
 }
 const MOONS = {
-  ...HARBOR, tmdb_id: 103, title: 'Paper Moons', poster_url: null, visits: 1, my_cost: 900, guest_tickets: 0,
+  ...HARBOR, tmdb_id: 103, title: 'Paper Moons', poster_url: null, genres: ['Comedy', 'Drama'], visits: 1, my_cost: 900, guest_tickets: 0,
   last_seen: '2026-02-01', log: [{ ...visit, id: 3, date: '2026-02-01', amount: 900, payment_source: 'gift_card' }],
 }
 const SHORTS = {
-  ...MOONS, tmdb_id: null, title: 'Local Shorts Night', year: null, my_cost: 0, last_seen: '2026-01-15',
+  ...MOONS, tmdb_id: null, title: 'Local Shorts Night', year: null, runtime: null, genres: [], my_cost: 0, last_seen: '2026-01-15',
   log: [{ ...visit, id: 1, date: '2026-01-15' }],
 }
 
-function show(films: FilmSeen[], { path = '/films', unmatched = 0 } = {}) {
+const NO_FACTS: Facts = { movies: 0, timed_movies: 0, minutes: 0, cost_per_hour: null, longest: null, genres: [] }
+
+function show(films: FilmSeen[], { path = '/films', unmatched = 0, facts = NO_FACTS } = {}) {
   let current = films
   const api = mockApi({
     'GET /api/v1/films': () => current,
+    'GET /api/v1/facts': () => facts,
     'GET /api/v1/films/match': () => ({ unmatched, has_key: true }),
     'GET /api/v1/chains': () => [{ id: 1, name: 'Rialto', standard_ticket_price: 1300 }],
     'DELETE /api/v1/visits/:id': ({ params }) => {
@@ -92,6 +97,26 @@ describe('Films', () => {
     expect(await wall()).toEqual(['Paper Moons, cost you $9.00'])
     await user.type(box, 'zz')
     expect(screen.getByText('No films match “MOONzz”.')).toBeInTheDocument()
+  })
+
+  it('says how long you watched, and filters the wall by genre', async () => {
+    const facts = {
+      movies: 4, timed_movies: 3, minutes: 405, cost_per_hour: 251,
+      longest: { title: 'Paper Moons', minutes: 165 }, genres: [],
+    }
+    const { router } = show([HARBOR, MOONS, SHORTS], { facts })
+    const user = userEvent.setup()
+    expect(await screen.findByText('7 hours in the dark, at $2.51 an hour')).toBeInTheDocument()
+    expect(
+      screen.getByText('Longest: Paper Moons, 2h 45m. Leaves out 1 visit with no known length.'),
+    ).toBeInTheDocument()
+
+    const wall = screen.getByRole('list', { name: 'Films' })
+    await user.click(screen.getByRole('button', { name: 'Comedy, 1 film' }))
+    expect(within(wall).getAllByRole('listitem')).toHaveLength(1)
+    expect(router.state.location.search).toBe('?genre=Comedy')
+    await user.click(screen.getByRole('button', { name: 'Comedy, 1 film' }))
+    expect(within(wall).getAllByRole('listitem')).toHaveLength(3)
   })
 
   it('offers matching while visits have no film', async () => {

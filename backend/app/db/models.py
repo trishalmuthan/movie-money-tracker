@@ -3,7 +3,16 @@
 import datetime as dt
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, Date, DateTime, Enum, ForeignKey, String, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -77,6 +86,10 @@ class Film(Base):
     release_date: Mapped[dt.date | None] = mapped_column(Date)
     poster_path: Mapped[str | None] = mapped_column(String(200))
     fetched_at: Mapped[dt.datetime] = mapped_column(DateTime)
+    runtime: Mapped[int | None]  # minutes; None when TMDB doesn't know
+    genres: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
+    # Search results don't have a runtime or genres, so they're fetched, and age, on their own.
+    details_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
 
 
 class Visit(Base):
