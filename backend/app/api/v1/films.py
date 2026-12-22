@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.api.deps import (
+    InTheatersDep,
     NowDep,
     PosterDirDep,
     SessionDep,
@@ -63,6 +64,19 @@ class FilmSeen(BaseModel):
     guest_tickets: int
     last_seen: dt.date
     log: list[VisitSeen]  # each visit, newest first
+
+
+class ShowingOut(BaseModel):
+    tmdb_id: int
+    title: str
+    release_date: dt.date | None
+    poster_url: str | None
+    overview: str
+
+
+class InTheatersOut(BaseModel):
+    films: list[ShowingOut]  # ones you haven't seen, most popular first
+    unavailable: Reason | None  # why TMDB couldn't be asked, if it couldn't
 
 
 class UnmatchedOut(BaseModel):
@@ -168,6 +182,35 @@ def search_films(
     except TmdbUnavailable as problem:
         return FilmSearchOut(results=[], unavailable=problem.reason)
     return FilmSearchOut(results=[film_result(info) for info in found], unavailable=None)
+
+
+@router.get("/films/in-theaters", response_model=InTheatersOut)
+def in_theaters(
+    session: SessionDep, tmdb: TmdbDep, now: NowDep, theaters: InTheatersDep
+) -> InTheatersOut:
+    """What's in theaters that you haven't seen. TMDB's list, not any one theater's showtimes."""
+    try:
+        showings = theaters.get(session, tmdb, now)
+    except TmdbUnavailable as problem:
+        return InTheatersOut(films=[], unavailable=problem.reason)
+    visits = session.scalars(select(models.Visit)).all()
+    seen = {visit.film.tmdb_id for visit in visits if visit.film}
+    titles = {normalize_title(visit.title) for visit in visits if not visit.film}
+    return InTheatersOut(
+        films=[
+            ShowingOut(
+                tmdb_id=film.tmdb_id,
+                title=film.title,
+                release_date=film.release_date,
+                poster_url=poster_url(film),
+                overview=showing.overview,
+            )
+            for showing in showings
+            if (film := showing.film).tmdb_id not in seen
+            and normalize_title(film.title) not in titles
+        ],
+        unavailable=None,
+    )
 
 
 @router.get("/films/posters/{tmdb_id}", response_class=FileResponse)

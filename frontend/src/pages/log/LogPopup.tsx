@@ -15,6 +15,8 @@ export type EntryProps = {
   id: number | undefined
   /** For a new visit: an earlier one to the same film. */
   againId?: number
+  /** For a new visit: the TMDB id of a film in theaters now. */
+  pickId?: number
   /** Put the cursor in the first field. */
   autoFocus?: boolean
   onSaved: (message: string) => void
@@ -46,6 +48,7 @@ type Target = {
   type: LogType | EditType
   id: number | undefined
   againId?: number
+  pickId?: number
   title: string
 }
 
@@ -58,7 +61,8 @@ function readTarget(params: URLSearchParams): Target | undefined {
   const log = TYPES.find((t) => t.value === params.get('log'))
   if (!log) return undefined
   const againId = Number(params.get('again')) || undefined
-  return { type: log.value, id: undefined, againId, title: log.title }
+  const pickId = Number(params.get('pick')) || undefined
+  return { type: log.value, id: undefined, againId, pickId, title: log.title }
 }
 
 const NOTICE_MS = 4000
@@ -85,7 +89,7 @@ export function LogPopup() {
           target={target}
           onType={(type) => change({ log: type })}
           onClosed={(message) => {
-            change({ log: null, again: null, edit: null })
+            change({ log: null, again: null, pick: null, edit: null })
             setNotice(message)
           }}
         />
@@ -138,8 +142,9 @@ function OpenPopup({ target, onType, onClosed }: OpenPopupProps) {
             key={`${target.type}-${target.id}`}
             id={target.id}
             againId={target.againId}
-            // The film is already filled in for another visit to it.
-            autoFocus={target.id === undefined && target.againId === undefined && !switched}
+            pickId={target.pickId}
+            // The film may be filled in already.
+            autoFocus={!(target.id ?? target.againId ?? target.pickId) && !switched}
             onSaved={(saved) => {
               message.current = saved
               close()

@@ -26,6 +26,7 @@ beforeEach(() => {
     'GET /api/v1/activity': () => [],
     'GET /api/v1/films': () => [],
     'GET /api/v1/break-even': () => [],
+    'GET /api/v1/films/in-theaters': () => ({ films: [], unavailable: 'no_key' }),
     'GET /api/v1/budgets/:year': ({ params }) => ({ year: Number(params.year), amount: null, spent: 0, estimate: null }),
     'GET /api/v1/dashboard': () => DASHBOARD,
   })

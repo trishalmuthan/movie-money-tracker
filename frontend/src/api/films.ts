@@ -7,6 +7,7 @@ import type { components } from './schema'
 export type FilmResult = components['schemas']['FilmResult']
 export type FilmSeen = components['schemas']['FilmSeen']
 export type Facts = components['schemas']['FactsOut']
+export type Showing = components['schemas']['ShowingOut']
 export type MatchGroup = components['schemas']['MatchGroup']
 export type LinkedFilm = components['schemas']['LinkedFilm']
 export type TmdbStatus = components['schemas']['TmdbStatusOut']['status']
@@ -35,6 +36,15 @@ export function useFacts(year?: number) {
   return useQuery({
     queryKey: ['films', 'facts', year ?? 'all'],
     queryFn: () => unwrap(api.GET('/api/v1/facts', { params: { query: { year } } })),
+  })
+}
+
+/** Films in theaters now that you haven't seen. */
+export function useInTheaters(enabled = true) {
+  return useQuery({
+    queryKey: ['films', 'in-theaters'],
+    queryFn: () => unwrap(api.GET('/api/v1/films/in-theaters')),
+    enabled,
   })
 }
 

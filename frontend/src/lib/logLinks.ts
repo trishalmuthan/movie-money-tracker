@@ -12,10 +12,13 @@ export type EditType = (typeof EDIT_NAME)[ActivityEntry['kind']]
 export function useLogLinks() {
   const [params] = useSearchParams()
   return {
-    log: (type: LogType) => withParams(params, { log: type, again: null, edit: null }),
+    log: (type: LogType) => withParams(params, { log: type, again: null, pick: null, edit: null }),
     /** Log another visit to the film of this one. */
-    again: (visitId: number) => withParams(params, { log: 'movie', again: visitId, edit: null }),
+    again: (visitId: number) => withParams(params, { log: 'movie', again: visitId, pick: null, edit: null }),
+    /** Log a film that's in theaters now, from its panel. */
+    pick: (tmdbId: number) =>
+      withParams(params, { log: 'movie', pick: tmdbId, again: null, edit: null, showing: null }),
     edit: ({ kind, id }: Pick<ActivityEntry, 'kind' | 'id'>) =>
-      withParams(params, { edit: `${EDIT_NAME[kind]}-${id}`, log: null, again: null }),
+      withParams(params, { edit: `${EDIT_NAME[kind]}-${id}`, log: null, again: null, pick: null }),
   }
 }

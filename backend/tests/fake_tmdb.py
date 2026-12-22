@@ -16,6 +16,7 @@ class FakeTmdb:
         self.films = dict(FILMS)
         self.fails_with: int | None = None  # answer everything with this status
         self.fails_after: int | None = None  # answer this many requests, then stop responding
+        self.showing = [101, 103, 105]
         self.calls: list[str] = []
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
@@ -33,6 +34,9 @@ class FakeTmdb:
             words = request.url.params["query"].lower().split()
             found = [self._item(i) for i, film in self.films.items() if words[0] in film[0].lower()]
             return httpx2.Response(200, json={"results": found})
+        if path == "/3/movie/now_playing":
+            listed = [self._item(i) | {"overview": f"About {i}"} for i in self.showing]
+            return httpx2.Response(200, json={"results": listed})
         tmdb_id = int(path.rsplit("/", 1)[1])
         if tmdb_id not in self.films:
             return httpx2.Response(404, json={})

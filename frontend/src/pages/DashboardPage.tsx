@@ -11,6 +11,7 @@ import { formatCents } from '../lib/money'
 import { plural } from '../lib/plural'
 import { outgoing, spendingParts } from '../lib/spending'
 import { BudgetCard } from './BudgetCard'
+import { InTheaters } from './InTheaters'
 import { MonthChart } from './MonthChart'
 import { PlanPayoff } from './PlanPayoff'
 
@@ -119,6 +120,7 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
         <PlanPayoff year={allTime ? null : year.year} />
         {!allTime && <BudgetCard key={year.year} year={year.year} />}
       </div>
+      {ongoing && <InTheaters />}
       {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && <RecapLink year={year.year} />}
       <MonthChart key={allTime ? ALL : year.year} months={months} movies={figures.movies} />
       <Comparisons figures={figures} before={before} />

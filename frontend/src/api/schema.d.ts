@@ -411,6 +411,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/films/in-theaters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * In Theaters
+         * @description What's in theaters that you haven't seen. TMDB's list, not any one theater's showtimes.
+         */
+        get: operations["in_theaters_api_v1_films_in_theaters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/films/posters/{tmdb_id}": {
         parameters: {
             query?: never;
@@ -1092,6 +1112,12 @@ export interface components {
             guest_cost: number;
             payment_source: components["schemas"]["PaymentSource"];
         };
+        /** InTheatersOut */
+        InTheatersOut: {
+            /** Films */
+            films: components["schemas"]["ShowingOut"][];
+            unavailable: components["schemas"]["Reason"] | null;
+        };
         /** LinkedFilm */
         LinkedFilm: {
             /** Title */
@@ -1217,6 +1243,19 @@ export interface components {
         };
         /** @enum {string} */
         Reason: "no_key" | "bad_key" | "rate_limited" | "unreachable";
+        /** ShowingOut */
+        ShowingOut: {
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Title */
+            title: string;
+            /** Release Date */
+            release_date: string | null;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Overview */
+            overview: string;
+        };
         /**
          * SpendingOut
          * @description Adds up to `spent`. Refunds are zero or negative.
@@ -2481,6 +2520,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    in_theaters_api_v1_films_in_theaters_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InTheatersOut"];
                 };
             };
         };
