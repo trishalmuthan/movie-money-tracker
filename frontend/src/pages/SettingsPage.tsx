@@ -13,6 +13,7 @@ import { Field } from '../components/Field'
 import { Page } from '../components/Page'
 import { formatCents, parseDollars } from '../lib/money'
 import { SubscriptionsSection } from './SubscriptionsSection'
+import { TmdbSection } from './TmdbSection'
 import { SheetSection } from './import/SheetSection'
 
 export function SettingsPage() {
@@ -22,6 +23,7 @@ export function SettingsPage() {
         <ChainsSection />
         <SubscriptionsSection />
         <SheetSection />
+        <TmdbSection />
       </div>
     </Page>
   )

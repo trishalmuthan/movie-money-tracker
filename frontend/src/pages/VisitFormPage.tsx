@@ -12,6 +12,7 @@ import {
 } from '../api/visits'
 import { primaryButton, quietButton } from '../components/buttons'
 import { Field } from '../components/Field'
+import { FilmField, type PickedFilm } from '../components/FilmField'
 import { LoadProblem, NeedsChain } from '../components/LoadProblem'
 import { Page } from '../components/Page'
 import { RadioGroup } from '../components/RadioGroup'
@@ -89,7 +90,10 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
 
   const [date, setDate] = useState(visit?.date ?? todayIso())
   const [chainId, setChainId] = useState(String(visit?.chain_id ?? defaultChainId))
-  const [film, setFilm] = useState(visit?.title ?? '')
+  const [filmTitle, setFilmTitle] = useState(visit?.title ?? '')
+  const [film, setFilm] = useState<PickedFilm | null>(
+    visit?.tmdb_id ? { tmdb_id: visit.tmdb_id, poster_url: visit.poster_url } : null,
+  )
   const [myCost, setMyCost] = useState(dollars(visit?.my_cost ?? 0))
   const [guests, setGuests] = useState(String(visit?.guest_count ?? 0))
   const [guestCost, setGuestCost] = useState(dollars(visit?.guest_cost ?? 0))
@@ -106,7 +110,7 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
   function validate(): { input?: VisitInput; errors: Errors } {
     const next: Errors = {}
     if (!date) next.date = 'Enter the date'
-    if (!film.trim()) next.film = 'Enter the film'
+    if (!filmTitle.trim()) next.film = 'Enter the film'
     const my = tryCents(myCost)
     if (my === undefined || my < 0) next.myCost = 'Enter an amount like 6.50'
     const guestCents = tryCents(guestCost)
@@ -125,12 +129,13 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
       input: {
         date,
         chain_id: Number(chainId),
-        title: film.trim(),
+        title: filmTitle.trim(),
         my_cost: my!,
         guest_count: guestCount,
         guest_cost: guestCents!,
         payment_source: source,
         note: note.trim() || null,
+        tmdb_id: film?.tmdb_id ?? null,
       },
     }
   }
@@ -150,13 +155,14 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex max-w-xl flex-col gap-6">
-      <Field
-        label="Film"
-        value={film}
-        onChange={(e) => setFilm(e.target.value)}
+      <FilmField
+        title={filmTitle}
+        film={film}
+        onChange={(title, picked) => {
+          setFilmTitle(title)
+          setFilm(picked)
+        }}
         error={errors.film}
-        maxLength={200}
-        autoComplete="off"
       />
       <div className="grid gap-6 sm:grid-cols-2">
         <Field
