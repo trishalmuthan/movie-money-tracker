@@ -102,14 +102,14 @@ describe('Log a visit', () => {
     })
   })
 
-  it('switches from free to gift card once there is a cost', async () => {
+  it('switches from free to bank once there is a cost', async () => {
     visitsApi()
     renderAt('/visits/new')
     const user = userEvent.setup()
     const myCost = await screen.findByLabelText('My ticket')
     await user.clear(myCost)
     await user.type(myCost, '0.50')
-    expect(screen.getByRole('radio', { name: 'Gift card' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Bank' })).toBeChecked()
     await user.clear(myCost)
     await user.type(myCost, '0')
     expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked()
@@ -119,11 +119,11 @@ describe('Log a visit', () => {
     visitsApi()
     renderAt('/visits/new')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('radio', { name: 'Bank' }))
+    await user.click(await screen.findByRole('radio', { name: 'Gift card' }))
     const myCost = screen.getByLabelText('My ticket')
     await user.clear(myCost)
     await user.type(myCost, '5')
-    expect(screen.getByRole('radio', { name: 'Bank' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Gift card' })).toBeChecked()
   })
 
   it('records guests and what they cost', async () => {
@@ -144,7 +144,7 @@ describe('Log a visit', () => {
       my_cost: 650,
       guest_count: 3,
       guest_cost: 1950,
-      payment_source: 'gift_card',
+      payment_source: 'bank',
     })
   })
 
