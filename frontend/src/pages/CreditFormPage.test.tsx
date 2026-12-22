@@ -58,8 +58,8 @@ describe('Add a refund', () => {
     await user.type(await screen.findByLabelText('Amount'), '7.17')
     await user.click(screen.getByRole('button', { name: 'Save refund' }))
 
-    await screen.findByRole('heading', { name: 'Activity page' })
-    expect(router.state.location.pathname).toBe('/activity')
+    await screen.findByRole('heading', { name: 'Money page' })
+    expect(router.state.location.pathname).toBe('/money')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       date: '2026-10-15',
       chain_id: null,
@@ -82,7 +82,7 @@ describe('Add a refund', () => {
 
     await user.selectOptions(screen.getByLabelText('Chain'), 'Regal')
     await user.click(screen.getByRole('button', { name: 'Save refund' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Money page' })
     expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({
       chain_id: 2,
       destination: 'gift_card',
@@ -109,7 +109,7 @@ describe('Add a refund', () => {
     await user.type(amount, '7.00')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Money page' })
     expect(api.calls.find((c) => c.method === 'PUT')).toMatchObject({
       path: '/api/v1/credits/3',
       body: { amount: 700, chain_id: 1, destination: 'bank', note: 'Mission Impossible refund' },

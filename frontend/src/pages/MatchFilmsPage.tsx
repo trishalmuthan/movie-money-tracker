@@ -84,7 +84,7 @@ export function MatchFilmsPage() {
           ) : stopped ? null : postponed > 0 ? (
             <p>
               {postponed === 1 ? '1 title is' : `${postponed} titles are`} still unmatched. Come back
-              here whenever you like. <BackToActivity />
+              here whenever you like. <BackToFilms />
             </p>
           ) : (
             <AllDone />
@@ -108,10 +108,10 @@ export function MatchFilmsPage() {
   )
 }
 
-function BackToActivity() {
+function BackToFilms() {
   return (
-    <Link to="/activity" className="text-brass underline underline-offset-4">
-      Go to Activity
+    <Link to="/films" className="text-brass underline underline-offset-4">
+      Go to Films
     </Link>
   )
 }
@@ -253,7 +253,7 @@ function LinkedFilms({ linked }: { linked: LinkedFilm[] }) {
         Matched {plural(visits, 'visit')} automatically
       </h2>
       <p className="mt-1 max-w-prose text-dim">
-        If one is wrong, edit the visit from Activity and pick the right film.
+        If one is wrong, edit the visit from Films and pick the right film.
       </p>
       <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
         {linked.map((item) => (

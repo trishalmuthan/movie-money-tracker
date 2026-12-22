@@ -71,7 +71,7 @@ describe('Searching for a film', () => {
     expect(saved(api, 'POST')).toBeUndefined()
 
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(saved(api, 'POST')).toMatchObject({ title: 'Night Harbor', tmdb_id: 101 })
   })
 
@@ -82,7 +82,7 @@ describe('Searching for a film', () => {
     await user.type(await screen.findByLabelText('Film'), 'night')
     await user.click((await suggestions())[1])
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(saved(api, 'POST')).toMatchObject({ tmdb_id: 102 })
   })
 
@@ -133,7 +133,7 @@ describe('Searching for a film', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(saved(api, 'POST')).toMatchObject({ title: 'night', tmdb_id: null })
   })
 
@@ -148,7 +148,7 @@ describe('Searching for a film', () => {
     expect(await screen.findByText(new RegExp(message))).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(saved(api, 'POST')).toMatchObject({ title: 'Local Shorts Night', tmdb_id: null })
   })
 })
@@ -160,7 +160,7 @@ describe('A visit that already has its film', () => {
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Note (optional)'), 'aisle seat')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(saved(api, 'PUT')).toMatchObject({ title: 'night harbor', tmdb_id: 101 })
   })
 
@@ -170,7 +170,7 @@ describe('A visit that already has its film', () => {
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), ' two')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(saved(api, 'PUT')).toMatchObject({ title: 'night harbor two', tmdb_id: null })
   })
 
@@ -180,7 +180,7 @@ describe('A visit that already has its film', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Remove film match' }))
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Films page' })
     expect(saved(api, 'PUT')).toMatchObject({ title: 'night harbor', tmdb_id: null })
   })
 

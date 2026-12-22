@@ -63,7 +63,7 @@ function FeeForm({ fee }: { fee: Fee }) {
     setErrors({})
     try {
       await save.mutateAsync({ amount: cents, payment_source: source })
-      navigate('/activity')
+      navigate('/money')
     } catch (error) {
       setErrors(fieldErrors(error, { amount: 'amount', payment_source: 'source' }))
     }
@@ -73,7 +73,7 @@ function FeeForm({ fee }: { fee: Fee }) {
     setErrors({})
     try {
       await reset.mutateAsync()
-      navigate('/activity')
+      navigate('/money')
     } catch (error) {
       setErrors({ form: errorMessage(error) })
     }
@@ -98,7 +98,7 @@ function FeeForm({ fee }: { fee: Fee }) {
         className="w-40"
       />
       <p className="-mt-3 text-sm text-dim">
-        Use $0.00 for a month you skipped. It stays in Activity but moves no money.
+        Use $0.00 for a month you skipped. It moves no money, so Money hides it unless you ask.
       </p>
       <RadioGroup
         label="Paid with"
@@ -126,7 +126,7 @@ function FeeForm({ fee }: { fee: Fee }) {
             Reset to plan
           </button>
         )}
-        <Link to="/activity" className={quietButton}>
+        <Link to="/money" className={quietButton}>
           Cancel
         </Link>
       </div>

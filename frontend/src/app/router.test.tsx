@@ -36,7 +36,8 @@ afterEach(() => {
 describe('routes', () => {
   it.each([
     ['/', 'You pay $7.00 a movie instead of $15.00'],
-    ['/activity', 'Activity'],
+    ['/money', 'Money'],
+    ['/activity', 'Money'],
     ['/visits/new', 'Log a visit'],
     ['/visits/3/edit', 'Edit visit'],
     ['/gift-cards/new', 'Add a gift card'],
@@ -54,7 +55,7 @@ describe('routes', () => {
   it('shows a not-found page with a way back for unknown paths', async () => {
     renderAt('/films/42')
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Go to Activity' })).toHaveAttribute('href', '/activity')
+    expect(screen.getByRole('link', { name: 'Go to the dashboard' })).toHaveAttribute('href', '/')
   })
 })
 
@@ -63,7 +64,7 @@ describe('navigation', () => {
     renderAt('/settings')
     const nav = await screen.findByRole('navigation', { name: 'Main' })
     expect(within(nav).getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
-    expect(within(nav).getByRole('link', { name: 'Activity' })).not.toHaveAttribute('aria-current')
+    expect(within(nav).getByRole('link', { name: 'Money' })).not.toHaveAttribute('aria-current')
   })
 
   it('offers logging a visit from every page', async () => {
@@ -78,7 +79,7 @@ describe('navigation', () => {
     const hrefs = within(nav)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(['/', '/activity', '/visits/new', '/films', '/settings'])
+    expect(hrefs).toEqual(['/', '/films', '/visits/new', '/money', '/settings'])
   })
 })
 

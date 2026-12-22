@@ -64,7 +64,7 @@ describe('Add a gift card', () => {
     expect(screen.getByText('No discount')).toBeInTheDocument()
   })
 
-  it('saves in cents and returns to Activity', async () => {
+  it('saves in cents and returns to Money', async () => {
     const api = giftCardsApi()
     const router = renderRoutes(ROUTES, '/gift-cards/new')
     const user = userEvent.setup()
@@ -73,8 +73,8 @@ describe('Add a gift card', () => {
     await user.type(screen.getByLabelText('Note (optional)'), 'Costco')
     await user.click(screen.getByRole('button', { name: 'Save gift card' }))
 
-    expect(await screen.findByRole('heading', { name: 'Activity page' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/activity')
+    expect(await screen.findByRole('heading', { name: 'Money page' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/money')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       chain_id: 2,
       date: '2026-10-15',
@@ -135,7 +135,7 @@ describe('Add a gift card', () => {
     await user.type(paid, '37.50')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Money page' })
     expect(api.calls.find((c) => c.method === 'PUT')).toMatchObject({
       path: '/api/v1/gift-cards/4',
       body: { price_paid: 3750, face_value: 5000, date: '2026-04-26', chain_id: 2 },

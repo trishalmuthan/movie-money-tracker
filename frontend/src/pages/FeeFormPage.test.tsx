@@ -46,7 +46,7 @@ describe('Edit a fee', () => {
     expect(screen.queryByRole('button', { name: 'Reset to plan' })).not.toBeInTheDocument()
   })
 
-  it('saves a skipped month as $0 and returns to Activity', async () => {
+  it('saves a skipped month as $0 and returns to Money', async () => {
     const api = feesApi()
     const router = renderRoutes(ROUTES, '/fees/3/edit')
     const user = userEvent.setup()
@@ -55,8 +55,8 @@ describe('Edit a fee', () => {
     await user.type(amount, '0')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await screen.findByRole('heading', { name: 'Activity page' })
-    expect(router.state.location.pathname).toBe('/activity')
+    await screen.findByRole('heading', { name: 'Money page' })
+    expect(router.state.location.pathname).toBe('/money')
     expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({ amount: 0, payment_source: 'gift_card' })
   })
 
@@ -66,7 +66,7 @@ describe('Edit a fee', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('radio', { name: 'Bank' }))
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
+    await screen.findByRole('heading', { name: 'Money page' })
     expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({ amount: 599, payment_source: 'bank' })
   })
 
@@ -90,8 +90,8 @@ describe('Edit a fee', () => {
     const user = userEvent.setup()
     expect(await screen.findByText(/You've edited this month/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Reset to plan' }))
-    await screen.findByRole('heading', { name: 'Activity page' })
-    expect(router.state.location.pathname).toBe('/activity')
+    await screen.findByRole('heading', { name: 'Money page' })
+    expect(router.state.location.pathname).toBe('/money')
     expect(api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/fees/3/reset')).toBe(true)
   })
 
