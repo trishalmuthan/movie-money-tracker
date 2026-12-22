@@ -1,12 +1,12 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { BadgesPage } from '../pages/BadgesPage'
-import { DashboardPage } from '../pages/DashboardPage'
-import { FilmsPage } from '../pages/FilmsPage'
+import { DashboardPage } from '../pages/dashboard/DashboardPage'
+import { VisitsPage } from '../pages/visits/VisitsPage'
 import { ImportPage } from '../pages/import/ImportPage'
-import { MatchFilmsPage } from '../pages/MatchFilmsPage'
-import { ActivityRedirect, MoneyPage } from '../pages/MoneyPage'
+import { MatchFilmsPage } from '../pages/visits/MatchFilmsPage'
+import { ActivityRedirect, MoneyPage } from '../pages/money/MoneyPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
-import { SettingsPage } from '../pages/SettingsPage'
+import { SettingsPage } from '../pages/settings/SettingsPage'
 import { EditRedirect } from './EditRedirect'
 import { Layout } from './Layout'
 
@@ -32,7 +32,7 @@ export const routes: RouteObject[] = [
       { path: 'credits/:id/edit', element: <EditRedirect page="money" type="refund" /> },
       { path: 'fees/:id/edit', element: <EditRedirect page="money" type="fee" /> },
       { path: 'import', element: <ImportPage /> },
-      { path: 'films', element: <FilmsPage /> },
+      { path: 'films', element: <VisitsPage /> },
       { path: 'films/match', element: <MatchFilmsPage /> },
       { path: 'badges', element: <BadgesPage /> },
       { path: 'settings', element: <SettingsPage /> },
