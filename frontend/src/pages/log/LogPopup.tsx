@@ -13,6 +13,8 @@ import { VisitEntry } from './VisitEntry'
 export type EntryProps = {
   /** The entry to edit, or undefined for a new one. */
   id: number | undefined
+  /** For a new visit: an earlier one to the same film. */
+  againId?: number
   /** Put the cursor in the first field. */
   autoFocus?: boolean
   onSaved: (message: string) => void
@@ -40,7 +42,12 @@ const FORMS = {
   fee: FeeEntry,
 }
 
-type Target = { type: LogType | EditType; id: number | undefined; title: string }
+type Target = {
+  type: LogType | EditType
+  id: number | undefined
+  againId?: number
+  title: string
+}
 
 function readTarget(params: URLSearchParams): Target | undefined {
   const edit = /^(visit|gift-card|refund|fee)-(\d+)$/.exec(params.get('edit') ?? '')
@@ -49,7 +56,9 @@ function readTarget(params: URLSearchParams): Target | undefined {
     return { type, id: Number(edit[2]), title: EDIT_TITLE[type] }
   }
   const log = TYPES.find((t) => t.value === params.get('log'))
-  return log && { type: log.value, id: undefined, title: log.title }
+  if (!log) return undefined
+  const againId = Number(params.get('again')) || undefined
+  return { type: log.value, id: undefined, againId, title: log.title }
 }
 
 const NOTICE_MS = 4000
@@ -76,7 +85,7 @@ export function LogPopup() {
           target={target}
           onType={(type) => change({ log: type })}
           onClosed={(message) => {
-            change({ log: null, edit: null })
+            change({ log: null, again: null, edit: null })
             setNotice(message)
           }}
         />
@@ -128,7 +137,9 @@ function OpenPopup({ target, onType, onClosed }: OpenPopupProps) {
           <Form
             key={`${target.type}-${target.id}`}
             id={target.id}
-            autoFocus={target.id === undefined && !switched}
+            againId={target.againId}
+            // The film is already filled in for another visit to it.
+            autoFocus={target.id === undefined && target.againId === undefined && !switched}
             onSaved={(saved) => {
               message.current = saved
               close()

@@ -124,6 +124,14 @@ describe('A film’s panel', () => {
     expect(router.state.location.search).toBe('?sort=title')
   })
 
+  it('links to logging another visit to the film', async () => {
+    show([HARBOR], { path: '/films?film=4' })
+    expect(await screen.findByRole('link', { name: 'Seen it again' })).toHaveAttribute(
+      'href',
+      '/films?film=4&log=movie&again=7',
+    )
+  })
+
   it('deletes a visit after confirming, and closes with the last one', async () => {
     const { api, router } = show([HARBOR], { path: '/films?film=7' })
     const user = userEvent.setup()
