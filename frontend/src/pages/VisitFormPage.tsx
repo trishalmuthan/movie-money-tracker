@@ -98,14 +98,14 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
   const [guests, setGuests] = useState(String(visit?.guest_count ?? 0))
   const [guestCost, setGuestCost] = useState(dollars(visit?.guest_cost ?? 0))
   const [note, setNote] = useState(visit?.note ?? '')
-  // The payment source follows the costs (free at $0, gift card otherwise) until you pick one.
+  // The payment source follows the costs (free at $0, bank otherwise) until you pick one.
   const [chosenSource, setChosenSource] = useState<PaymentSource | undefined>(
     visit?.payment_source,
   )
   const [errors, setErrors] = useState<Errors>({})
 
   const total = (tryCents(myCost) ?? 0) + (tryCents(guestCost) ?? 0)
-  const source: PaymentSource = chosenSource ?? (total === 0 ? 'free' : 'gift_card')
+  const source: PaymentSource = chosenSource ?? (total === 0 ? 'free' : 'bank')
 
   function validate(): { input?: VisitInput; errors: Errors } {
     const next: Errors = {}
