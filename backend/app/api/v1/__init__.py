@@ -4,6 +4,7 @@ from app.api.v1 import (
     activity,
     chains,
     credits,
+    dashboard,
     fees,
     films,
     gift_cards,
@@ -23,6 +24,7 @@ for module in (
     plans,
     fees,
     activity,
+    dashboard,
     imports,
     films,
 ):
