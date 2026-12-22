@@ -6,6 +6,7 @@ import { TmdbSection } from './TmdbSection'
 
 function show(status: string) {
   mockApi({
+    'GET /api/v1/backup': () => ({ body: { folder: 'C:\\backups', suggested_folder: null, last: null, copies: 0, keeps: 30, problem: null } }),
     'GET /api/v1/tmdb/status': () => ({ status }),
     'GET /api/v1/films/match': () => ({ unmatched: 3, has_key: true }),
   })

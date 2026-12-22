@@ -18,6 +18,7 @@ function chainsApi(initial: Chain[] = [], { inUse = [] as number[] } = {}) {
     'GET /api/v1/health': () => ({ status: 'ok' }),
     'GET /api/v1/plans': () => [],
     'GET /api/v1/import': () => null,
+    'GET /api/v1/backup': () => ({ body: { folder: 'C:\\backups', suggested_folder: null, last: null, copies: 0, keeps: 30, problem: null } }),
     'GET /api/v1/tmdb/status': () => ({ status: 'ok' }),
     'GET /api/v1/chains': () => [...chains].sort((a, b) => a.name.localeCompare(b.name)),
     'POST /api/v1/chains': ({ body }) => {

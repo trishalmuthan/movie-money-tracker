@@ -16,6 +16,7 @@ from app.api.v1 import api_router
 from app.config import Settings, get_settings
 from app.db.migrate import upgrade_to_head
 from app.db.session import make_engine
+from app.services.backup import Backups
 from app.services.films import refresh_all
 from app.services.tmdb import TmdbClient
 
@@ -52,23 +53,37 @@ def _refresh_films(app: FastAPI) -> None:
         logger.exception("Couldn't refresh the cached films")
 
 
+def _keep_backing_up(backups: Backups, stop: threading.Event) -> None:
+    """The app may stay open for days, so look again every hour."""
+    while not stop.wait(3600):
+        backups.run_if_due(dt.date.today())
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    backups = Backups(settings.database_file)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if settings.refresh_films_on_startup:
             threading.Thread(target=_refresh_films, args=(app,), daemon=True).start()
+        stop = threading.Event()
+        if settings.backup_on_startup:
+            threading.Thread(target=_keep_backing_up, args=(backups, stop), daemon=True).start()
         yield
+        stop.set()
 
     app = FastAPI(title="Movie Money Tracker", lifespan=lifespan)
 
+    if settings.backup_on_startup:
+        backups.run_if_due(dt.date.today())  # before migrating, so an update can be undone
     if settings.migrate_on_startup:
         upgrade_to_head(settings.database_url)
     engine = make_engine(settings.database_url)
     app.state.engine = engine
     app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
     app.state.tmdb = TmdbClient(settings.tmdb_api_key)
+    app.state.backups = backups
     app.state.poster_dir = settings.poster_dir
 
     app.include_router(api_router, prefix="/api/v1")

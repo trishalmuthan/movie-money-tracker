@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     activity,
+    backup,
     chains,
     credits,
     dashboard,
@@ -27,5 +28,6 @@ for module in (
     dashboard,
     imports,
     films,
+    backup,
 ):
     api_router.include_router(module.router)

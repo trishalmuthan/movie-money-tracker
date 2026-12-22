@@ -15,6 +15,15 @@ class Settings(BaseSettings):
     tmdb_api_key: str | None = None
     migrate_on_startup: bool = True
     refresh_films_on_startup: bool = True
+    backup_on_startup: bool = True
+
+    @property
+    def database_file(self) -> Path | None:
+        """The SQLite file, if the database is one."""
+        url = make_url(self.database_url)
+        if url.get_backend_name() != "sqlite" or url.database in (None, "", ":memory:"):
+            return None
+        return Path(url.database)
 
     @property
     def poster_dir(self) -> Path:
