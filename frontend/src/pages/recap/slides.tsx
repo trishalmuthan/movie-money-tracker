@@ -5,10 +5,11 @@ import { primaryButton } from '../../components/buttons'
 import { Money } from '../../components/Money'
 import { Poster } from '../../components/Poster'
 import { isCurrentYear, longDate, monthLabel, todayIso } from '../../lib/dates'
+import { savePicture } from '../../lib/draw'
 import { formatCents } from '../../lib/money'
 import { plural } from '../../lib/plural'
 import { useCountUp } from '../../lib/useCountUp'
-import { COLLAGE, drawCollage, saveCollage } from './collage'
+import { COLLAGE, drawCollage } from './collage'
 import type { Recap } from './recap'
 
 export type Slide = { key: string; poster: string | null; content: ReactNode }
@@ -250,7 +251,7 @@ function Collage({ recap }: { recap: Recap }) {
             type="button"
             className={primaryButton}
             disabled={!ready}
-            onClick={() => canvas.current && saveCollage(canvas.current, recap.year)}
+            onClick={() => canvas.current && savePicture(canvas.current, `my-${recap.year}-in-movies`)}
           >
             Save as an image
           </button>
