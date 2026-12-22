@@ -303,3 +303,32 @@ def test_no_files_gives_an_empty_proposal() -> None:
     p = build_proposal([], Choices(cutoff=D(2026, 10, 25), chain_rule=RULE), CHAINS)
     assert (p.visits, p.fees, p.periods, p.totals) == ((), (), (), ())
     assert p.ready
+
+
+# --- matching a card's text to a chain -------------------------------------------------------
+
+
+def _card_chain(item: str, *chain_names: str) -> int | None:
+    """The chain id (1, 2, ... in the order given) matched for a card row reading `item`."""
+    existing = Existing(chains=tuple(Chain(i, n, 1500) for i, n in enumerate(chain_names, 1)))
+    file = SheetFile(
+        "cards.csv", f"Item,Net Cost,Number of Tickets,Date\n{item},35.00,,11/27/2025\n"
+    )
+    return _propose(file, existing=existing).cards[0].chain_id
+
+
+def test_a_card_matches_a_chain_whose_name_starts_with_the_same_words() -> None:
+    assert _card_chain("Regal Gift Card Purchase", "Cinemark", "Regal Cinemas") == 2
+    assert _card_chain("Regal Cinemas Gift Card", "Cinemark", "Regal") == 2
+
+
+def test_an_exact_chain_name_wins_over_a_longer_one() -> None:
+    assert _card_chain("Regal Gift Card", "Regal Cinemas", "Regal") == 2
+
+
+def test_a_card_that_could_be_two_chains_is_left_for_you_to_pick() -> None:
+    assert _card_chain("Regal Gift Card", "Regal Cinemas", "Regal Premium") is None
+
+
+def test_part_of_a_word_does_not_match_a_chain() -> None:
+    assert _card_chain("Cine Gift Card", "Cinemark") is None
