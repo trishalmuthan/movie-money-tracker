@@ -84,10 +84,6 @@ export function ActivityPage() {
                 <Link to="/visits/new" className="text-brass underline underline-offset-4">
                   Log a visit
                 </Link>{' '}
-                or{' '}
-                <Link to="/gift-cards/new" className="text-brass underline underline-offset-4">
-                  Add a gift card
-                </Link>{' '}
                 to get started.
               </p>
             </div>
@@ -176,9 +172,14 @@ function Filters({ chains, filters, onChange }: FiltersProps) {
           onChange={(e) => onChange('month', e.target.value)}
         />
       </label>
-      <Link to="/credits/new" className={`${secondaryButton} mb-0.5 ml-auto self-end`}>
-        Add a refund
-      </Link>
+      <div className="mb-0.5 flex flex-wrap gap-2 self-end sm:ml-auto">
+        <Link to="/gift-cards/new" className={secondaryButton}>
+          Add a gift card
+        </Link>
+        <Link to="/credits/new" className={secondaryButton}>
+          Add a refund
+        </Link>
+      </div>
     </div>
   )
 }
@@ -197,7 +198,7 @@ function MonthSection({ month, entries, chainNames }: MonthSectionProps) {
         <h2 id={headingId} className="font-display text-3xl font-bold">
           {monthLabel(month)}
         </h2>
-        <p className="text-sm text-dim">Cash out {formatCents(cashOut(entries))}</p>
+        <p className="text-sm text-dim">Spent {formatCents(cashOut(entries))}</p>
       </div>
       <ul className="divide-y divide-velvet/50">
         {entries.map((entry) => (

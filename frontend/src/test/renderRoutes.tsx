@@ -3,12 +3,12 @@ import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 
 /**
- * Render `routes` at `path` with a fresh QueryClient. "/" is a stub Activity page,
- * so a test can see that saving navigated back there.
+ * Render `routes` at `path` with a fresh QueryClient. "/activity" is a stub,
+ * unless `routes` has its own, so a test can see that saving navigated back there.
  */
 export function renderRoutes(routes: RouteObject[], path: string) {
   const router = createMemoryRouter(
-    [{ path: '/', element: <h1>Activity page</h1> }, ...routes],
+    [...routes, { path: '/activity', element: <h1>Activity page</h1> }],
     { initialEntries: [path] },
   )
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

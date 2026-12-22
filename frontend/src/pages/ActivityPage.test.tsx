@@ -56,7 +56,7 @@ afterEach(() => {
 })
 
 describe('Activity', () => {
-  it('shows a visit its poster, and offers adding a refund', async () => {
+  it('shows a visit its poster, and offers adding a gift card or refund', async () => {
     const poster_url = '/api/v1/films/posters/101'
     activityApi({ entries: [{ ...SCENARIO[1], poster_url }, SCENARIO[3]] })
     renderRoutes(ROUTES, '/activity')
@@ -64,6 +64,7 @@ describe('Activity', () => {
     expect(visit.querySelector('img')).toHaveAttribute('src', poster_url)
     expect(screen.getByRole('listitem', { name: /gift card/ }).querySelector('img')).toBeNull()
     expect(screen.getByRole('link', { name: 'Add a refund' })).toHaveAttribute('href', '/credits/new')
+    expect(screen.getByRole('link', { name: 'Add a gift card' })).toHaveAttribute('href', '/gift-cards/new')
   })
 
   it('lists entries with what they moved and what they really cost', async () => {
@@ -119,8 +120,8 @@ describe('Activity', () => {
     const feb = screen.getByRole('region', { name: 'February 2026' })
     expect(within(feb).getByText('Fee, Regal, Paid with gift card, from your sheet')).toBeInTheDocument()
     // A bank-paid fee is cash out; the skipped one moves nothing.
-    expect(within(april).getByText('Cash out $12.99')).toBeInTheDocument()
-    expect(within(march).getByText('Cash out $0.00')).toBeInTheDocument()
+    expect(within(april).getByText('Spent $12.99')).toBeInTheDocument()
+    expect(within(march).getByText('Spent $0.00')).toBeInTheDocument()
   })
 
   it('shows a fee the cards could not cover at full price', async () => {
@@ -140,9 +141,9 @@ describe('Activity', () => {
     renderRoutes(ROUTES, '/activity')
     const feb = await screen.findByRole('region', { name: 'February 2026' })
     // Bank-paid visit $5.00 minus the $7.17 bank refund. The gift-card-paid visit isn't cash.
-    expect(within(feb).getByText('Cash out -$2.17')).toBeInTheDocument()
+    expect(within(feb).getByText('Spent -$2.17')).toBeInTheDocument()
     const jan = screen.getByRole('region', { name: 'January 2026' })
-    expect(within(jan).getByText('Cash out $35.00')).toBeInTheDocument()
+    expect(within(jan).getByText('Spent $35.00')).toBeInTheDocument()
   })
 
   it('links each entry to its edit form', async () => {

@@ -27,7 +27,7 @@ const PHM = {
 function renderAt(path: string) {
   const router = createMemoryRouter(
     [
-      { path: '/', element: <h1>Activity page</h1> },
+      { path: '/activity', element: <h1>Activity page</h1> },
       { path: '/visits/new', element: <VisitFormPage mode="new" /> },
       { path: '/visits/:id/edit', element: <VisitFormPage mode="edit" /> },
     ],
@@ -88,7 +88,7 @@ describe('Log a visit', () => {
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
 
     expect(await screen.findByRole('heading', { name: 'Activity page' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.pathname).toBe('/activity')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       date: '2026-10-15',
       chain_id: 2,

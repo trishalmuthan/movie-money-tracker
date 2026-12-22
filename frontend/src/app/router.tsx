@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router'
 import { ActivityPage } from '../pages/ActivityPage'
 import { CreditFormPage } from '../pages/CreditFormPage'
+import { DashboardPage } from '../pages/DashboardPage'
 import { FeeFormPage } from '../pages/FeeFormPage'
 import { FilmsPage } from '../pages/FilmsPage'
 import { GiftCardFormPage } from '../pages/GiftCardFormPage'
@@ -15,7 +16,8 @@ export const routes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
-      { index: true, element: <ActivityPage /> }, // home until the M6 dashboard
+      { index: true, element: <DashboardPage /> },
+      { path: 'activity', element: <ActivityPage /> },
       { path: 'visits/new', element: <VisitFormPage mode="new" /> },
       { path: 'visits/:id/edit', element: <VisitFormPage mode="edit" /> },
       { path: 'gift-cards/new', element: <GiftCardFormPage mode="new" /> },

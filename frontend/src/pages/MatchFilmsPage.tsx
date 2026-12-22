@@ -110,7 +110,7 @@ export function MatchFilmsPage() {
 
 function BackToActivity() {
   return (
-    <Link to="/" className="text-brass underline underline-offset-4">
+    <Link to="/activity" className="text-brass underline underline-offset-4">
       Go to Activity
     </Link>
   )

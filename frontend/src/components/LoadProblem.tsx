@@ -10,7 +10,7 @@ export function LoadProblem({ title, what, error }: { title: string; what: strin
       <p role="alert" className="text-warn">
         {missing ? `This ${what} doesn't exist. It may have been deleted.` : errorMessage(error)}
       </p>
-      <Link to="/" className="mt-4 inline-block text-brass underline underline-offset-4">
+      <Link to="/activity" className="mt-4 inline-block text-brass underline underline-offset-4">
         Go to Activity
       </Link>
     </Page>

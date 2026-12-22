@@ -147,7 +147,7 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
     if (!input) return
     try {
       await save.mutateAsync(input)
-      navigate('/')
+      navigate('/activity')
     } catch (error) {
       setErrors(fieldErrors(error, API_FIELDS))
     }
@@ -230,7 +230,7 @@ function VisitForm({ id, chains, visit, defaultChainId }: VisitFormProps) {
         <button type="submit" className={primaryButton} disabled={save.isPending}>
           {id === undefined ? 'Save visit' : 'Save changes'}
         </button>
-        <Link to="/" className={quietButton}>
+        <Link to="/activity" className={quietButton}>
           Cancel
         </Link>
       </div>

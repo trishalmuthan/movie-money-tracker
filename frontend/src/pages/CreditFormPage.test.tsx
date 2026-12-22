@@ -59,7 +59,7 @@ describe('Add a refund', () => {
     await user.click(screen.getByRole('button', { name: 'Save refund' }))
 
     await screen.findByRole('heading', { name: 'Activity page' })
-    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.pathname).toBe('/activity')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       date: '2026-10-15',
       chain_id: null,
