@@ -1403,6 +1403,32 @@
         }
       }
     },
+    "/api/v1/films": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "List Films",
+        "description": "Every film you've seen, most recently seen first.",
+        "operationId": "list_films_api_v1_films_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FilmSeen"
+                  },
+                  "type": "array",
+                  "title": "Response List Films Api V1 Films Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/films/search": {
       "get": {
         "tags": [
@@ -1570,6 +1596,17 @@
             "type": "boolean",
             "title": "From Sheet",
             "default": false
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
           }
         },
         "type": "object",
@@ -1888,6 +1925,77 @@
           "unavailable"
         ],
         "title": "FilmSearchOut"
+      },
+      "FilmSeen": {
+        "properties": {
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "visits": {
+            "type": "integer",
+            "title": "Visits"
+          },
+          "my_cost": {
+            "type": "integer",
+            "title": "My Cost"
+          },
+          "guest_tickets": {
+            "type": "integer",
+            "title": "Guest Tickets"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Seen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tmdb_id",
+          "title",
+          "year",
+          "poster_url",
+          "visits",
+          "my_cost",
+          "guest_tickets",
+          "last_seen"
+        ],
+        "title": "FilmSeen",
+        "description": "A film you've seen, or a title when it has no film."
       },
       "GiftCardIn": {
         "properties": {

@@ -354,6 +354,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/films": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Films
+         * @description Every film you've seen, most recently seen first.
+         */
+        get: operations["list_films_api_v1_films_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/films/search": {
         parameters: {
             query?: never;
@@ -439,6 +459,8 @@ export interface components {
              * @default false
              */
             from_sheet: boolean;
+            /** Poster Url */
+            poster_url?: string | null;
         };
         /** ChainIn */
         ChainIn: {
@@ -540,6 +562,31 @@ export interface components {
             /** Results */
             results: components["schemas"]["FilmResult"][];
             unavailable: components["schemas"]["Reason"] | null;
+        };
+        /**
+         * FilmSeen
+         * @description A film you've seen, or a title when it has no film.
+         */
+        FilmSeen: {
+            /** Tmdb Id */
+            tmdb_id: number | null;
+            /** Title */
+            title: string;
+            /** Year */
+            year: number | null;
+            /** Poster Url */
+            poster_url: string | null;
+            /** Visits */
+            visits: number;
+            /** My Cost */
+            my_cost: number;
+            /** Guest Tickets */
+            guest_tickets: number;
+            /**
+             * Last Seen
+             * Format: date
+             */
+            last_seen: string;
         };
         /** GiftCardIn */
         GiftCardIn: {
@@ -2014,6 +2061,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_films_api_v1_films_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilmSeen"][];
                 };
             };
         };

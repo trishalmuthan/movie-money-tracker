@@ -64,6 +64,7 @@ def test_activity_lists_everything_newest_first_with_effective_costs(client: Tes
             "effective_cost": None,
             "is_overridden": False,
             "from_sheet": False,
+            "poster_url": None,
         },
         {
             "kind": "visit",
@@ -76,6 +77,7 @@ def test_activity_lists_everything_newest_first_with_effective_costs(client: Tes
             "effective_cost": 500,
             "is_overridden": False,
             "from_sheet": False,
+            "poster_url": None,
         },
         {
             "kind": "visit",
@@ -88,6 +90,7 @@ def test_activity_lists_everything_newest_first_with_effective_costs(client: Tes
             "effective_cost": 1820,
             "is_overridden": False,
             "from_sheet": False,
+            "poster_url": None,
         },
         {
             "kind": "gift_card",
@@ -100,6 +103,7 @@ def test_activity_lists_everything_newest_first_with_effective_costs(client: Tes
             "effective_cost": 3500,
             "is_overridden": False,
             "from_sheet": False,
+            "poster_url": None,
         },
     ]
 

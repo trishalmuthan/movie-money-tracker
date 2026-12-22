@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.deps import SessionDep, TodayDep
+from app.api.v1.films import poster_url
 from app.db import models
 from app.domain.allocation import Allocation, allocate
 from app.domain.money import format_cents
@@ -30,6 +31,7 @@ class ActivityEntry(BaseModel):
     effective_cost: int | None  # what it really cost; None for credits
     is_overridden: bool = False  # a fee month the plan doesn't update: edited by hand or imported
     from_sheet: bool = False  # that fee came from the sheet import
+    poster_url: str | None = None  # a visit whose film has a poster
 
 
 @router.get("/activity", response_model=list[ActivityEntry])
@@ -84,6 +86,7 @@ def _visit_entry(v: models.Visit, alloc: Allocation) -> ActivityEntry:
         amount=v.my_cost + v.guest_cost,
         payment_source=v.payment_source.value,
         effective_cost=effective,
+        poster_url=poster_url(v.film),
     )
 
 

@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { ActivityPage } from '../pages/ActivityPage'
 import { CreditFormPage } from '../pages/CreditFormPage'
 import { FeeFormPage } from '../pages/FeeFormPage'
+import { FilmsPage } from '../pages/FilmsPage'
 import { GiftCardFormPage } from '../pages/GiftCardFormPage'
 import { ImportPage } from '../pages/import/ImportPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
       { path: 'credits/:id/edit', element: <CreditFormPage mode="edit" /> },
       { path: 'fees/:id/edit', element: <FeeFormPage /> },
       { path: 'import', element: <ImportPage /> },
+      { path: 'films', element: <FilmsPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

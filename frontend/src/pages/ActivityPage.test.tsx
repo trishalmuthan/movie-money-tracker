@@ -16,6 +16,7 @@ type Entry = {
   effective_cost: number | null
   is_overridden?: boolean
   from_sheet?: boolean
+  poster_url?: string | null
 }
 
 // The M1 reference scenario plus a $7.17 bank refund, as GET /activity returns it.
@@ -59,6 +60,16 @@ afterEach(() => {
 })
 
 describe('Activity', () => {
+  it('shows a visit its poster, and offers adding a refund', async () => {
+    const poster_url = '/api/v1/films/posters/101'
+    activityApi({ entries: [{ ...SCENARIO[1], poster_url }, SCENARIO[3]] })
+    renderRoutes(ROUTES, '/activity')
+    const visit = await screen.findByRole('listitem', { name: /How to Make a Killing/ })
+    expect(visit.querySelector('img')).toHaveAttribute('src', poster_url)
+    expect(screen.getByRole('listitem', { name: /gift card/ }).querySelector('img')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Add a refund' })).toHaveAttribute('href', '/credits/new')
+  })
+
   it('lists entries with what they moved and what they really cost', async () => {
     activityApi()
     renderRoutes(ROUTES, '/activity')

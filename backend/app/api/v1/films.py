@@ -1,14 +1,18 @@
+import datetime as dt
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from sqlalchemy import select
 
-from app.api.deps import NowDep, PosterDirDep, SessionDep, TmdbDep
+from app.api.deps import NowDep, PosterDirDep, SessionDep, TmdbDep, TodayDep
 from app.db import models
-from app.domain.films import FilmInfo
+from app.domain.allocation import allocate
+from app.domain.films import FilmInfo, normalize_title
 from app.services import films
+from app.services.ledger import load_ledger
 from app.services.tmdb import Reason, TmdbUnavailable
 
 router = APIRouter(tags=["films"])
@@ -24,6 +28,19 @@ class FilmResult(BaseModel):
 class FilmSearchOut(BaseModel):
     results: list[FilmResult]
     unavailable: Reason | None  # why TMDB couldn't be searched, if it couldn't
+
+
+class FilmSeen(BaseModel):
+    """A film you've seen, or a title when it has no film."""
+
+    tmdb_id: int | None
+    title: str
+    year: int | None
+    poster_url: str | None
+    visits: int
+    my_cost: int  # what my tickets really cost, after gift card discounts
+    guest_tickets: int
+    last_seen: dt.date
 
 
 class TmdbStatusOut(BaseModel):
@@ -43,6 +60,35 @@ def film_result(info: FilmInfo) -> FilmResult:
         year=info.release_date.year if info.release_date else None,
         poster_url=poster_url(info),
     )
+
+
+@router.get("/films", response_model=list[FilmSeen])
+def list_films(session: SessionDep, today: TodayDep) -> list[FilmSeen]:
+    """Every film you've seen, most recently seen first."""
+    alloc = allocate(load_ledger(session, today))
+    newest_first = (models.Visit.date.desc(), models.Visit.id.desc())
+    seen: dict[int | str, FilmSeen] = {}
+    for visit in session.scalars(select(models.Visit).order_by(*newest_first)):
+        film = visit.film
+        key = film.tmdb_id if film else normalize_title(visit.title) or visit.title
+        if key not in seen:
+            seen[key] = FilmSeen(
+                tmdb_id=film.tmdb_id if film else None,
+                title=(film.title if film else None) or visit.title,
+                year=film.release_date.year if film and film.release_date else None,
+                poster_url=poster_url(film),
+                visits=0,
+                my_cost=0,
+                guest_tickets=0,
+                last_seen=visit.date,
+            )
+        entry = seen[key]
+        entry.visits += 1
+        entry.guest_tickets += visit.guest_count
+        entry.my_cost += alloc.effective_cost(
+            ("visit", visit.id), visit.my_cost, visit.payment_source
+        )
+    return list(seen.values())
 
 
 @router.get("/films/search", response_model=FilmSearchOut)
