@@ -38,6 +38,16 @@ class FilmSearchOut(BaseModel):
     unavailable: Reason | None  # why TMDB couldn't be searched, if it couldn't
 
 
+class VisitSeen(BaseModel):
+    id: int
+    date: dt.date
+    chain_id: int
+    guest_count: int
+    amount: int  # every ticket I paid for that day
+    payment_source: str
+    note: str | None
+
+
 class FilmSeen(BaseModel):
     """A film you've seen, or a title when it has no film."""
 
@@ -49,6 +59,7 @@ class FilmSeen(BaseModel):
     my_cost: int  # what my tickets really cost, after gift card discounts
     guest_tickets: int
     last_seen: dt.date
+    log: list[VisitSeen]  # each visit, newest first
 
 
 class UnmatchedOut(BaseModel):
@@ -118,10 +129,22 @@ def list_films(session: SessionDep, today: TodayDep) -> list[FilmSeen]:
                 my_cost=0,
                 guest_tickets=0,
                 last_seen=visit.date,
+                log=[],
             )
         entry = seen[key]
         entry.visits += 1
         entry.guest_tickets += visit.guest_count
+        entry.log.append(
+            VisitSeen(
+                id=visit.id,
+                date=visit.date,
+                chain_id=visit.chain_id,
+                guest_count=visit.guest_count,
+                amount=visit.my_cost + visit.guest_cost,
+                payment_source=visit.payment_source.value,
+                note=visit.note,
+            )
+        )
         entry.my_cost += alloc.effective_cost(
             ("visit", visit.id), visit.my_cost, visit.payment_source
         )

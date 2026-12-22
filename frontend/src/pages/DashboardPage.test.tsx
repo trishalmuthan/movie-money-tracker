@@ -139,7 +139,7 @@ describe('Months', () => {
 
     await user.click(await month(/^January 2026/))
     const january = within(screen.getByRole('region', { name: 'January 2026' }))
-    expect(january.getByRole('link', { name: 'Paper Moons (+2 guests)' })).toHaveAttribute('href', '/visits/2/edit')
+    expect(january.getAllByRole('link', { name: 'Paper Moons (+2 guests)' }).map((l) => l.getAttribute('href'))).toEqual(['/?film=2', '/visits/2/edit'])
     // The fee a gift card covered didn't leave the bank, so it isn't listed.
     expect(january.queryByText('Rialto subscription')).not.toBeInTheDocument()
     expect(await month(/^January 2026/)).toHaveAttribute('aria-pressed', 'true')

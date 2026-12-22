@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useActivity } from '../api/activity'
 import type { YearFigures } from '../api/dashboard'
 import { Glow } from '../components/Glow'
@@ -7,6 +7,7 @@ import { Poster } from '../components/Poster'
 import { editPath, leftBank, type ActivityEntry } from '../lib/activity'
 import { monthLabel } from '../lib/dates'
 import { formatCents, formatDollars } from '../lib/money'
+import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
 import { describeSpending, outgoing, spendingParts } from '../lib/spending'
 
@@ -152,6 +153,7 @@ type MonthDetailProps = { month: Month; entries: ActivityEntry[]; loading: boole
 
 function MonthDetail({ month, entries, loading }: MonthDetailProps) {
   const headingId = useId()
+  const [params] = useSearchParams()
   const visits = entries.filter((e) => e.kind === 'visit')
   const money = entries.filter((e) => leftBank(e) && e.amount !== 0)
   return (
@@ -174,8 +176,10 @@ function MonthDetail({ month, entries, loading }: MonthDetailProps) {
           <ul className="flex animate-reveal flex-wrap gap-3">
             {visits.map((visit) => (
               <li key={visit.id} className="w-20 text-sm leading-tight">
-                <Poster url={visit.poster_url} className="mb-1.5 w-14 transition-transform duration-200 hover:scale-110 hover:-rotate-2" />
-                {visit.description}
+                <Link to={withParams(params, { film: visit.id })} preventScrollReset className="block">
+                  <Poster url={visit.poster_url} className="mb-1.5 w-14 transition-transform duration-200 hover:scale-110 hover:-rotate-2" />
+                  {visit.description}
+                </Link>
               </li>
             ))}
           </ul>

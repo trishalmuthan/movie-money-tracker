@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { FilmPanel } from '../components/FilmPanel'
 import { TmdbNotice } from '../components/TmdbNotice'
 import { useApiStatus } from './useApiStatus'
 
@@ -41,6 +42,7 @@ export function Layout() {
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
+                viewTransition
                 className={({ isActive }) => navLinkClass(isActive, 'primary' in item)}
               >
                 {item.label}
@@ -67,6 +69,7 @@ export function Layout() {
       <footer className="mx-auto max-w-[87.5rem] px-4 pb-28 md:px-7 md:pb-10">
         <TmdbNotice />
       </footer>
+      <FilmPanel />
     </div>
   )
 }

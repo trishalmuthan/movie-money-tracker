@@ -1,9 +1,14 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Outlet } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { FilmSeen } from '../api/films'
+import { FilmPanel } from '../components/FilmPanel'
 import { mockApi } from '../test/mockApi'
 import { renderRoutes } from '../test/renderRoutes'
 import { FilmsPage } from './FilmsPage'
 
+const visit = { chain_id: 1, guest_count: 0, amount: 0, payment_source: 'free', note: null }
 const HARBOR = {
   tmdb_id: 101,
   title: 'Night Harbor',
@@ -13,53 +18,129 @@ const HARBOR = {
   my_cost: 650,
   guest_tickets: 3,
   last_seen: '2026-04-02',
+  log: [
+    { ...visit, id: 7, date: '2026-04-02', guest_count: 3, amount: 2600, payment_source: 'bank' },
+    { ...visit, id: 4, date: '2026-03-10', note: 'Matinee' },
+  ],
+}
+const MOONS = {
+  ...HARBOR, tmdb_id: 103, title: 'Paper Moons', poster_url: null, visits: 1, my_cost: 900, guest_tickets: 0,
+  last_seen: '2026-02-01', log: [{ ...visit, id: 3, date: '2026-02-01', amount: 900, payment_source: 'gift_card' }],
 }
 const SHORTS = {
-  tmdb_id: null,
-  title: 'Local Shorts Night',
-  year: null,
-  poster_url: null,
-  visits: 1,
-  my_cost: 0,
-  guest_tickets: 0,
-  last_seen: '2026-01-15',
+  ...MOONS, tmdb_id: null, title: 'Local Shorts Night', year: null, my_cost: 0, last_seen: '2026-01-15',
+  log: [{ ...visit, id: 1, date: '2026-01-15' }],
 }
 
-function show(films: unknown[]) {
-  mockApi({ 'GET /api/v1/films': () => films })
-  renderRoutes([{ path: '/films', element: <FilmsPage /> }], '/films')
+function show(films: FilmSeen[], { path = '/films', unmatched = 0 } = {}) {
+  let current = films
+  const api = mockApi({
+    'GET /api/v1/films': () => current,
+    'GET /api/v1/films/match': () => ({ unmatched, has_key: true }),
+    'GET /api/v1/chains': () => [{ id: 1, name: 'Rialto', standard_ticket_price: 1300 }],
+    'DELETE /api/v1/visits/:id': ({ params }) => {
+      current = current
+        .map((f) => ({ ...f, log: f.log.filter((v) => v.id !== Number(params.id)) }))
+        .filter((f) => f.log.length > 0)
+      return { status: 204 }
+    },
+  })
+  const layout = <><Outlet /><FilmPanel /></>
+  const router = renderRoutes([{ element: layout, children: [{ path: '/films', element: <FilmsPage /> }] }], path)
+  return { api, router }
 }
+
+const wall = async () =>
+  within(await screen.findByRole('list', { name: 'Films' }))
+    .getAllByRole('link')
+    .map((link) => link.getAttribute('aria-label'))
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Films', () => {
-  it('shows each film with its visits, cost and guests', async () => {
-    show([HARBOR, SHORTS])
-    const harbor = await screen.findByRole('listitem', { name: 'Night Harbor' })
-    expect(within(harbor).getByText('2026')).toBeInTheDocument()
-    expect(within(harbor).getByText('$6.50')).toBeInTheDocument()
-    expect(within(harbor).getByText('2 visits, 3 guest tickets')).toBeInTheDocument()
+  it('shows every film, most recent first, with what it cost you', async () => {
+    show([HARBOR, MOONS, SHORTS])
+    expect(await wall()).toEqual([
+      'Night Harbor, cost you $6.50',
+      'Paper Moons, cost you $9.00',
+      'Local Shorts Night, free',
+    ])
+    expect(screen.getByRole('heading', { level: 1, name: '3 films' })).toBeInTheDocument()
+    const harbor = screen.getByRole('link', { name: /Night Harbor/ })
     expect(harbor.querySelector('img')).toHaveAttribute('src', HARBOR.poster_url)
-
-    const shorts = screen.getByRole('listitem', { name: 'Local Shorts Night' })
-    expect(within(shorts).getByText('1 visit')).toBeInTheDocument()
-    expect(shorts.querySelector('img')).toBeNull()
-    expect(screen.getByText("You've seen 2 films in 3 visits.")).toBeInTheDocument()
-  })
-
-  it('falls back to a title card when a poster fails to load', async () => {
-    show([HARBOR])
-    const harbor = await screen.findByRole('listitem', { name: 'Night Harbor' })
     fireEvent.error(harbor.querySelector('img')!)
     expect(harbor.querySelector('img')).toBeNull()
-    expect(within(harbor).getAllByText('Night Harbor')).toHaveLength(2) // on the card and below it
+  })
+
+  it('sorts, keeping the order in the URL', async () => {
+    const { router } = show([HARBOR, MOONS, SHORTS])
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('radio', { name: 'Cost you most' }))
+    expect((await wall())[0]).toMatch('Paper Moons')
+    expect(router.state.location.search).toBe('?sort=cost')
+    await user.click(screen.getByRole('radio', { name: 'Most guests' }))
+    expect((await wall())[0]).toBe('Night Harbor, 3 guest tickets')
+    await user.click(screen.getByRole('radio', { name: 'A to Z' }))
+    expect((await wall())[0]).toMatch('Local Shorts Night')
+  })
+
+  it('finds a film as you type', async () => {
+    show([HARBOR, MOONS])
+    const user = userEvent.setup()
+    const box = await screen.findByRole('searchbox', { name: 'Find a film' })
+    await user.type(box, 'MOON')
+    expect(await wall()).toEqual(['Paper Moons, cost you $9.00'])
+    await user.type(box, 'zz')
+    expect(screen.getByText('No films match “MOONzz”.')).toBeInTheDocument()
+  })
+
+  it('offers matching while visits have no film', async () => {
+    show([HARBOR], { unmatched: 2 })
+    expect(await screen.findByText(/2 visits have no film yet/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Match films' })).toHaveAttribute('href', '/films/match')
   })
 
   it('invites you to log a visit when there are none', async () => {
     show([])
-    expect(await screen.findByRole('link', { name: 'Log a visit' })).toHaveAttribute(
-      'href',
-      '/visits/new',
-    )
+    expect(await screen.findByRole('link', { name: 'Log a visit' })).toHaveAttribute('href', '/visits/new')
+  })
+})
+
+describe('A film’s panel', () => {
+  it('opens over the wall with every visit, and closes back to it', async () => {
+    const { router } = show([HARBOR, SHORTS], { path: '/films?sort=title' })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('link', { name: /Night Harbor/ }))
+    const panel = within(await screen.findByRole('dialog', { name: 'Night Harbor' }))
+    expect(router.state.location.search).toBe('?sort=title&film=7')
+    expect(await panel.findByText('Rialto, with 3 guests, paid by bank')).toBeInTheDocument()
+    expect(panel.getByText('Apr 2, 2026')).toBeInTheDocument()
+    expect(panel.getByText('$26.00')).toBeInTheDocument()
+    expect(panel.getByText('Matinee')).toBeInTheDocument()
+    expect(panel.getByText('2 visits, cost you $6.50')).toBeInTheDocument()
+    expect(panel.getByRole('link', { name: 'Edit visit on Apr 2, 2026' })).toHaveAttribute('href', '/visits/7/edit')
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(router.state.location.search).toBe('?sort=title')
+  })
+
+  it('deletes a visit after confirming, and closes with the last one', async () => {
+    const { api, router } = show([HARBOR], { path: '/films?film=7' })
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Delete visit on Apr 2, 2026' }))
+    expect(api.calls.some((c) => c.method === 'DELETE')).toBe(false)
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?film=4'))
+    expect(await screen.findByRole('dialog', { name: 'Night Harbor' })).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Delete visit on Mar 10, 2026' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, delete' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('explains a link to a visit that is gone', async () => {
+    show([HARBOR], { path: '/films?film=99' })
+    expect(await screen.findByText("This visit doesn't exist. It may have been deleted.")).toBeInTheDocument()
   })
 })

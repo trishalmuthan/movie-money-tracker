@@ -33,6 +33,26 @@ def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) ->
             "my_cost": 650,
             "guest_tickets": 3,
             "last_seen": "2026-04-02",
+            "log": [
+                {
+                    "id": 2,
+                    "date": "2026-04-02",
+                    "chain_id": 1,
+                    "guest_count": 3,
+                    "amount": 2600,
+                    "payment_source": "bank",
+                    "note": None,
+                },
+                {
+                    "id": 1,
+                    "date": "2026-03-10",
+                    "chain_id": 1,
+                    "guest_count": 0,
+                    "amount": 0,
+                    "payment_source": "free",
+                    "note": None,
+                },
+            ],
         }
     ]
 
