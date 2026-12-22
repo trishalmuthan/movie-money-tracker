@@ -11,7 +11,6 @@ from app.api.v1 import (
     imports,
     plans,
     visits,
-    wallets,
 )
 
 api_router = APIRouter()
@@ -24,7 +23,6 @@ for module in (
     plans,
     fees,
     activity,
-    wallets,
     imports,
     films,
 ):

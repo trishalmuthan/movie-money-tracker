@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockApi } from '../test/mockApi'
@@ -30,13 +30,10 @@ const CHAINS = [{ id: 1, name: 'Regal', standard_ticket_price: 1500 }]
 
 function activityApi({
   entries = SCENARIO,
-  wallets = [{ chain_id: 1, chain_name: 'Regal', balance: 2400, uncovered: 0, runway_months: null as number | null }],
 } = {}) {
   let current = [...entries]
-  let currentWallets = [...wallets]
   const api = mockApi({
     'GET /api/v1/chains': () => CHAINS,
-    'GET /api/v1/wallets': () => currentWallets,
     'GET /api/v1/activity': ({ query }) =>
       current.filter(
         (e) =>
@@ -46,7 +43,6 @@ function activityApi({
       ),
     'DELETE /api/v1/visits/:id': ({ params }) => {
       current = current.filter((e) => !(e.kind === 'visit' && e.id === Number(params.id)))
-      currentWallets = currentWallets.map((w) => ({ ...w, balance: 5000 }))
       return { status: 204 }
     },
   })
@@ -132,48 +128,11 @@ describe('Activity', () => {
       entries: [
         { kind: 'fee', id: 9, date: '2026-09-22', chain_id: 1, description: 'Regal subscription', amount: 1299, payment_source: 'gift_card', effective_cost: 1299 },
       ],
-      wallets: [{ chain_id: 1, chain_name: 'Regal', balance: -2592, uncovered: 2592, runway_months: 0 }],
     })
     renderRoutes(ROUTES, '/activity')
     const fee = await screen.findByRole('listitem', { name: 'Regal subscription' })
     expect(within(fee).getByText('$12.99')).toBeInTheDocument()
     expect(within(fee).queryByText(/really/)).not.toBeInTheDocument()
-    const wallets = screen.getByRole('region', { name: 'Gift card balances' })
-    expect(await within(wallets).findByText('$25.92 not covered by gift card balance')).toBeInTheDocument()
-    // Already short: the runway line would only repeat the warning.
-    expect(within(wallets).queryByText(/next month|more month/)).not.toBeInTheDocument()
-  })
-
-  it('shows how many months of the fee the balance covers', async () => {
-    const regal = { chain_id: 1, chain_name: 'Regal', balance: 2400, uncovered: 0 }
-    activityApi({ wallets: [{ ...regal, runway_months: 1 }, { ...regal, chain_id: 2, chain_name: 'AMC', runway_months: 4 }] })
-    renderRoutes(ROUTES, '/activity')
-    expect(await screen.findByText('Covers about 1 more month')).toBeInTheDocument()
-    expect(screen.getByText('Covers about 4 more months')).toBeInTheDocument()
-  })
-
-  it("warns when the balance won't cover next month's fee", async () => {
-    activityApi({ wallets: [{ chain_id: 1, chain_name: 'Regal', balance: 500, uncovered: 0, runway_months: 0 }] })
-    renderRoutes(ROUTES, '/activity')
-    expect(await screen.findByText("Not enough for next month's fee")).toHaveClass('text-warn')
-  })
-
-  it('shows each wallet balance', async () => {
-    activityApi()
-    renderRoutes(ROUTES, '/activity')
-    const wallets = await screen.findByRole('region', { name: 'Gift card balances' })
-    expect(await within(wallets).findByText('$24.00')).toBeInTheDocument()
-    expect(within(wallets).getByText('Regal')).toBeInTheDocument()
-    // No gift-card-paid subscription, so no runway.
-    expect(within(wallets).queryByText(/Covers about/)).not.toBeInTheDocument()
-  })
-
-  it('warns when spending is not covered by gift card balance', async () => {
-    activityApi({ wallets: [{ chain_id: 1, chain_name: 'Regal', balance: -500, uncovered: 500, runway_months: null }] })
-    renderRoutes(ROUTES, '/activity')
-    expect(
-      await screen.findByText('$5.00 not covered by gift card balance'),
-    ).toBeInTheDocument()
   })
 
   it('groups by month with the cash that left your bank', async () => {
@@ -218,7 +177,7 @@ describe('Activity', () => {
     expect(screen.queryByRole('listitem', { name: /Refund/ })).not.toBeInTheDocument()
   })
 
-  it('deletes after confirming, and refreshes the list and wallets without a reload', async () => {
+  it('deletes after confirming, and refreshes the list without a reload', async () => {
     const api = activityApi()
     renderRoutes(ROUTES, '/activity')
     const user = userEvent.setup()
@@ -228,12 +187,13 @@ describe('Activity', () => {
     await user.click(within(phm).getByRole('button', { name: 'Yes, delete' }))
 
     expect(api.calls.find((c) => c.method === 'DELETE')?.path).toBe('/api/v1/visits/1')
-    expect(await screen.findByText('$50.00')).toBeInTheDocument() // wallet refreshed
-    expect(screen.queryByRole('listitem', { name: /Project Hail Mary/ })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('listitem', { name: /Project Hail Mary/ })).not.toBeInTheDocument(),
+    )
   })
 
   it('invites you to start logging when there is nothing yet', async () => {
-    activityApi({ entries: [], wallets: [] })
+    activityApi({ entries: [] })
     renderRoutes(ROUTES, '/activity')
     expect(await screen.findByText('Nothing logged yet.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Log a visit' })).toHaveAttribute('href', '/visits/new')

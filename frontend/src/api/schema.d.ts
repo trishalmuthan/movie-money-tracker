@@ -283,23 +283,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/wallets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Wallets */
-        get: operations["list_wallets_api_v1_wallets_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/import": {
         parameters: {
             query?: never;
@@ -1081,19 +1064,6 @@ export interface components {
             id: number;
             /** Poster Url */
             poster_url: string | null;
-        };
-        /** WalletOut */
-        WalletOut: {
-            /** Chain Id */
-            chain_id: number;
-            /** Chain Name */
-            chain_name: string;
-            /** Balance */
-            balance: number;
-            /** Uncovered */
-            uncovered: number;
-            /** Runway Months */
-            runway_months: number | null;
         };
     };
     responses: never;
@@ -2018,26 +1988,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_wallets_api_v1_wallets_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WalletOut"][];
                 };
             };
         };

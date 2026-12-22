@@ -5,7 +5,6 @@ import { useInvalidateAll } from './invalidate'
 import type { components } from './schema'
 
 export type EntryKind = components['schemas']['EntryKind']
-export type Wallet = components['schemas']['WalletOut']
 export type ActivityFilters = { kind?: EntryKind; chainId?: number; month?: string }
 
 export function useActivity(filters: ActivityFilters) {
@@ -19,13 +18,6 @@ export function useActivity(filters: ActivityFilters) {
           },
         }),
       ),
-  })
-}
-
-export function useWallets() {
-  return useQuery({
-    queryKey: ['wallets'],
-    queryFn: () => unwrap(api.GET('/api/v1/wallets')),
   })
 }
 
