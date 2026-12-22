@@ -2,12 +2,22 @@ import datetime as dt
 from typing import Annotated, Self
 
 from fastapi import APIRouter
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import select
 
-from app.api.deps import SessionDep, TodayDep, get_or_404, reject_future, require_chain
+from app.api.deps import (
+    NowDep,
+    SessionDep,
+    TmdbDep,
+    TodayDep,
+    get_or_404,
+    reject_future,
+    require_chain,
+)
+from app.api.v1.films import poster_url
 from app.db import models
 from app.domain.types import PaymentSource
+from app.services.films import find_film
 
 router = APIRouter(prefix="/visits", tags=["visits"])
 
@@ -24,6 +34,7 @@ class VisitIn(BaseModel):
     guest_cost: int = Field(default=0, ge=0)
     payment_source: PaymentSource
     note: Note | None = None
+    tmdb_id: int | None = None  # its film; leave it out of an update to keep the current one
 
     @model_validator(mode="after")
     def _payment_matches_costs(self) -> Self:
@@ -36,46 +47,82 @@ class VisitIn(BaseModel):
 
 
 class VisitOut(VisitIn):
-    model_config = ConfigDict(from_attributes=True)
     id: int
+    poster_url: str | None
+
+
+def _out(visit: models.Visit) -> VisitOut:
+    return VisitOut(
+        id=visit.id,
+        date=visit.date,
+        chain_id=visit.chain_id,
+        title=visit.title,
+        my_cost=visit.my_cost,
+        guest_count=visit.guest_count,
+        guest_cost=visit.guest_cost,
+        payment_source=visit.payment_source,
+        note=visit.note,
+        tmdb_id=visit.film.tmdb_id if visit.film else None,
+        poster_url=poster_url(visit.film),
+    )
 
 
 @router.get("", response_model=list[VisitOut])
-def list_visits(session: SessionDep, chain_id: int | None = None) -> list[models.Visit]:
+def list_visits(session: SessionDep, chain_id: int | None = None) -> list[VisitOut]:
     stmt = select(models.Visit).order_by(models.Visit.date.desc(), models.Visit.id.desc())
     if chain_id is not None:
         stmt = stmt.where(models.Visit.chain_id == chain_id)
-    return list(session.scalars(stmt))
+    return [_out(visit) for visit in session.scalars(stmt)]
 
 
 @router.get("/{visit_id}", response_model=VisitOut)
-def get_visit(visit_id: int, session: SessionDep) -> models.Visit:
-    return get_or_404(session, models.Visit, visit_id)
+def get_visit(visit_id: int, session: SessionDep) -> VisitOut:
+    return _out(get_or_404(session, models.Visit, visit_id))
 
 
 @router.post("", response_model=VisitOut, status_code=201)
-def create_visit(body: VisitIn, session: SessionDep, today: TodayDep) -> models.Visit:
+def create_visit(
+    body: VisitIn, session: SessionDep, today: TodayDep, tmdb: TmdbDep, now: NowDep
+) -> VisitOut:
     reject_future(body.date, today)
     require_chain(session, body.chain_id)
-    visit = models.Visit(**body.model_dump())
+    visit = models.Visit(**body.model_dump(exclude={"tmdb_id"}))
+    if body.tmdb_id is not None:
+        visit.film = find_film(session, tmdb, body.tmdb_id, now)
     session.add(visit)
     session.commit()
     session.refresh(visit)
-    return visit
+    return _out(visit)
 
 
 @router.put("/{visit_id}", response_model=VisitOut)
 def update_visit(
-    visit_id: int, body: VisitIn, session: SessionDep, today: TodayDep
-) -> models.Visit:
+    visit_id: int,
+    body: VisitIn,
+    session: SessionDep,
+    today: TodayDep,
+    tmdb: TmdbDep,
+    now: NowDep,
+) -> VisitOut:
     visit = get_or_404(session, models.Visit, visit_id)
     reject_future(body.date, today)
     require_chain(session, body.chain_id)
-    for field, value in body.model_dump().items():
+    renamed = body.title != visit.title
+    if renamed:
+        visit.film_skipped = False  # a new title is worth matching again
+    current = visit.film.tmdb_id if visit.film else None
+    if "tmdb_id" in body.model_fields_set and body.tmdb_id != current:
+        if body.tmdb_id is None:
+            visit.film = None
+            visit.film_skipped = not renamed  # you removed it, so matching leaves it alone
+        else:
+            visit.film = find_film(session, tmdb, body.tmdb_id, now)
+            visit.film_skipped = False
+    for field, value in body.model_dump(exclude={"tmdb_id"}).items():
         setattr(visit, field, value)
     session.commit()
     session.refresh(visit)
-    return visit
+    return _out(visit)
 
 
 @router.delete("/{visit_id}", status_code=204)

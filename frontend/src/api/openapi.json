@@ -1402,6 +1402,106 @@
           }
         }
       }
+    },
+    "/api/v1/films/search": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Search Films",
+        "operationId": "search_films_api_v1_films_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilmSearchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/films/posters/{tmdb_id}": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Get Poster",
+        "operationId": "get_poster_api_v1_films_posters__tmdb_id__get",
+        "parameters": [
+          {
+            "name": "tmdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tmdb Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tmdb/status": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Tmdb Status",
+        "operationId": "tmdb_status_api_v1_tmdb_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmdbStatusOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1719,6 +1819,75 @@
           "from_sheet"
         ],
         "title": "FeeOut"
+      },
+      "FilmResult": {
+        "properties": {
+          "tmdb_id": {
+            "type": "integer",
+            "title": "Tmdb Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tmdb_id",
+          "title",
+          "year",
+          "poster_url"
+        ],
+        "title": "FilmResult"
+      },
+      "FilmSearchOut": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/FilmResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "unavailable"
+        ],
+        "title": "FilmSearchOut"
       },
       "GiftCardIn": {
         "properties": {
@@ -2703,6 +2872,36 @@
         ],
         "title": "PriceChangeIn"
       },
+      "Reason": {
+        "type": "string",
+        "enum": [
+          "no_key",
+          "bad_key",
+          "rate_limited",
+          "unreachable"
+        ]
+      },
+      "TmdbStatusOut": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "string",
+                "const": "ok"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "TmdbStatusOut"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -2792,6 +2991,17 @@
               }
             ],
             "title": "Note"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
           }
         },
         "type": "object",
@@ -2853,9 +3063,31 @@
             ],
             "title": "Note"
           },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
           }
         },
         "type": "object",
@@ -2864,7 +3096,8 @@
           "chain_id",
           "title",
           "payment_source",
-          "id"
+          "id",
+          "poster_url"
         ],
         "title": "VisitOut"
       },
