@@ -1266,6 +1266,27 @@
         }
       }
     },
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Dashboard",
+        "operationId": "get_dashboard_api_v1_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/import": {
       "get": {
         "tags": [
@@ -1824,6 +1845,26 @@
         ],
         "title": "CreditOut"
       },
+      "DashboardOut": {
+        "properties": {
+          "all_time": {
+            "$ref": "#/components/schemas/Figures"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/YearFigures"
+            },
+            "type": "array",
+            "title": "Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all_time",
+          "years"
+        ],
+        "title": "DashboardOut"
+      },
       "EntryKind": {
         "type": "string",
         "enum": [
@@ -1904,6 +1945,67 @@
           "from_sheet"
         ],
         "title": "FeeOut"
+      },
+      "Figures": {
+        "properties": {
+          "spent": {
+            "type": "integer",
+            "title": "Spent"
+          },
+          "spending": {
+            "$ref": "#/components/schemas/SpendingOut"
+          },
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          },
+          "tickets": {
+            "type": "integer",
+            "title": "Tickets"
+          },
+          "cost_per_movie": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Movie"
+          },
+          "cost_per_ticket": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Ticket"
+          },
+          "saved_vs_full_price": {
+            "type": "integer",
+            "title": "Saved Vs Full Price"
+          },
+          "gift_card_discounts": {
+            "type": "integer",
+            "title": "Gift Card Discounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spent",
+          "spending",
+          "movies",
+          "tickets",
+          "cost_per_movie",
+          "cost_per_ticket",
+          "saved_vs_full_price",
+          "gift_card_discounts"
+        ],
+        "title": "Figures"
       },
       "FilmResult": {
         "properties": {
@@ -3026,6 +3128,33 @@
         ],
         "title": "MatchOut"
       },
+      "MonthFigures": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "spent": {
+            "type": "integer",
+            "title": "Spent"
+          },
+          "spending": {
+            "$ref": "#/components/schemas/SpendingOut"
+          },
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "spent",
+          "spending",
+          "movies"
+        ],
+        "title": "MonthFigures"
+      },
       "PaymentSource": {
         "type": "string",
         "enum": [
@@ -3164,6 +3293,40 @@
           "rate_limited",
           "unreachable"
         ]
+      },
+      "SpendingOut": {
+        "properties": {
+          "gift_cards": {
+            "type": "integer",
+            "title": "Gift Cards"
+          },
+          "subscription": {
+            "type": "integer",
+            "title": "Subscription"
+          },
+          "my_tickets": {
+            "type": "integer",
+            "title": "My Tickets"
+          },
+          "guest_tickets": {
+            "type": "integer",
+            "title": "Guest Tickets"
+          },
+          "refunds": {
+            "type": "integer",
+            "title": "Refunds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gift_cards",
+          "subscription",
+          "my_tickets",
+          "guest_tickets",
+          "refunds"
+        ],
+        "title": "SpendingOut",
+        "description": "Adds up to `spent`. Refunds are zero or negative."
       },
       "TmdbStatusOut": {
         "properties": {
@@ -3402,6 +3565,80 @@
           "poster_url"
         ],
         "title": "VisitOut"
+      },
+      "YearFigures": {
+        "properties": {
+          "spent": {
+            "type": "integer",
+            "title": "Spent"
+          },
+          "spending": {
+            "$ref": "#/components/schemas/SpendingOut"
+          },
+          "movies": {
+            "type": "integer",
+            "title": "Movies"
+          },
+          "tickets": {
+            "type": "integer",
+            "title": "Tickets"
+          },
+          "cost_per_movie": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Movie"
+          },
+          "cost_per_ticket": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Ticket"
+          },
+          "saved_vs_full_price": {
+            "type": "integer",
+            "title": "Saved Vs Full Price"
+          },
+          "gift_card_discounts": {
+            "type": "integer",
+            "title": "Gift Card Discounts"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthFigures"
+            },
+            "type": "array",
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spent",
+          "spending",
+          "movies",
+          "tickets",
+          "cost_per_movie",
+          "cost_per_ticket",
+          "saved_vs_full_price",
+          "gift_card_discounts",
+          "year",
+          "months"
+        ],
+        "title": "YearFigures"
       }
     }
   }

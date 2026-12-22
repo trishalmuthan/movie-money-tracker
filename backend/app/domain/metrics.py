@@ -28,22 +28,49 @@ class Period:
         return cls(dt.date(year, month, 1), dt.date(year, month, last_day))
 
 
+@dataclass(frozen=True, slots=True)
+class Spending:
+    """Money that left the bank, by what it was for. Refunds are negative, so the parts add up."""
+
+    gift_cards: Cents
+    subscription: Cents
+    my_tickets: Cents
+    guest_tickets: Cents
+    refunds: Cents
+
+    @property
+    def total(self) -> Cents:
+        return (
+            self.gift_cards
+            + self.subscription
+            + self.my_tickets
+            + self.guest_tickets
+            + self.refunds
+        )
+
+
+def spending(ledger: Ledger, period: Period) -> Spending:
+    """Gift cards when bought, bank-paid fees and tickets, and refunds to the bank."""
+    bank = PaymentSource.BANK
+    visits = [v for v in ledger.visits if v.payment_source is bank and v.date in period]
+    return Spending(
+        gift_cards=sum(load.price_paid for load in ledger.loads if load.date in period),
+        subscription=sum(
+            f.amount for f in ledger.fees if f.payment_source is bank and f.date in period
+        ),
+        my_tickets=sum(v.my_cost for v in visits),
+        guest_tickets=sum(v.guest_cost for v in visits),
+        refunds=-sum(
+            c.amount
+            for c in ledger.credits
+            if c.destination is CreditDestination.BANK and c.date in period
+        ),
+    )
+
+
 def cash_out(ledger: Ledger, period: Period) -> Cents:
     """Money that left the bank: gift card purchases + bank-paid spends - bank credits."""
-    bank = PaymentSource.BANK
-    loads = sum(load.price_paid for load in ledger.loads if load.date in period)
-    fees = sum(f.amount for f in ledger.fees if f.payment_source is bank and f.date in period)
-    visits = sum(
-        v.my_cost + v.guest_cost
-        for v in ledger.visits
-        if v.payment_source is bank and v.date in period
-    )
-    refunds = sum(
-        c.amount
-        for c in ledger.credits
-        if c.destination is CreditDestination.BANK and c.date in period
-    )
-    return loads + fees + visits - refunds
+    return spending(ledger, period).total
 
 
 def visit_count(ledger: Ledger, period: Period) -> int:
@@ -55,6 +82,21 @@ def cost_per_movie(ledger: Ledger, alloc: Allocation, period: Period) -> Cents |
     if visits == 0:
         return None
     return div_round_half_up(_effective_movie_cost(ledger, alloc, period), visits)
+
+
+def ticket_count(ledger: Ledger, period: Period) -> int:
+    """My tickets and my guests'."""
+    return sum(1 + v.guest_count for v in ledger.visits if v.date in period)
+
+
+def cost_per_ticket(ledger: Ledger, period: Period) -> Cents | None:
+    """Everything spent over every ticket: the sheet's "Cost/Ticket"."""
+    tickets = ticket_count(ledger, period)
+    if tickets == 0:
+        return None
+    spent = cash_out(ledger, period)
+    share = div_round_half_up(abs(spent), tickets)
+    return share if spent >= 0 else -share  # refunds can outweigh spending
 
 
 def guest_spend(ledger: Ledger, alloc: Allocation, period: Period) -> Cents:

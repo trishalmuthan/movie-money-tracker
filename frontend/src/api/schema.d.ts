@@ -283,6 +283,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dashboard */
+        get: operations["get_dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/import": {
         parameters: {
             query?: never;
@@ -520,6 +537,12 @@ export interface components {
             /** Id */
             id: number;
         };
+        /** DashboardOut */
+        DashboardOut: {
+            all_time: components["schemas"]["Figures"];
+            /** Years */
+            years: components["schemas"]["YearFigures"][];
+        };
         /** @enum {string} */
         EntryKind: "visit" | "fee" | "gift_card" | "credit";
         /** FeeIn */
@@ -550,6 +573,24 @@ export interface components {
             is_overridden: boolean;
             /** From Sheet */
             from_sheet: boolean;
+        };
+        /** Figures */
+        Figures: {
+            /** Spent */
+            spent: number;
+            spending: components["schemas"]["SpendingOut"];
+            /** Movies */
+            movies: number;
+            /** Tickets */
+            tickets: number;
+            /** Cost Per Movie */
+            cost_per_movie: number | null;
+            /** Cost Per Ticket */
+            cost_per_ticket: number | null;
+            /** Saved Vs Full Price */
+            saved_vs_full_price: number;
+            /** Gift Card Discounts */
+            gift_card_discounts: number;
         };
         /** FilmResult */
         FilmResult: {
@@ -922,6 +963,16 @@ export interface components {
             groups: components["schemas"]["MatchGroup"][];
             unavailable: components["schemas"]["Reason"] | null;
         };
+        /** MonthFigures */
+        MonthFigures: {
+            /** Month */
+            month: string;
+            /** Spent */
+            spent: number;
+            spending: components["schemas"]["SpendingOut"];
+            /** Movies */
+            movies: number;
+        };
         /**
          * PaymentSource
          * @enum {string}
@@ -972,6 +1023,22 @@ export interface components {
         };
         /** @enum {string} */
         Reason: "no_key" | "bad_key" | "rate_limited" | "unreachable";
+        /**
+         * SpendingOut
+         * @description Adds up to `spent`. Refunds are zero or negative.
+         */
+        SpendingOut: {
+            /** Gift Cards */
+            gift_cards: number;
+            /** Subscription */
+            subscription: number;
+            /** My Tickets */
+            my_tickets: number;
+            /** Guest Tickets */
+            guest_tickets: number;
+            /** Refunds */
+            refunds: number;
+        };
         /** TmdbStatusOut */
         TmdbStatusOut: {
             /** Status */
@@ -1064,6 +1131,28 @@ export interface components {
             id: number;
             /** Poster Url */
             poster_url: string | null;
+        };
+        /** YearFigures */
+        YearFigures: {
+            /** Spent */
+            spent: number;
+            spending: components["schemas"]["SpendingOut"];
+            /** Movies */
+            movies: number;
+            /** Tickets */
+            tickets: number;
+            /** Cost Per Movie */
+            cost_per_movie: number | null;
+            /** Cost Per Ticket */
+            cost_per_ticket: number | null;
+            /** Saved Vs Full Price */
+            saved_vs_full_price: number;
+            /** Gift Card Discounts */
+            gift_card_discounts: number;
+            /** Year */
+            year: number;
+            /** Months */
+            months: components["schemas"]["MonthFigures"][];
         };
     };
     responses: never;
@@ -1988,6 +2077,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dashboard_api_v1_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
                 };
             };
         };
