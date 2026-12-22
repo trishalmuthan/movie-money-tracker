@@ -38,7 +38,7 @@ export function FilmCalendar({ films, viewPicker }: FilmCalendarProps) {
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="font-display text-4xl leading-none font-bold md:text-[2.75rem]">
-            {plural(movies, 'movie')} in {year}
+            {plural(movies, 'visit')} in {year}
           </h1>
           <p className="mt-2 text-dim">{habit(days)}</p>
         </div>
@@ -82,7 +82,7 @@ function Month({ month, today, byDay, delay, linkTo }: MonthProps) {
   const movies = days.reduce((total, day) => total + (byDay.get(day)?.length ?? 0), 0)
   const name = monthLabel(month).split(' ')[0]
   return (
-    <section aria-label={`${name}, ${plural(movies, 'movie')}`}>
+    <section aria-label={`${name}, ${plural(movies, 'visit')}`}>
       <h2 className="flex items-baseline justify-between">
         <span className="font-display text-2xl font-bold">{name}</span>
         {movies > 0 && <span className="money text-xl">{movies}</span>}

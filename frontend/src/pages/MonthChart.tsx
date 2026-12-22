@@ -47,7 +47,7 @@ export function MonthChart({ months, movies }: { months: Month[]; movies: number
       <Glow url={inMonth(chosen.month).find((e) => e.poster_url)?.poster_url} />
       <div className="flex items-baseline justify-between gap-4">
         <h2 id={headingId} className="font-display text-2xl font-bold">
-          {plural(movies, 'movie')} and what each month cost
+          {plural(movies, 'visit')} and what each month cost
         </h2>
         <p className="hidden text-sm text-dim md:block">Pick a month to see what's in it</p>
       </div>
@@ -148,7 +148,7 @@ function MonthColumn({ month, delay, visits, biggest, pressed, crowded, onPick }
   )
 }
 
-const describeMovies = (movies: number) => (movies === 0 ? 'No movies' : plural(movies, 'movie'))
+const describeMovies = (movies: number) => (movies === 0 ? 'No visits' : plural(movies, 'visit'))
 
 type MonthDetailProps = { month: Month; entries: ActivityEntry[]; loading: boolean }
 

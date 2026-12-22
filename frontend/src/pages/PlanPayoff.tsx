@@ -45,7 +45,7 @@ function ThisMonth({ month }: { month: PlanMonth }) {
       <h3 className="font-display text-2xl leading-tight font-bold text-balance">
         {more === 0
           ? `${chain} has paid for itself this month`
-          : `${plural(more, 'more movie')} and ${chain} pays for itself this month`}
+          : `${plural(more, 'more visit')} and ${chain} pays for itself this month`}
       </h3>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {Array.from({ length: month.movies + more }, (_, i) => (
@@ -53,7 +53,7 @@ function ThisMonth({ month }: { month: PlanMonth }) {
         ))}
       </div>
       <p className="mt-3 text-sm text-dim">
-        {month.movies === 0 ? 'No movies yet' : `${plural(month.movies, 'movie')}, worth ${formatCents(month.worth)}`}
+        {month.movies === 0 ? 'No visits yet' : `${plural(month.movies, 'visit')}, worth ${formatCents(month.worth)}`}
         {' '}against the {formatCents(month.fee)} fee
       </p>
     </div>
@@ -62,7 +62,7 @@ function ThisMonth({ month }: { month: PlanMonth }) {
 
 function PastMonth({ month }: { month: PlanMonth }) {
   const name = monthLabel(month.month)
-  const label = `${name}, ${month.chain_name}: ${plural(month.movies, 'movie')}, ${
+  const label = `${name}, ${month.chain_name}: ${plural(month.movies, 'visit')}, ${
     paidOff(month) ? 'paid off' : `${month.more_needed} short`
   }`
   return (

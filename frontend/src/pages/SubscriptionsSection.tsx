@@ -50,9 +50,9 @@ export function SubscriptionsSection() {
   } else if (chains.data.length === 0) {
     body = (
       <p className="mt-6">
-        A subscription belongs to a theatre chain.{' '}
+        A subscription belongs to a theater chain.{' '}
         <a href="#chains-heading" className="text-brass underline underline-offset-4">
-          Add a theatre chain
+          Add a theater chain
         </a>{' '}
         first.
       </p>

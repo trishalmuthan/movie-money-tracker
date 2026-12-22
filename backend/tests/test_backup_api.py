@@ -176,8 +176,8 @@ def test_the_download_has_every_entry_in_dollars(client: TestClient) -> None:
             name: list(csv.reader(io.StringIO(archive.read(name).decode("utf-8-sig"))))
             for name in names
         }
-    assert names == {"movies.csv", "gift-cards.csv", "subscription-fees.csv", "refunds.csv"}
-    assert rows["movies.csv"] == [
+    assert names == {"visits.csv", "gift-cards.csv", "subscription-fees.csv", "refunds.csv"}
+    assert rows["visits.csv"] == [
         ["Date", "Film", "Chain", "My ticket", "Guests", "Guest tickets", "Paid with", "Note"],
         ["2026-10-01", "Amélie, again", "Rialto", "6.50", "1", "6.50", "Bank", ""],
     ]

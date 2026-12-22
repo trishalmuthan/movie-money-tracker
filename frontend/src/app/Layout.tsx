@@ -8,7 +8,7 @@ import { useApiStatus } from './useApiStatus'
 
 const NAV = [
   { to: '/', label: 'Dashboard' },
-  { to: '/films', label: 'Films' },
+  { to: '/films', label: 'Visits' },
   'log',
   { to: '/money', label: 'Money' },
   { to: '/settings', label: 'Settings' },

@@ -32,7 +32,7 @@ async function figure(label: string) {
   return within(term.parentElement!)
 }
 
-const headline = () => screen.findByRole('heading', { level: 1, name: /movie/i })
+const headline = () => screen.findByRole('heading', { level: 1, name: /visit/i })
 const month = (name: RegExp) => screen.findByRole('button', { name })
 const bars = (column: HTMLElement) =>
   [...column.querySelectorAll<HTMLElement>('[data-part]')].map((bar) => bar.dataset.part)
@@ -46,9 +46,9 @@ afterEach(() => {
 })
 
 describe('Dashboard', () => {
-  it('opens on the latest year with what a movie costs you', async () => {
+  it('opens on the latest year with what a visit costs you', async () => {
     show()
-    expect(await headline()).toHaveTextContent('You pay $7.00 a movie instead of $15.00')
+    expect(await headline()).toHaveTextContent('You pay $7.00 a visit instead of $15.00')
     expect((await figure('Spent in 2026 so far')).getByText('$18.00')).toBeInTheDocument()
     expect((await figure('Tickets')).getByText('$18.00')).toBeInTheDocument()
     expect((await figure('Gift cards')).getByText('$0.00')).toBeInTheDocument()
@@ -56,7 +56,7 @@ describe('Dashboard', () => {
 
   it('compares with the year before', async () => {
     show()
-    const movies = await figure('Movies')
+    const movies = await figure('Theater visits')
     expect(movies.getByText('2')).toBeInTheDocument()
     expect(movies.getByText('1 in 2025')).toBeInTheDocument()
     expect((await figure('Cost per ticket, with guests')).getByText('$23.00 in 2025')).toBeInTheDocument()
@@ -69,7 +69,7 @@ describe('Dashboard', () => {
     const router = show()
     const user = userEvent.setup()
     await user.click(await screen.findByRole('radio', { name: '2025' }))
-    expect(await headline()).toHaveTextContent('You paid $10.00 a movie instead of $15.00')
+    expect(await headline()).toHaveTextContent('You paid $10.00 a visit instead of $15.00')
     expect((await figure('Spent in 2025')).getByText('$46.00')).toBeInTheDocument()
     expect(screen.getByText('Less $4.00 refunded')).toBeInTheDocument()
     expect(router.state.location.search).toBe('?year=2025')
@@ -87,17 +87,17 @@ describe('Dashboard', () => {
   it('says so when full price would have been cheaper', async () => {
     const [year] = DASHBOARD.years
     show({ ...DASHBOARD, years: [{ ...year, cost_per_movie: 1900, saved_vs_full_price: -800 }] })
-    expect(await headline()).toHaveTextContent('You pay $19.00 a movie, more than the $15.00 full price')
+    expect(await headline()).toHaveTextContent('You pay $19.00 a visit, more than the $15.00 full price')
     const saved = await figure('Saved vs. full price')
     expect(saved.getByText('-$8.00')).toBeInTheDocument()
     expect(saved.getByText('Full-price tickets would have cost less')).toBeInTheDocument()
   })
 
-  it('has no cost per movie before the first movie', async () => {
+  it('has no cost per visit before the first visit', async () => {
     const [year] = DASHBOARD.years
     const none = { movies: 0, tickets: 0, cost_per_movie: null, full_price_per_movie: null, cost_per_ticket: null }
     show({ ...DASHBOARD, years: [{ ...year, ...none, months: [{ ...year.months[0], movies: 0 }] }] })
-    expect(await headline()).toHaveTextContent('No movies in 2026 yet')
+    expect(await headline()).toHaveTextContent('No visits in 2026 yet')
     expect((await figure('Cost per ticket, with guests')).getByText('—')).toBeInTheDocument()
   })
 
@@ -106,7 +106,7 @@ describe('Dashboard', () => {
     expect(await screen.findByRole('link', { name: 'Log a visit' })).toHaveAttribute('href', '/?log=movie')
     expect(screen.getByRole('link', { name: 'Add a gift card' })).toHaveAttribute('href', '/?log=gift-card')
     expect(screen.getByRole('link', { name: 'Import your sheet' })).toHaveAttribute('href', '/import')
-    expect(screen.queryByText('Movies')).not.toBeInTheDocument()
+    expect(screen.queryByText('Theater visits')).not.toBeInTheDocument()
   })
 
   it('sends old filtered Activity links to Activity', async () => {
@@ -120,7 +120,7 @@ describe('Months', () => {
   it('stacks a poster for each movie over what the month cost', async () => {
     show()
     const january = await month(/^January 2026/)
-    expect(january).toHaveAccessibleName('January 2026: 1 movie, $18.00 spent. Tickets $18.00')
+    expect(january).toHaveAccessibleName('January 2026: 1 visit, $18.00 spent. Tickets $18.00')
     await waitFor(() => expect(january.querySelector('img')).toHaveAttribute('src', poster_url))
     expect(bars(january)).toEqual(['tickets'])
   })
@@ -128,7 +128,7 @@ describe('Months', () => {
   it('handles a month with only a refund, and one that cost nothing', async () => {
     show(DASHBOARD, '/?year=2025')
     const december = await month(/^December 2025/)
-    expect(december).toHaveAccessibleName('December 2025: No movies, -$4.00 spent. Refunds -$4.00')
+    expect(december).toHaveAccessibleName('December 2025: No visits, -$4.00 spent. Refunds -$4.00')
     expect(bars(december)).toEqual([])
     expect(bars(await month(/^November 2025/))).toEqual(['gift_cards', 'subscription'])
   })

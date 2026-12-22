@@ -10,7 +10,7 @@ type FactsStripProps = {
   onGenre: (genre: string | null) => void
 }
 
-/** How long you've sat in the dark and what an hour cost, over genres that filter the wall. */
+/** How long you've sat in a theater and what an hour cost, over genres that filter the wall. */
 export function FactsStrip({ films, genre, onGenre }: FactsStripProps) {
   const { data } = useFacts()
   if (!data || data.minutes === 0) return null
@@ -20,11 +20,11 @@ export function FactsStrip({ films, genre, onGenre }: FactsStripProps) {
     <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
       <div>
         <p className="font-display text-2xl leading-tight font-bold text-balance">
-          {plural(Math.round(data.minutes / 60), 'hour')} in the dark
+          {plural(Math.round(data.minutes / 60), 'hour')} in a theater seat
           {data.cost_per_hour !== null && `, at ${formatCents(data.cost_per_hour)} an hour`}
         </p>
         <p className="mt-1 text-sm text-dim">
-          {data.longest && `Longest: ${data.longest.title}, ${duration(data.longest.minutes)}.`}
+          {data.longest && `Longest sit: ${data.longest.title}, ${duration(data.longest.minutes)}.`}
           {missing > 0 && ` Leaves out ${plural(missing, 'visit')} with no known length.`}
         </p>
       </div>

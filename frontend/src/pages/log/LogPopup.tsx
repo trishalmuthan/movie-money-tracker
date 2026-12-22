@@ -24,7 +24,7 @@ export type EntryProps = {
 }
 
 const TYPES: { value: LogType; label: string; title: string }[] = [
-  { value: 'movie', label: 'Movie', title: 'Log a visit' },
+  { value: 'movie', label: 'Visit', title: 'Log a visit' },
   { value: 'gift-card', label: 'Gift card', title: 'Add a gift card' },
   { value: 'refund', label: 'Refund', title: 'Add a refund' },
 ]

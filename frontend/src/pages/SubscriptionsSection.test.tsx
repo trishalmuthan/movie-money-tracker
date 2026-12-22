@@ -194,7 +194,7 @@ describe('Subscriptions', () => {
   it('asks for a chain first when there are none', async () => {
     plansApi([], { chains: [] })
     renderWithQuery(<SubscriptionsSection />)
-    const link = await screen.findByRole('link', { name: 'Add a theatre chain' })
+    const link = await screen.findByRole('link', { name: 'Add a theater chain' })
     expect(link).toHaveAttribute('href', '#chains-heading')
     expect(screen.queryByRole('button', { name: 'Add subscription' })).not.toBeInTheDocument()
   })

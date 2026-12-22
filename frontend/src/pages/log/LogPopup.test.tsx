@@ -38,15 +38,15 @@ describe('The log pop-up', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('starts on a movie, ready to type its name', async () => {
+  it('starts on a visit, ready to type the film', async () => {
     logApi()
     renderLog('log=movie')
     const dialog = await screen.findByRole('dialog', { name: 'Log a visit' })
     expect(await within(dialog).findByLabelText('Film')).toHaveFocus()
-    expect(within(dialog).getByRole('radio', { name: 'Movie' })).toBeChecked()
+    expect(within(dialog).getByRole('radio', { name: 'Visit' })).toBeChecked()
   })
 
-  it('switches between a movie, a gift card and a refund', async () => {
+  it('switches between a visit, a gift card and a refund', async () => {
     logApi()
     const router = renderLog('year=2025&log=movie')
     const user = userEvent.setup()
@@ -97,7 +97,7 @@ describe('The log pop-up', () => {
     renderLog('edit=visit-7')
     expect(await screen.findByRole('dialog', { name: 'Edit visit' })).toBeInTheDocument()
     expect(await screen.findByDisplayValue('Night Harbor')).toBeInTheDocument()
-    expect(screen.queryByRole('radio', { name: 'Movie' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'Visit' })).not.toBeInTheDocument()
   })
 
   it('never reopens an entry with old details', async () => {

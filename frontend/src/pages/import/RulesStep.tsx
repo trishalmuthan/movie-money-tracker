@@ -40,7 +40,7 @@ export function RulesStep({ chains, choices, onChange }: RulesStepProps) {
 
       <h3 className="mt-8 font-semibold">Which chain each row belongs to</h3>
       <p className="mt-1 max-w-prose text-sm text-dim">
-        The sheet doesn't say where you watched each film. If you switched chains, add the last day at the old
+        The sheet doesn't say which theater each visit was at. If you switched chains, add the last day at the old
         one. Gift cards that name their chain keep it.
       </p>
       <ol className="mt-4 flex flex-col gap-4">

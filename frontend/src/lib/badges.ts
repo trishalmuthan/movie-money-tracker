@@ -54,32 +54,32 @@ export function badgesFor(films: FilmSeen[], months: PlanMonth[]): Badge[] {
   }
 
   return [
-    badge('first', '1st', 'Opening night', 'Log your first movie', 1, count),
-    badge('movies-25', '25', 'Regular', 'See 25 movies', 25, count),
-    badge('movies-50', '50', 'Season ticket', 'See 50 movies', 50, count),
-    badge('movies-100', '100', 'Centurion', 'See 100 movies', 100, count),
-    badge('movies-250', '250', 'Part of the furniture', 'See 250 movies', 250, count),
-    badge('double', '2', 'Double feature', 'See two movies in one day', 2, sameDay),
-    badge('triple', '3', 'Triple feature', 'See three movies in one day', 3, sameDay),
-    badge('six', '6', 'Six in a month', 'See six movies in one month', 6, sameMonth),
-    badge('ten', '10', 'Ten in a month', 'See ten movies in one month', 10, sameMonth),
-    badge('weeks', '4wk', 'Every week', 'Go four weeks in a row', 4, weeksInARow),
-    badge('weeks-10', '10wk', 'Standing date', 'Go ten weeks in a row', 10, weeksInARow),
-    badge('hours-24', '24h', 'All day long', 'Watch 24 hours of movies', 24, hours),
-    badge('hours-100', '100h', '100 hours in the dark', 'Watch 100 hours of movies', 100, hours),
-    badge('hours-250', '250h', 'Nocturnal', 'Watch 250 hours of movies', 250, hours),
-    badge('marathon', '3h', 'Marathon', 'Sit through a movie of 3 hours or more', 180, () => (v) => v.film.runtime ?? 0),
-    badge('encore', '×2', 'Encore', 'See the same movie twice', 2, () =>
+    badge('first', '1st', 'Opening night', 'Log your first theater visit', 1, count),
+    badge('movies-25', '25', 'Regular', 'Go to the theater 25 times', 25, count),
+    badge('movies-50', '50', 'Season ticket', 'Go to the theater 50 times', 50, count),
+    badge('movies-100', '100', 'Centurion', 'Go to the theater 100 times', 100, count),
+    badge('movies-250', '250', 'Part of the furniture', 'Go to the theater 250 times', 250, count),
+    badge('double', '2', 'Double feature', 'Make two visits in one day', 2, sameDay),
+    badge('triple', '3', 'Triple feature', 'Make three visits in one day', 3, sameDay),
+    badge('six', '6', 'Six in a month', 'Make six visits in one month', 6, sameMonth),
+    badge('ten', '10', 'Ten in a month', 'Make ten visits in one month', 10, sameMonth),
+    badge('weeks', '4wk', 'Every week', 'Go to the theater four weeks in a row', 4, weeksInARow),
+    badge('weeks-10', '10wk', 'Standing date', 'Go to the theater ten weeks in a row', 10, weeksInARow),
+    badge('hours-24', '24h', 'All day long', 'Spend 24 hours in a theater seat', 24, hours),
+    badge('hours-100', '100h', '100 hours in the dark', 'Spend 100 hours in a theater seat', 100, hours),
+    badge('hours-250', '250h', 'Nocturnal', 'Spend 250 hours in a theater seat', 250, hours),
+    badge('marathon', '3h', 'Marathon', 'Stay in your seat for 3 hours or more', 180, () => (v) => v.film.runtime ?? 0),
+    badge('encore', '×2', 'Encore', 'Go back for the same film', 2, () =>
       tally((v) => `${v.film.tmdb_id ?? v.film.title}`),
     ),
-    badge('party', '+4', 'Party of five', 'Bring four guests to one movie', 4, () => (v) => v.guests),
+    badge('party', '+4', 'Party of five', 'Bring four guests on one visit', 4, () => (v) => v.guests),
     badge('host', '+20', 'Good host', 'Bring guests 20 times in all', 20, () => {
       let guests = 0
       return (v) => (guests += v.guests)
     }),
-    badge('genres', '10', 'Bit of everything', 'See movies in 10 genres', 10, genres),
-    badge('genres-16', '16', 'Omnivore', 'See movies in 16 genres', 16, genres),
-    badge('classic', '20y', 'Time traveler', 'See a movie at least 20 years old', 20, () => (v) =>
+    badge('genres', '10', 'Bit of everything', 'See 10 genres on the big screen', 10, genres),
+    badge('genres-16', '16', 'Omnivore', 'See 16 genres on the big screen', 16, genres),
+    badge('classic', '20y', 'Time traveler', 'Catch a film 20 or more years old on the big screen', 20, () => (v) =>
       v.film.year === null ? 0 : Number(v.date.slice(0, 4)) - v.film.year,
     ),
     { id: 'paid', mark: '$', name: 'Paid for itself', how: 'Get your money back from a subscription month', need: 1, ...paidInARow(months, 1) },

@@ -119,7 +119,7 @@ function BackToFilms() {
 function ToFilms() {
   return (
     <Link to="/films" className="text-brass underline underline-offset-4">
-      See your films
+      See your visits
     </Link>
   )
 }
@@ -253,7 +253,7 @@ function LinkedFilms({ linked }: { linked: LinkedFilm[] }) {
         Matched {plural(visits, 'visit')} automatically
       </h2>
       <p className="mt-1 max-w-prose text-dim">
-        If one is wrong, edit the visit from Films and pick the right film.
+        If one is wrong, edit it from Visits and pick the right film.
       </p>
       <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
         {linked.map((item) => (

@@ -28,15 +28,15 @@ afterEach(() => {
 })
 
 describe('PlanPayoff', () => {
-  it('says how many more movies this month needs, and how earlier months went', async () => {
+  it('says how many more visits this month needs, and how earlier months went', async () => {
     show(2026)
-    expect(await screen.findByText('2 more movies and Rialto pays for itself this month')).toBeInTheDocument()
-    expect(screen.getByText('1 movie, worth $13.00 against the $29.99 fee')).toBeInTheDocument()
+    expect(await screen.findByText('2 more visits and Rialto pays for itself this month')).toBeInTheDocument()
+    expect(screen.getByText('1 visit, worth $13.00 against the $29.99 fee')).toBeInTheDocument()
     expect(screen.getByText('Paid off in 1 of 2 months before this')).toBeInTheDocument()
     const past = within(screen.getByRole('list')).getAllByRole('listitem')
     expect(past.map((item) => item.title)).toEqual([
-      'October 2026, Rialto: 1 movie, 2 short',
-      'November 2026, Rialto: 4 movies, paid off',
+      'October 2026, Rialto: 1 visit, 2 short',
+      'November 2026, Rialto: 4 visits, paid off',
     ])
   })
 
@@ -57,7 +57,7 @@ describe('Celebrations', () => {
     return <button onClick={() => void client.invalidateQueries()}>Refresh</button>
   }
 
-  it('celebrates the movie that pays it off, once, and never on opening the app', async () => {
+  it('celebrates the visit that pays it off, once, and never on opening the app', async () => {
     let now = month('2026-12', 3, 0, true)
     mockApi({ 'GET /api/v1/films': () => [], 'GET /api/v1/break-even': () => [now] })
     renderRoutes([{ path: '/', element: <><Celebrations /><PlanPayoff year={null} /><Refetch /></> }], '/')
@@ -67,13 +67,13 @@ describe('Celebrations', () => {
 
     now = month('2026-12', 2, 1, true)
     await user.click(screen.getByRole('button', { name: 'Refresh' }))
-    await screen.findByText('1 more movie and Rialto pays for itself this month')
+    await screen.findByText('1 more visit and Rialto pays for itself this month')
     now = month('2026-12', 3, 0, true)
     await user.click(screen.getByRole('button', { name: 'Refresh' }))
     expect(await screen.findByText('Rialto just paid for itself this month!')).toBeInTheDocument()
     now = month('2026-12', 4, 0, true)
     await user.click(screen.getByRole('button', { name: 'Refresh' }))
-    await screen.findByText('4 movies, worth $52.00 against the $29.99 fee')
+    await screen.findByText('4 visits, worth $52.00 against the $29.99 fee')
     expect(confetti).toHaveBeenCalledTimes(1)
   })
 })
