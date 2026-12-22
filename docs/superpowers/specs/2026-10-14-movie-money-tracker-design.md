@@ -10,10 +10,9 @@ Movie Money Tracker answers one question: **what does my moviegoing actually cos
 
 Today this lives in a Google Sheet with one tab per year and the columns *Item, Net Cost, Number of Tickets, Date*. The sheet has three kinds of row: films, monthly "Movie Club" subscription fees, and gift card purchases. The owner has an unlimited subscription, so most films cost $0.00. Occasionally there's a small booking fee (around $0.50) or tickets bought for friends. Gift cards are bought at a discount and their balance pays the monthly fee.
 
-The sheet has two problems:
+The sheet can't answer the interesting questions: effective cost per movie after gift card discounts, how much the unlimited plan is saving, and how this year compares to last year.
 
-1. **It mixes money spent with balance loaded.** "Total Cost" sums every row. When a fee is paid from a gift card that was already counted, the money is counted twice, or the fee is simply never logged. The 2026 tab has no fees after March.
-2. **It can't answer the interesting questions:** effective cost per movie after gift card discounts, remaining gift card balance, how much the unlimited plan is saving, and how this year compares to last year.
+*Correction (2026-12-21):* this spec first said the sheet counts money twice. It doesn't. A price in the sheet is money that left the bank, and anything a gift card paid for is logged at $0.00 or not at all.
 
 The app replaces the sheet. It's a local web app with TMDB posters to make the data pleasant to browse.
 
@@ -30,10 +29,10 @@ The app replaces the sheet. It's a local web app with TMDB posters to make the d
 | --- | --- |
 | **Chain** | A theatre chain (Regal, Cinemark, …). Gift card balances and subscriptions belong to a chain. |
 | **Gift card load** | Buying a gift card: *price paid* (cash out) for a *face value* (balance gained). |
-| **Wallet** | The running gift card balance for a chain. |
+| **Wallet** | The queue of gift cards for a chain, used to work out discounts. Its balance isn't shown: small card uses aren't logged, so it would be wrong. |
 | **Payment source** | How something was paid: `gift_card` (from the wallet), `bank` (direct cash) or `free` (nothing owed). |
 | **Visit** | Me watching one film once. Guest tickets ride along on a visit but are not visits. |
-| **Cash out** | Money that left my bank account. |
+| **Cash out** | Money that left my bank account. Shown in the app as **Spent**. |
 | **Effective cost** | What something really cost after gift card discounts. |
 
 ## 3. Domain model
@@ -137,8 +136,8 @@ These rules are implemented as pure functions in `backend/app/domain/` (no datab
 Notation: for a chain *c*, `L(c)` is its gift card loads and `G(c)` is everything paid from its wallet (fee charges, plus visits' `my_cost` + `guest_cost`, with `payment_source = gift_card`).
 
 1. **Cash out** (per period) = Σ load `price_paid` + Σ bank-paid fee charges + Σ bank-paid visit (`my_cost` + `guest_cost`) − Σ bank credits. Everything is dated by its own date.
-2. **Wallet balance** (per chain, as of a date) = Σ `face_value` of L(c) + Σ gift-card credits − Σ amounts of G(c). A negative balance is allowed (it means a top-up is needed) and is flagged on the dashboard.
-3. **Runway** (per chain) = ⌊balance ÷ the active plan's amount⌋ months, shown only when the active plan pays from `gift_card`.
+2. *Removed (2026-12-21): wallet balance.* The theatre's own app shows it.
+3. *Removed (2026-12-21): runway.*
 4. **Oldest card first (FIFO).** Each chain's wallet is a queue of *lots*, one per gift card load. Each lot is ordered by date, then id, and has a rate = `price_paid` ÷ `face_value`.
    - Gift-card-paid amounts in G(c) are processed in date order (ties broken by id). Each one draws from the oldest lot with money remaining, spilling into the next lot if needed.
    - A gift-card credit adds a lot with `price_paid` = 0 on its date. Refunded balance was already paid for once.
@@ -146,13 +145,14 @@ Notation: for a chain *c*, `L(c)` is its gift card loads and `G(c)` is everythin
    - Example: Card A was $35 for $50 (rate 0.70), so a $5.99 fee drawn from it costs **$4.19**. Buying a later card never changes it.
    - Split example: a $5.99 fee with $2.00 left on Card A (0.70) and the rest on Card B ($45 for $50, 0.90) costs $1.40 + $3.59 = **$4.99**.
    - **Exact totals:** the draw that empties a lot is costed at that lot's `price_paid` minus everything already costed from it. A fully used card's draws therefore add up to exactly its `price_paid`, with no rounding drift.
-   - **Overdraft:** any part of a charge with no lot left is *uncovered*. It's costed at face (rate 1) and flagged on the dashboard. When a later load arrives, it covers that debt first, and the overdrawn charges are re-costed at the new lot's rate. This is the only way a later card changes an earlier number.
+   - **Overdraft:** any part of a charge with no lot left is *uncovered*. It's costed at face (rate 1). When a later load arrives, it covers that debt first, and the overdrawn charges are re-costed at the new lot's rate. This is the only way a later card changes an earlier number.
    - History only changes when an entry is added, edited or deleted with a date before the latest draw. Effective costs are recomputed from the full ledger each time, never stored.
-6. **Cost per movie** (per period) = (Σ effective fee charges + Σ effective visit `my_cost`) ÷ number of visits. Undefined (shown as "—") when there are no visits.
+6. **Cost per movie** (per period) = (Σ effective fee charges + Σ effective visit `my_cost`) ÷ number of visits. Undefined (shown as "—") when there are no visits. **Cost per ticket** = cash out ÷ (visits + guest tickets), the sheet's own "Cost/Ticket".
 7. **Guest spend** (per period) = Σ effective `guest_cost`. It's reported on its own and never counted in cost per movie.
 8. **Savings**
    - **Gift card discount** = Σ (`face_value` − `price_paid`) over loads.
    - **Unlimited savings** (per period) = Σ over visits of the chain's `standard_ticket_price` − (Σ effective fees + Σ effective visit `my_cost`). This can be negative, which means the plan didn't pay off that period.
+   - The two are never added together: unlimited savings already includes the discount on card-paid fees.
 
 ### Acceptance fixtures
 
@@ -165,10 +165,10 @@ The real sheet rows (2025 and 2026 tabs, as of 2026-10-14) become test fixtures:
 
 ### 5.1 Dashboard (home)
 
-- **Year filter:** each year present in the data, plus "All time". Defaults to the current year.
-- **KPI tiles:** cash out, cost per movie, visits, wallet balance (per chain, with runway), total savings (discount + unlimited).
-- **Monthly chart:** bars for cash out and effective cost per month, with a line for visits.
-- **Year over year:** a table and chart comparing years by category (subscription fees, gift card loads, my ticket costs, guest spend, credits) and by chain.
+- **Year filter:** each year present in the data, plus "All time". Defaults to the latest year with entries.
+- **Figures:** spent, movies, cost per movie, cost per ticket, saved vs. full price, gift card discounts.
+- **Monthly chart:** spending per month by category, with the number of movies.
+- **Year over year:** a table comparing years by category (gift cards, subscription, my tickets, guest tickets, refunds).
 
 ### 5.2 Activity
 
@@ -183,7 +183,7 @@ One ledger of every entry (visits, loads, fee charges, credits), newest first.
 A fast form with a mobile-friendly layout. The app is localhost-only in v1: access from a phone on the local network is deferred, because it would expose an app with no login to everyone on the Wi-Fi.
 
 - Film title search via TMDB (debounced). Picking a result fills in the title and poster. Free text is allowed when there's no match.
-- Date (defaults to today), chain (defaults to the chain of the most recent visit), my cost (defaults to $0.00), guests (count + cost), payment source (defaults to `free` when costs are 0, otherwise `gift_card`).
+- Date (defaults to today), chain (defaults to the chain of the most recent visit), my cost (defaults to $0.00), guests (count + cost), payment source (defaults to `free` when costs are 0, otherwise `bank`).
 
 ### 5.4 Add gift card
 
@@ -255,7 +255,7 @@ movie-money-tracker/
 - **Backend:** Python 3.14, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, httpx.
   - SQLite database at the path in `DATABASE_URL` (default `./data/app.db`).
   - Every endpoint is under `/api/v1`.
-- **Frontend:** React, TypeScript, React Router, TanStack Query, Recharts, Tailwind CSS.
+- **Frontend:** React, TypeScript, React Router, TanStack Query, Tailwind CSS.
   - API types are generated from FastAPI's OpenAPI schema with `openapi-typescript`. CI fails if they're stale.
 - **Running it:**
   - Development: `uvicorn` with Vite's dev server proxying `/api`.
@@ -279,11 +279,11 @@ movie-money-tracker/
 
 - **Domain:** pytest, written test-first.
   - Each rule in §4 has hand-worked cases, including the real-sheet fixtures.
-  - Edge cases: no loads, negative wallet, zero visits, rounding.
+  - Edge cases: no loads, spending no card covers, zero visits, rounding.
 - **API:** FastAPI `TestClient` against a temporary SQLite database for each test. Covers CRUD, validation errors, fee generation idempotency and the import commit.
 - **TMDB:** the client is tested with made-up responses through a fake transport. There are no live calls in CI.
 - **Frontend:** Vitest + Testing Library for forms and dashboard components.
-- **End-to-end:** one Playwright smoke test: start the app, log a visit, see it on the dashboard and in Activity.
+- **End-to-end:** every UI PR is checked by hand in a real browser. There is no automated browser test in v1.
 - **CI (GitHub Actions, every PR):**
   - backend: `ruff check`, `ruff format --check`, `pyright`, `pytest`;
   - frontend: `eslint`, `tsc --noEmit`, `vitest run`, OpenAPI types up to date.
@@ -313,6 +313,6 @@ movie-money-tracker/
 | M3 | Subscriptions | Plan periods, fee generation, per-month overrides, Settings → plans. |
 | M5 | Import | CSV upload, classify, review, commit; verified against the real sheet. Built before M4. |
 | M4 | TMDB | Search, film cache, poster cache, Films grid, posters across the UI, matching posters for existing visits. |
-| M6 | Dashboard | KPIs, monthly chart, year over year, wallet runway, savings. |
+| M6 | Dashboard | Spending, cost per movie, savings, monthly chart, year over year. |
 
 v1 is done when M0–M6 are merged, the real sheet history is imported, and the import's per-tab legacy totals match the sheet.
