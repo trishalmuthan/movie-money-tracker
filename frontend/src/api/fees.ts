@@ -11,6 +11,7 @@ export function useFee(id: number) {
   return useQuery({
     queryKey: ['fees', id],
     queryFn: () => unwrap(api.GET('/api/v1/fees/{fee_id}', { params: { path: { fee_id: id } } })),
+    gcTime: 0, // its form starts from this, so never from an old copy
   })
 }
 

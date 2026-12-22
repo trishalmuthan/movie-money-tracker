@@ -2,8 +2,8 @@ import { Link, useSearchParams } from 'react-router'
 import { useChains } from '../api/chains'
 import { errorMessage } from '../api/errors'
 import { useFilms, type FilmSeen } from '../api/films'
-import { editPath } from '../lib/activity'
 import { longDate } from '../lib/dates'
+import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
@@ -59,6 +59,7 @@ const PAID_WITH: Record<string, string> = {
 
 function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelProps) {
   const chains = useChains()
+  const links = useLogLinks()
   const cost = film.my_cost === 0 ? 'free for you' : `cost you ${formatCents(film.my_cost)}`
 
   function describe(visit: FilmSeen['log'][number]) {
@@ -110,7 +111,8 @@ function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelP
               {visit.note && <p className="mt-1 text-sm">{visit.note}</p>}
               <div className="mt-1 -ml-2 flex flex-wrap gap-1">
                 <Link
-                  to={editPath({ kind: 'visit', id: visit.id })}
+                  to={links.edit({ kind: 'visit', id: visit.id })}
+                  preventScrollReset
                   className={quietButton}
                   aria-label={`Edit visit on ${date}`}
                 >

@@ -13,9 +13,9 @@ type OverlayProps = {
 
 const LOOK = {
   popup:
-    'inset-x-3 top-1/2 mx-auto max-h-[calc(100dvh-1.5rem)] max-w-3xl -translate-y-1/2 rounded-xl border data-[state=closed]:animate-popup-out data-[state=open]:animate-popup-in',
+    'inset-x-3 top-1/2 z-50 mx-auto max-h-[calc(100dvh-1.5rem)] max-w-2xl -translate-y-1/2 rounded-xl border bg-house data-[state=closed]:animate-popup-out data-[state=open]:animate-popup-in',
   panel:
-    'inset-y-0 right-0 w-[26rem] max-w-[92vw] border-l data-[state=closed]:animate-panel-out data-[state=open]:animate-panel-in',
+    'inset-y-0 right-0 z-40 w-[26rem] max-w-[92vw] border-l bg-house-raised data-[state=closed]:animate-panel-out data-[state=open]:animate-panel-in',
 }
 
 function Overlay({ look, title, hideTitle, onClosed, children }: OverlayProps & { look: keyof typeof LOOK }) {
@@ -28,15 +28,24 @@ function Overlay({ look, title, hideTitle, onClosed, children }: OverlayProps & 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && close()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-30 bg-black/65 backdrop-blur-[3px] data-[state=closed]:animate-shade-out data-[state=open]:animate-shade-in" />
+        <Dialog.Overlay className={`fixed inset-0 bg-black/65 backdrop-blur-[3px] data-[state=closed]:animate-shade-out data-[state=open]:animate-shade-in ${
+            look === 'popup' ? 'z-45' : 'z-30' // a pop-up can open over a panel
+          }`} />
         <Dialog.Content
           aria-describedby={undefined}
           // Radix hands focus back here, after the closing animation.
           onCloseAutoFocus={() => closing.current && onClosed()}
-          className={`fixed z-40 overflow-x-hidden overflow-y-auto border-line bg-house-raised shadow-2xl shadow-black/60 outline-none ${LOOK[look]}`}
+          // A stray click outside mustn't throw away what you've typed.
+          onInteractOutside={(event) => look === 'popup' && event.preventDefault()}
+          // Escape closes an open list of suggestions before it closes the window around it.
+          onEscapeKeyDown={(event) => {
+            const list = (event.target as HTMLElement).closest?.('[aria-expanded="true"]')
+            if (list) event.preventDefault()
+          }}
+          className={`fixed overflow-x-hidden overflow-y-auto border-line shadow-2xl shadow-black/60 outline-none ${LOOK[look]}`}
         >
           <Dialog.Title
-            className={hideTitle ? 'sr-only' : 'px-6 pt-6 pr-14 font-display text-3xl leading-none font-bold'}
+            className={hideTitle ? 'sr-only' : 'px-5 pt-6 pr-14 font-display sm:px-6 text-3xl leading-none font-bold'}
           >
             {title}
           </Dialog.Title>

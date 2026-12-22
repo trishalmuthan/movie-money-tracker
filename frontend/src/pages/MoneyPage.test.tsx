@@ -153,7 +153,7 @@ describe('Money', () => {
     const { api, user } = show()
     await screen.findByRole('table')
     const hrefs = screen.getAllByRole('link', { name: /^Edit / }).map((a) => a.getAttribute('href'))
-    expect(hrefs).toEqual(['/credits/1/edit', '/visits/2/edit', '/fees/1/edit', '/gift-cards/1/edit'])
+    expect(hrefs).toEqual(['refund-1', 'visit-2', 'fee-1', 'gift-card-1'].map((entry) => `/money?edit=${entry}`))
     expect(screen.queryByRole('button', { name: 'Delete Regal subscription' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Delete Small Film' }))
@@ -189,7 +189,7 @@ describe('Money', () => {
   it('invites you to start when there is nothing yet', async () => {
     show('/money', [])
     expect(await screen.findByText(/Nothing logged yet/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Add a gift card' })).toHaveAttribute('href', '/gift-cards/new')
-    expect(screen.getByRole('link', { name: 'Add a refund' })).toHaveAttribute('href', '/credits/new')
+    expect(screen.getByRole('link', { name: 'Add a gift card' })).toHaveAttribute('href', '/money?log=gift-card')
+    expect(screen.getByRole('link', { name: 'Add a refund' })).toHaveAttribute('href', '/money?log=refund')
   })
 })

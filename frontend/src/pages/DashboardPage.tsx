@@ -6,6 +6,7 @@ import { Money } from '../components/Money'
 import { Page } from '../components/Page'
 import { RadioGroup } from '../components/RadioGroup'
 import { isCurrentYear, monthLabel } from '../lib/dates'
+import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { plural } from '../lib/plural'
 import { outgoing, spendingParts } from '../lib/spending'
@@ -44,6 +45,7 @@ export function DashboardPage() {
 }
 
 function GettingStarted() {
+  const links = useLogLinks()
   const link = 'text-brass underline underline-offset-4'
   return (
     <Page title={TITLE} intro="What your moviegoing costs will show up here.">
@@ -55,12 +57,12 @@ function GettingStarted() {
           to bring in your history
         </li>
         <li>
-          <Link to="/visits/new" className={link}>
+          <Link to={links.log('movie')} className={link}>
             Log a visit
           </Link>
         </li>
         <li>
-          <Link to="/gift-cards/new" className={link}>
+          <Link to={links.log('gift-card')} className={link}>
             Add a gift card
           </Link>
         </li>

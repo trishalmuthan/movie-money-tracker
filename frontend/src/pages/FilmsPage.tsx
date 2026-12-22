@@ -5,6 +5,7 @@ import { useFilms, useUnmatched, type FilmSeen } from '../api/films'
 import { Page } from '../components/Page'
 import { Poster } from '../components/Poster'
 import { RadioGroup } from '../components/RadioGroup'
+import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
 import { plural } from '../lib/plural'
@@ -24,6 +25,7 @@ const TITLE = 'Films'
 /** Everything you've seen, as a wall of posters. Pick one for its visits. */
 export function FilmsPage() {
   const films = useFilms()
+  const links = useLogLinks()
   if (films.isPending) return <Page title={TITLE} intro="Loading…" />
   if (films.isError) {
     return (
@@ -39,7 +41,7 @@ export function FilmsPage() {
       <Page title={TITLE}>
         <p>
           The films you see will show up here.{' '}
-          <Link to="/visits/new" className="text-brass underline underline-offset-4">
+          <Link to={links.log('movie')} className="text-brass underline underline-offset-4">
             Log a visit
           </Link>
         </p>

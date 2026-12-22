@@ -1,20 +1,14 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockApi } from '../test/mockApi'
-import { renderRoutes } from '../test/renderRoutes'
-import { GiftCardFormPage } from './GiftCardFormPage'
+import { mockApi } from '../../test/mockApi'
+import { closedAfterSaving, renderLog } from '../../test/renderLog'
 
 const CHAINS = [
   { id: 1, name: 'Cinemark', standard_ticket_price: 1400 },
   { id: 2, name: 'Regal', standard_ticket_price: 1500 },
 ]
 const CARD = { id: 4, chain_id: 2, date: '2026-04-26', price_paid: 3999, face_value: 5000, note: null }
-
-const ROUTES = [
-  { path: '/gift-cards/new', element: <GiftCardFormPage mode="new" /> },
-  { path: '/gift-cards/:id/edit', element: <GiftCardFormPage mode="edit" /> },
-]
 
 function giftCardsApi({ cards = [CARD], onPost = (body: unknown): unknown => ({ status: 201, body: { id: 9, ...(body as object) } }) } = {}) {
   return mockApi({
@@ -40,14 +34,14 @@ afterEach(() => {
 describe('Add a gift card', () => {
   it('defaults to today and the chain of your latest gift card', async () => {
     giftCardsApi()
-    renderRoutes(ROUTES, '/gift-cards/new')
+    renderLog('log=gift-card')
     expect(await screen.findByLabelText('Chain')).toHaveValue('2')
     expect(screen.getByLabelText('Date')).toHaveValue('2026-10-15')
   })
 
   it('shows the discount live as you type', async () => {
     giftCardsApi()
-    renderRoutes(ROUTES, '/gift-cards/new')
+    renderLog('log=gift-card')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('You paid'), '35')
     await user.type(screen.getByLabelText('Card value'), '50')
@@ -57,24 +51,24 @@ describe('Add a gift card', () => {
 
   it('says when there is no discount', async () => {
     giftCardsApi()
-    renderRoutes(ROUTES, '/gift-cards/new')
+    renderLog('log=gift-card')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('You paid'), '50')
     await user.type(screen.getByLabelText('Card value'), '50')
     expect(screen.getByText('No discount')).toBeInTheDocument()
   })
 
-  it('saves in cents and returns to Money', async () => {
+  it('saves in cents and closes', async () => {
     const api = giftCardsApi()
-    const router = renderRoutes(ROUTES, '/gift-cards/new')
+    const router = renderLog('log=gift-card')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('You paid'), '35.00')
     await user.type(screen.getByLabelText('Card value'), '$50')
     await user.type(screen.getByLabelText('Note (optional)'), 'Costco')
     await user.click(screen.getByRole('button', { name: 'Save gift card' }))
 
-    expect(await screen.findByRole('heading', { name: 'Money page' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/money')
+    await closedAfterSaving('Saved the gift card')
+    expect(router.state.location.search).toBe('')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       chain_id: 2,
       date: '2026-10-15',
@@ -86,7 +80,7 @@ describe('Add a gift card', () => {
 
   it('blocks a card value below what you paid', async () => {
     const api = giftCardsApi()
-    renderRoutes(ROUTES, '/gift-cards/new')
+    renderLog('log=gift-card')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('You paid'), '50')
     await user.type(screen.getByLabelText('Card value'), '35')
@@ -100,7 +94,7 @@ describe('Add a gift card', () => {
 
   it('requires both amounts', async () => {
     const api = giftCardsApi()
-    renderRoutes(ROUTES, '/gift-cards/new')
+    renderLog('log=gift-card')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Save gift card' }))
     expect(screen.getByText('Enter what you paid, like 35.00')).toBeInTheDocument()
@@ -115,7 +109,7 @@ describe('Add a gift card', () => {
         body: { detail: [{ loc: ['body', 'face_value'], msg: 'Input should be greater than 0' }] },
       }),
     })
-    renderRoutes(ROUTES, '/gift-cards/new')
+    renderLog('log=gift-card')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('You paid'), '35')
     await user.type(screen.getByLabelText('Card value'), '50')
@@ -126,7 +120,7 @@ describe('Add a gift card', () => {
 
   it('edits an existing gift card', async () => {
     const api = giftCardsApi()
-    renderRoutes(ROUTES, '/gift-cards/4/edit')
+    renderLog('edit=gift-card-4')
     const user = userEvent.setup()
     const paid = await screen.findByDisplayValue('39.99')
     expect(screen.getByLabelText('Card value')).toHaveValue('50.00')
@@ -135,7 +129,7 @@ describe('Add a gift card', () => {
     await user.type(paid, '37.50')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await screen.findByRole('heading', { name: 'Money page' })
+    await closedAfterSaving('Saved the gift card')
     expect(api.calls.find((c) => c.method === 'PUT')).toMatchObject({
       path: '/api/v1/gift-cards/4',
       body: { price_paid: 3750, face_value: 5000, date: '2026-04-26', chain_id: 2 },

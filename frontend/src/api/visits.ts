@@ -21,6 +21,7 @@ export function useVisit(id: number | undefined) {
     queryFn: () =>
       unwrap(api.GET('/api/v1/visits/{visit_id}', { params: { path: { visit_id: id! } } })),
     enabled: id !== undefined,
+    gcTime: 0, // its form starts from this, so never from an old copy
   })
 }
 

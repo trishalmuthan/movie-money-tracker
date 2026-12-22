@@ -1,43 +1,44 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { useChains, type Chain } from '../api/chains'
-import { fieldErrors } from '../api/errors'
+import { useChains, type Chain } from '../../api/chains'
+import { fieldErrors } from '../../api/errors'
 import {
   useGiftCard,
   useGiftCards,
   useSaveGiftCard,
   type GiftCard,
   type GiftCardInput,
-} from '../api/giftCards'
-import { primaryButton, quietButton } from '../components/buttons'
-import { Field } from '../components/Field'
-import { LoadProblem, NeedsChain } from '../components/LoadProblem'
-import { Page } from '../components/Page'
-import { SelectField } from '../components/SelectField'
-import { todayIso } from '../lib/dates'
-import { discountPercent, formatCents, parseDollars } from '../lib/money'
+} from '../../api/giftCards'
+import { primaryButton, quietButton } from '../../components/buttons'
+import { Field } from '../../components/Field'
+import { LoadMessage, NeedsChainMessage } from '../../components/LoadProblem'
+import { SelectField } from '../../components/SelectField'
+import { todayIso } from '../../lib/dates'
+import { discountPercent, formatCents, parseDollars } from '../../lib/money'
+import type { EntryProps } from './LogPopup'
 
-export function GiftCardFormPage({ mode }: { mode: 'new' | 'edit' }) {
-  const params = useParams()
-  const id = mode === 'edit' ? Number(params.id) : undefined
+/** The form for a gift card you bought. */
+export function GiftCardEntry({ id, ...form }: EntryProps) {
   const chains = useChains()
   const cards = useGiftCards()
   const card = useGiftCard(id)
-  const title = mode === 'new' ? 'Add a gift card' : 'Edit gift card'
 
-  if (card.isError) return <LoadProblem title={title} what="gift card" error={card.error} />
-  if (chains.isError) return <LoadProblem title={title} what="gift card" error={chains.error} />
+  if (card.isError) return <LoadMessage what="gift card" error={card.error} />
+  if (chains.isError) return <LoadMessage what="gift card" error={chains.error} />
   if (chains.isPending || cards.isPending || (id !== undefined && card.isPending)) {
-    return <Page title={title} intro="Loading…" />
+    return <p className="text-dim">Loading…</p>
   }
-  if (chains.data.length === 0) return <NeedsChain title={title} what="Gift cards" />
+  if (chains.data.length === 0) return <NeedsChainMessage what="Gift cards" />
 
   // Default to the chain you last bought a card for.
   const lastChainId = cards.data?.[0]?.chain_id ?? chains.data[0].id
   return (
-    <Page title={title}>
-      <GiftCardForm id={id} chains={chains.data} card={card.data} defaultChainId={lastChainId} />
-    </Page>
+    <GiftCardForm
+      id={id}
+      chains={chains.data}
+      card={card.data}
+      defaultChainId={lastChainId}
+      {...form}
+    />
   )
 }
 
@@ -63,15 +64,21 @@ function tryPositiveCents(text: string): number | undefined {
   }
 }
 
-type GiftCardFormProps = {
-  id: number | undefined
+type GiftCardFormProps = EntryProps & {
   chains: Chain[]
   card: GiftCard | undefined
   defaultChainId: number
 }
 
-function GiftCardForm({ id, chains, card, defaultChainId }: GiftCardFormProps) {
-  const navigate = useNavigate()
+function GiftCardForm({
+  id,
+  chains,
+  card,
+  defaultChainId,
+  autoFocus,
+  onSaved,
+  onCancel,
+}: GiftCardFormProps) {
   const save = useSaveGiftCard(id)
   const [chainId, setChainId] = useState(String(card?.chain_id ?? defaultChainId))
   const [date, setDate] = useState(card?.date ?? todayIso())
@@ -103,14 +110,14 @@ function GiftCardForm({ id, chains, card, defaultChainId }: GiftCardFormProps) {
     }
     try {
       await save.mutateAsync(input)
-      navigate('/money')
+      onSaved('Saved the gift card')
     } catch (error) {
       setErrors(fieldErrors(error, API_FIELDS))
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex max-w-xl flex-col gap-6">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <SelectField
           label="Chain"
@@ -136,6 +143,7 @@ function GiftCardForm({ id, chains, card, defaultChainId }: GiftCardFormProps) {
           error={errors.paid}
           inputMode="decimal"
           placeholder="35.00"
+          autoFocus={autoFocus}
         />
         <Field
           label="Card value"
@@ -184,9 +192,9 @@ function GiftCardForm({ id, chains, card, defaultChainId }: GiftCardFormProps) {
         <button type="submit" className={primaryButton} disabled={save.isPending}>
           {id === undefined ? 'Save gift card' : 'Save changes'}
         </button>
-        <Link to="/money" className={quietButton}>
+        <button type="button" className={quietButton} onClick={onCancel}>
           Cancel
-        </Link>
+        </button>
       </div>
     </form>
   )

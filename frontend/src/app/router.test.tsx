@@ -38,18 +38,26 @@ describe('routes', () => {
     ['/', 'You pay $7.00 a movie instead of $15.00'],
     ['/money', 'Money'],
     ['/activity', 'Money'],
-    ['/visits/new', 'Log a visit'],
-    ['/visits/3/edit', 'Edit visit'],
-    ['/gift-cards/new', 'Add a gift card'],
-    ['/gift-cards/3/edit', 'Edit gift card'],
-    ['/credits/new', 'Add a refund'],
-    ['/credits/3/edit', 'Edit refund'],
     ['/films', 'Films'],
     ['/films/match', 'Match films'],
     ['/settings', 'Settings'],
   ])('%s shows the %s page', async (path, heading) => {
     renderAt(path)
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/visits/new', '/films?log=movie', 'Log a visit'],
+    ['/visits/3/edit', '/films?edit=visit-3', 'Edit visit'],
+    ['/gift-cards/new', '/money?log=gift-card', 'Add a gift card'],
+    ['/gift-cards/3/edit', '/money?edit=gift-card-3', 'Edit gift card'],
+    ['/credits/new', '/money?log=refund', 'Add a refund'],
+    ['/credits/3/edit', '/money?edit=refund-3', 'Edit refund'],
+    ['/fees/3/edit', '/money?edit=fee-3', 'Edit fee'],
+  ])('%s opens the pop-up at %s', async (old, now, title) => {
+    const router = renderAt(old)
+    expect(await screen.findByRole('dialog', { name: title })).toBeInTheDocument()
+    expect(router.state.location.pathname + router.state.location.search).toBe(now)
   })
 
   it('shows a not-found page with a way back for unknown paths', async () => {
@@ -70,7 +78,7 @@ describe('navigation', () => {
   it('offers logging a visit from every page', async () => {
     renderAt('/settings')
     const nav = await screen.findByRole('navigation', { name: 'Main' })
-    expect(within(nav).getByRole('link', { name: 'Log visit' })).toHaveAttribute('href', '/visits/new')
+    expect(within(nav).getByRole('link', { name: 'Log' })).toHaveAttribute('href', '/settings?log=movie')
   })
 
   it('links every section', async () => {
@@ -79,7 +87,7 @@ describe('navigation', () => {
     const hrefs = within(nav)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual(['/', '/films', '/visits/new', '/money', '/settings'])
+    expect(hrefs).toEqual(['/', '/films', '/?log=movie', '/money', '/settings'])
   })
 })
 

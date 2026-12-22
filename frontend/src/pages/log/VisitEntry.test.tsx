@@ -1,10 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockApi } from '../test/mockApi'
-import { VisitFormPage } from './VisitFormPage'
+import { mockApi } from '../../test/mockApi'
+import { closedAfterSaving, renderLog } from '../../test/renderLog'
 
 const CHAINS = [
   { id: 1, name: 'Cinemark', standard_ticket_price: 1400 },
@@ -22,24 +20,6 @@ const PHM = {
   note: null,
   tmdb_id: null,
   poster_url: null,
-}
-
-function renderAt(path: string) {
-  const router = createMemoryRouter(
-    [
-      { path: '/films', element: <h1>Films page</h1> },
-      { path: '/visits/new', element: <VisitFormPage mode="new" /> },
-      { path: '/visits/:id/edit', element: <VisitFormPage mode="edit" /> },
-    ],
-    { initialEntries: [path] },
-  )
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(
-    <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  return router
 }
 
 function visitsApi({
@@ -71,7 +51,7 @@ afterEach(() => {
 describe('Log a visit', () => {
   it('starts with sensible defaults', async () => {
     visitsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     expect(await screen.findByLabelText('Date')).toHaveValue('2026-10-15')
     // Defaults to the chain of your most recent visit.
     expect(await screen.findByLabelText('Chain')).toHaveValue('2')
@@ -80,15 +60,15 @@ describe('Log a visit', () => {
     expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked()
   })
 
-  it('saves a free visit and returns to Films', async () => {
+  it('saves a free visit and closes', async () => {
     const api = visitsApi()
-    const router = renderAt('/visits/new')
+    const router = renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'Send Help')
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
 
-    expect(await screen.findByRole('heading', { name: 'Films page' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/films')
+    await closedAfterSaving('Saved Send Help')
+    expect(router.state.location.search).toBe('')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toEqual({
       date: '2026-10-15',
       chain_id: 2,
@@ -104,7 +84,7 @@ describe('Log a visit', () => {
 
   it('switches from free to bank once there is a cost', async () => {
     visitsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     const myCost = await screen.findByLabelText('My ticket')
     await user.clear(myCost)
@@ -117,18 +97,19 @@ describe('Log a visit', () => {
 
   it('keeps a payment source you picked yourself', async () => {
     visitsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('radio', { name: 'Gift card' }))
+    const paidWith = within(await screen.findByRole('group', { name: 'Paid with' }))
+    await user.click(paidWith.getByRole('radio', { name: 'Gift card' }))
     const myCost = screen.getByLabelText('My ticket')
     await user.clear(myCost)
     await user.type(myCost, '5')
-    expect(screen.getByRole('radio', { name: 'Gift card' })).toBeChecked()
+    expect(paidWith.getByRole('radio', { name: 'Gift card' })).toBeChecked()
   })
 
   it('records guests and what they cost', async () => {
     const api = visitsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'Project Hail Mary')
     await user.clear(screen.getByLabelText('My ticket'))
@@ -139,7 +120,7 @@ describe('Log a visit', () => {
     await user.type(screen.getByLabelText('Guest tickets'), '19.50')
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
 
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved Project Hail Mary')
     expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({
       my_cost: 650,
       guest_count: 3,
@@ -150,7 +131,7 @@ describe('Log a visit', () => {
 
   it('asks for guests when there is a guest cost', async () => {
     const api = visitsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'Odyssey')
     await user.clear(screen.getByLabelText('Guest tickets'))
@@ -164,7 +145,7 @@ describe('Log a visit', () => {
 
   it('rejects dollar text it cannot read and a missing film', async () => {
     const api = visitsApi()
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     const myCost = await screen.findByLabelText('My ticket')
     await user.clear(myCost)
@@ -187,7 +168,7 @@ describe('Log a visit', () => {
         },
       }),
     })
-    renderAt('/visits/new')
+    renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'Send Help')
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
@@ -198,7 +179,7 @@ describe('Log a visit', () => {
 
   it('edits an existing visit', async () => {
     const api = visitsApi()
-    renderAt('/visits/7/edit')
+    renderLog('edit=visit-7')
     const user = userEvent.setup()
     const film = await screen.findByDisplayValue('Project Hail Mary')
     expect(screen.getByLabelText('Date')).toHaveValue('2026-02-15')
@@ -208,7 +189,7 @@ describe('Log a visit', () => {
     await user.type(film, ' (IMAX)')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await screen.findByRole('heading', { name: 'Films page' })
+    await closedAfterSaving('Saved Project Hail Mary (IMAX)')
     expect(api.calls.find((c) => c.method === 'PUT')).toMatchObject({
       path: '/api/v1/visits/7',
       body: { title: 'Project Hail Mary (IMAX)', my_cost: 650, guest_cost: 1950 },
@@ -217,7 +198,7 @@ describe('Log a visit', () => {
 
   it('points you to Settings when there are no chains yet', async () => {
     visitsApi({ chains: [], visits: [] })
-    renderAt('/visits/new')
+    renderLog('log=movie')
     expect(await screen.findByRole('link', { name: 'Add a chain in Settings' })).toHaveAttribute(
       'href',
       '/settings',
@@ -227,7 +208,7 @@ describe('Log a visit', () => {
 
   it('says so when the visit to edit does not exist', async () => {
     visitsApi()
-    renderAt('/visits/404/edit')
+    renderLog('edit=visit-404')
     expect(await screen.findByRole('alert')).toHaveTextContent("This visit doesn't exist")
   })
 })

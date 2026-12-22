@@ -13,13 +13,14 @@ type FilmFieldProps = {
   /** Typing changes the title and drops the film; picking a suggestion sets both. */
   onChange: (title: string, film: PickedFilm | null) => void
   error?: string
+  autoFocus?: boolean
 }
 
 const MIN_LETTERS = 2
 const PAUSE_MS = 300
 
 /** The film's title, with suggestions from TMDB. Any title can be saved, picked or not. */
-export function FilmField({ title, film, onChange, error }: FilmFieldProps) {
+export function FilmField({ title, film, onChange, error, autoFocus }: FilmFieldProps) {
   const listId = useId()
   const [open, setOpen] = useState(false) // only once you type, never just on focus
   const [active, setActive] = useState(-1)
@@ -58,7 +59,13 @@ export function FilmField({ title, film, onChange, error }: FilmFieldProps) {
 
   return (
     <div className="flex items-start gap-4">
-      {film && <Poster url={film.poster_url} className="w-20" />}
+      {film && (
+        <Poster
+          key={film.tmdb_id}
+          url={film.poster_url}
+          className="w-20 animate-drop shadow-lg shadow-black/50 sm:w-28"
+        />
+      )}
       <div className="min-w-0 flex-1">
         <div className="relative">
           <Field
@@ -74,6 +81,7 @@ export function FilmField({ title, film, onChange, error }: FilmFieldProps) {
             error={error}
             maxLength={200}
             autoComplete="off"
+            autoFocus={autoFocus}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={showList}
