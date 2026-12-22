@@ -6,26 +6,29 @@ type RadioGroupProps<T extends string> = {
   options: { value: T; label: string }[]
   onChange: (value: T) => void
   error?: string
+  /** Keep the label for screen readers only, where the choices speak for themselves. */
+  hideLabel?: boolean
 }
 
-/** A row of mutually exclusive choices, shown as joined pills. */
+/** A row of mutually exclusive choices. */
 export function RadioGroup<T extends string>({
   label,
   value,
   options,
   onChange,
   error,
+  hideLabel = false,
 }: RadioGroupProps<T>) {
   const name = useId()
   const errorId = `${name}-error`
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm text-dim">{label}</legend>
-      <div className="flex w-fit flex-wrap overflow-hidden rounded-3xl border border-velvet">
+      <legend className={hideLabel ? 'sr-only' : 'mb-1.5 text-sm text-dim'}>{label}</legend>
+      <div className="flex w-fit flex-wrap gap-0.5 rounded-md bg-house-raised p-0.5">
         {options.map((option) => (
           <label
             key={option.value}
-            className="cursor-pointer px-4 py-2 text-sm text-dim has-checked:bg-velvet has-checked:text-screen has-focus-visible:outline-2 has-focus-visible:outline-brass"
+            className="cursor-pointer rounded-sm px-3 py-1.5 text-sm text-dim has-checked:bg-velvet has-checked:text-screen has-focus-visible:outline-2 has-focus-visible:outline-brass"
           >
             <input
               type="radio"

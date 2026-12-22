@@ -113,9 +113,18 @@ def gift_card_discount(ledger: Ledger, period: Period) -> Cents:
 
 def unlimited_savings(ledger: Ledger, alloc: Allocation, period: Period) -> Cents:
     """Full-price tickets for my visits minus what moviegoing actually cost. May be negative."""
+    return _full_price(ledger, period) - _effective_movie_cost(ledger, alloc, period)
+
+
+def full_price_per_movie(ledger: Ledger, period: Period) -> Cents | None:
+    """What my tickets would have averaged at full price."""
+    visits = visit_count(ledger, period)
+    return div_round_half_up(_full_price(ledger, period), visits) if visits else None
+
+
+def _full_price(ledger: Ledger, period: Period) -> Cents:
     prices = {chain.id: chain.standard_ticket_price for chain in ledger.chains}
-    full_price = sum(prices[v.chain_id] for v in ledger.visits if v.date in period)
-    return full_price - _effective_movie_cost(ledger, alloc, period)
+    return sum(prices[v.chain_id] for v in ledger.visits if v.date in period)
 
 
 def _effective_movie_cost(ledger: Ledger, alloc: Allocation, period: Period) -> Cents:

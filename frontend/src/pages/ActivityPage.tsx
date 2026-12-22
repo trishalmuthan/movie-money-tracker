@@ -12,7 +12,7 @@ import { errorMessage } from '../api/errors'
 import { dangerButton, quietButton, secondaryButton } from '../components/buttons'
 import { Page } from '../components/Page'
 import { Poster } from '../components/Poster'
-import { cashOut, groupByMonth, type ActivityEntry } from '../lib/activity'
+import { cashOut, editPath, groupByMonth, type ActivityEntry } from '../lib/activity'
 import { monthLabel, shortDate } from '../lib/dates'
 import { formatCents } from '../lib/money'
 
@@ -22,13 +22,6 @@ const KINDS: { value: EntryKind; label: string; singular: string }[] = [
   { value: 'gift_card', label: 'Gift cards', singular: 'Gift card' },
   { value: 'credit', label: 'Refunds', singular: 'Refund' },
 ]
-
-const EDIT_PATH: Record<EntryKind, string> = {
-  visit: 'visits',
-  fee: 'fees',
-  gift_card: 'gift-cards',
-  credit: 'credits',
-}
 
 /** Filters live in the URL, so a reload or a shared link keeps them. */
 function useFilters() {
@@ -272,7 +265,7 @@ function EntryRow({ entry, chainNames }: { entry: ActivityEntry; chainNames: Map
           ) : (
             <>
               <Link
-                to={`/${EDIT_PATH[entry.kind]}/${entry.id}/edit`}
+                to={editPath(entry)}
                 className={quietButton}
                 aria-label={`Edit ${entry.description}`}
               >

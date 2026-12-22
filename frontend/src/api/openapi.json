@@ -1974,6 +1974,17 @@
             ],
             "title": "Cost Per Movie"
           },
+          "full_price_per_movie": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Price Per Movie"
+          },
           "cost_per_ticket": {
             "anyOf": [
               {
@@ -2001,6 +2012,7 @@
           "movies",
           "tickets",
           "cost_per_movie",
+          "full_price_per_movie",
           "cost_per_ticket",
           "saved_vs_full_price",
           "gift_card_discounts"
@@ -3594,6 +3606,17 @@
             ],
             "title": "Cost Per Movie"
           },
+          "full_price_per_movie": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Price Per Movie"
+          },
           "cost_per_ticket": {
             "anyOf": [
               {
@@ -3632,6 +3655,7 @@
           "movies",
           "tickets",
           "cost_per_movie",
+          "full_price_per_movie",
           "cost_per_ticket",
           "saved_vs_full_price",
           "gift_card_discounts",

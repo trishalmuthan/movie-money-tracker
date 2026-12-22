@@ -4,8 +4,7 @@ import { useFilms, type FilmSeen } from '../api/films'
 import { Page } from '../components/Page'
 import { Poster } from '../components/Poster'
 import { formatCents } from '../lib/money'
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+import { plural } from '../lib/plural'
 
 /** Everything you've seen, most recent first, with what each film cost you. */
 export function FilmsPage() {

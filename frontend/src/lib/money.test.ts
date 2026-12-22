@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { discountPercent, formatCents, parseDollars } from './money'
+import { discountPercent, formatCents, formatDollars, parseDollars } from './money'
 
 // Same cases as backend/tests/domain/test_money.py, so both sides agree on every input.
 describe('parseDollars', () => {
@@ -45,5 +45,16 @@ describe('discountPercent', () => {
     [5000, 5000, 0],
   ])('price %i for face %i is %i%% off', (price, face, percent) => {
     expect(discountPercent(price, face)).toBe(percent)
+  })
+})
+
+describe('formatDollars', () => {
+  it.each([
+    [599, '$6'],
+    [0, '$0'],
+    [17995, '$180'],
+    [-717, '-$7'],
+  ])('%i cents is about %s', (cents, text) => {
+    expect(formatDollars(cents)).toBe(text)
   })
 })

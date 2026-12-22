@@ -64,6 +64,7 @@ def test_the_reference_scenario(client: TestClient) -> None:
             "movies": 3,
             "tickets": 6,
             "cost_per_movie": 800,
+            "full_price_per_movie": 1300,
             "cost_per_ticket": 1067,
             "saved_vs_full_price": 1500,
             "gift_card_discounts": 1000,
@@ -76,6 +77,7 @@ def test_the_reference_scenario(client: TestClient) -> None:
                 "movies": 2,
                 "tickets": 4,
                 "cost_per_movie": 700,
+                "full_price_per_movie": 1300,
                 "cost_per_ticket": 450,
                 "saved_vs_full_price": 1200,
                 "gift_card_discounts": 0,
@@ -101,6 +103,7 @@ def test_the_reference_scenario(client: TestClient) -> None:
                 "movies": 1,
                 "tickets": 2,
                 "cost_per_movie": 1000,
+                "full_price_per_movie": 1300,
                 "cost_per_ticket": 2300,
                 "saved_vs_full_price": 300,
                 "gift_card_discounts": 1000,
@@ -158,3 +161,12 @@ def test_refunds_can_outweigh_spending(client: TestClient) -> None:
     _refund(client, "2025-05-28", 300, "gift_card")  # back on a card: not bank money
     (year,) = client.get("/api/v1/dashboard").json()["years"]
     assert (year["spent"], year["cost_per_ticket"]) == (-717, -359)
+
+
+def test_full_price_is_the_average_for_the_chains_you_went_to(client: TestClient) -> None:
+    _chain(client)
+    _post(client, "chains", {"name": "Bijou", "standard_ticket_price": 1600})
+    _visit(client, "2026-01-05", "Night Harbor")
+    _visit(client, "2026-01-06", "Paper Moons")
+    _visit(client, "2026-01-07", "The Lantern Road", chain_id=2)
+    assert client.get("/api/v1/dashboard").json()["all_time"]["full_price_per_movie"] == 1400

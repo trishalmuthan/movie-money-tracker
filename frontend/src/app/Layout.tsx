@@ -12,7 +12,7 @@ const NAV = [
 
 function navLinkClass(isActive: boolean, primary: boolean): string {
   const base =
-    'flex items-center justify-center px-1 py-3 text-sm md:rounded-full md:px-4 md:py-1.5'
+    'flex items-center justify-center px-1 py-3 text-sm md:rounded-md md:px-4 md:py-1.5'
   if (primary) {
     // The one brass action: a filled button on wide screens, brass text in the tab bar.
     return `${base} font-semibold text-brass md:bg-brass md:text-house md:order-last ${
@@ -26,9 +26,9 @@ export function Layout() {
   const status = useApiStatus()
 
   return (
-    <div className="min-h-dvh">
+    <div className="relative isolate min-h-dvh">
       <header className="border-b border-velvet/70">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-6 px-4">
+        <div className="mx-auto flex h-16 max-w-[87.5rem] items-center justify-between gap-6 px-4 md:px-7">
           <Link to="/" className="font-display text-3xl leading-none font-bold tracking-wide">
             Movie Money
           </Link>
@@ -52,19 +52,19 @@ export function Layout() {
 
       {status === 'down' && (
         <div role="alert" className="border-b border-warn/40 bg-warn/10 text-warn">
-          <p className="mx-auto max-w-5xl px-4 py-3 text-sm">
+          <p className="mx-auto max-w-[87.5rem] px-4 py-3 text-sm">
             Can't reach the app's server. Make sure the backend is running, then reload this
             page.
           </p>
         </div>
       )}
 
-      <main className="mx-auto max-w-5xl px-4 pt-10 pb-16">
+      <main className="mx-auto max-w-[87.5rem] px-4 pt-5 pb-12 md:px-7">
         <Outlet />
       </main>
 
       {/* The phone tab bar is fixed over the bottom of the page, so leave room for it. */}
-      <footer className="mx-auto max-w-5xl px-4 pb-28 md:pb-10">
+      <footer className="mx-auto max-w-[87.5rem] px-4 pb-28 md:px-7 md:pb-10">
         <TmdbNotice />
       </footer>
     </div>

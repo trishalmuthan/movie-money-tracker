@@ -11,12 +11,49 @@
   --color-house-raised: #211b29;
   --color-velvet: #4a1e2c;
   --color-screen: #eee7d7;
-  --color-dim: #8c8497;
+  --color-dim: #a39bae;
+  --color-line: #352c3f;
   --color-brass: #d6a94f;
   --color-warn: #e37565;
   --color-chart-cards: #c08a2e;
   --color-chart-fees: #4f8fd0;
   --color-chart-tickets: #c0567a;
+
+  /* Things arrive once, quickly, then hold still. */
+  --animate-drop: drop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  --animate-pour: pour 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-fill: fill 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-reveal: reveal 240ms ease-out backwards;
+  --animate-glow: glow 900ms ease-out backwards;
+
+  @keyframes drop {
+    from {
+      opacity: 0;
+      translate: 0 -2.5rem;
+      rotate: -5deg;
+    }
+  }
+  @keyframes pour {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 0.375rem;
+    }
+  }
+  @keyframes glow {
+    from {
+      opacity: 0;
+    }
+  }
 
   --font-display: "Big Shoulders Display Variable", "Arial Narrow", sans-serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -39,6 +76,15 @@
     background-color: var(--color-house);
     color: var(--color-screen);
     font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 
   :focus-visible {
