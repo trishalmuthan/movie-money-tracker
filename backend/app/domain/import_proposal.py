@@ -230,9 +230,7 @@ def build_proposal(files: Sequence[SheetFile], choices: Choices, existing: Exist
         chosen = choice(key)
         chain_id = chosen.chain_id
         if chain_id is None and row.chain_hint is not None:
-            chain_id = next(
-                (c.id for c in existing.chains if c.name.lower() == row.chain_hint.lower()), None
-            )
+            chain_id = _match_chain(row.chain_hint, existing.chains)
             if chain_id is None:
                 blockers.append(
                     Blocker(
@@ -322,6 +320,20 @@ def build_proposal(files: Sequence[SheetFile], choices: Choices, existing: Exist
         blockers=tuple(sorted(blockers, key=lambda b: (b.key is None, b.key or (0, 0)))),
         totals=tuple(totals),
     )
+
+
+def _match_chain(hint: str, chains: Sequence[Chain]) -> int | None:
+    """The chain a card's text names: exactly, else the only one sharing its leading words."""
+    wanted = hint.lower().split()
+    close: list[int] = []
+    for chain in chains:
+        name = chain.name.lower().split()
+        if name == wanted:
+            return chain.id
+        shared = min(len(name), len(wanted))
+        if name[:shared] == wanted[:shared]:  # "Regal" and "Regal Cinemas", either way round
+            close.append(chain.id)
+    return close[0] if len(close) == 1 else None
 
 
 def _propose_periods(fees: Sequence[ProposedFee]) -> tuple[PlanPeriod, ...]:
