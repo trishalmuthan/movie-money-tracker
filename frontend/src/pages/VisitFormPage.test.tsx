@@ -20,6 +20,8 @@ const PHM = {
   guest_cost: 1950,
   payment_source: 'gift_card',
   note: null,
+  tmdb_id: null,
+  poster_url: null,
 }
 
 function renderAt(path: string) {
@@ -50,6 +52,7 @@ function visitsApi({
     'GET /api/v1/visits': () => visits,
     'GET /api/v1/visits/:id': ({ params }) =>
       visits.find((v) => v.id === Number(params.id)) ?? { status: 404, body: { detail: 'nope' } },
+    'GET /api/v1/films/search': () => ({ results: [], unavailable: null }),
     'POST /api/v1/visits': ({ body }) => onPost(body),
     'PUT /api/v1/visits/:id': ({ params, body }) => ({ id: Number(params.id), ...(body as object) }),
   })
@@ -95,6 +98,7 @@ describe('Log a visit', () => {
       guest_cost: 0,
       payment_source: 'free',
       note: null,
+      tmdb_id: null,
     })
   })
 

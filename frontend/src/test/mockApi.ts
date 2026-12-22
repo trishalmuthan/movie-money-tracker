@@ -37,9 +37,11 @@ export function mockApi(handlers: Record<string, Handler>) {
         return part === parts[i]
       })
       if (!matches) continue
-      const result = route.handler({ params, query: url.searchParams, body })
+      const result = await route.handler({ params, query: url.searchParams, body })
       const reply: Reply =
-        result !== null && typeof result === 'object' && ('status' in result || 'body' in result)
+        result !== null &&
+        typeof result === 'object' &&
+        (('status' in result && typeof result.status === 'number') || 'body' in result)
           ? (result as Reply)
           : { body: result }
       const status = reply.status ?? 200

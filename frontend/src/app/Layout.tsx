@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { TmdbNotice } from '../components/TmdbNotice'
 import { useApiStatus } from './useApiStatus'
 
 const NAV = [
@@ -58,9 +59,14 @@ export function Layout() {
         </div>
       )}
 
-      <main className="mx-auto max-w-5xl px-4 pt-10 pb-28 md:pb-16">
+      <main className="mx-auto max-w-5xl px-4 pt-10 pb-16">
         <Outlet />
       </main>
+
+      {/* The phone tab bar is fixed over the bottom of the page, so leave room for it. */}
+      <footer className="mx-auto max-w-5xl px-4 pb-28 md:pb-10">
+        <TmdbNotice />
+      </footer>
     </div>
   )
 }
