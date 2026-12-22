@@ -1920,6 +1920,62 @@
           }
         }
       }
+    },
+    "/api/v1/people": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Get People",
+        "operationId": "get_people_api_v1_people_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/people/{tmdb_id}/photo": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Get Photo",
+        "operationId": "get_photo_api_v1_people__tmdb_id__photo_get",
+        "parameters": [
+          {
+            "name": "tmdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tmdb Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3773,6 +3829,99 @@
           "free"
         ],
         "title": "PaymentSource"
+      },
+      "PeopleOut": {
+        "properties": {
+          "actors": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "type": "array",
+            "title": "Actors"
+          },
+          "directors": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "type": "array",
+            "title": "Directors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actors",
+          "directors"
+        ],
+        "title": "PeopleOut",
+        "description": "People in at least two films you've seen, most films first."
+      },
+      "PersonFilm": {
+        "properties": {
+          "visit_id": {
+            "type": "integer",
+            "title": "Visit Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visit_id",
+          "title",
+          "poster_url"
+        ],
+        "title": "PersonFilm"
+      },
+      "PersonOut": {
+        "properties": {
+          "tmdb_id": {
+            "type": "integer",
+            "title": "Tmdb Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "films": {
+            "items": {
+              "$ref": "#/components/schemas/PersonFilm"
+            },
+            "type": "array",
+            "title": "Films"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tmdb_id",
+          "name",
+          "photo_url",
+          "films"
+        ],
+        "title": "PersonOut"
       },
       "PlanIn": {
         "properties": {

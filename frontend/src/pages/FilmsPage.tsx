@@ -12,6 +12,7 @@ import { plural } from '../lib/plural'
 import { useGlide } from '../lib/useGlide'
 import { FactsStrip } from './FactsStrip'
 import { FilmCalendar } from './FilmCalendar'
+import { People } from './People'
 
 type Sort = 'recent' | 'cost' | 'guests' | 'title'
 
@@ -25,11 +26,12 @@ const SORTS: { value: Sort; label: string; compare: (a: FilmSeen, b: FilmSeen) =
 const TITLE = 'Films'
 
 const VIEWS = [
-  { value: 'wall', label: 'Posters' },
-  { value: 'calendar', label: 'Calendar' },
+  { value: 'wall', label: 'Posters', View: Wall },
+  { value: 'calendar', label: 'Calendar', View: FilmCalendar },
+  { value: 'people', label: 'People', View: People },
 ]
 
-/** Everything you've seen, as a wall of posters or on a calendar. Pick one for its visits. */
+/** Everything you've seen, in a few ways. Pick a film for its visits. */
 export function FilmsPage() {
   const [params, setParams] = useSearchParams()
   const films = useFilms()
@@ -56,7 +58,7 @@ export function FilmsPage() {
       </Page>
     )
   }
-  const view = params.get('view') === 'calendar' ? 'calendar' : 'wall'
+  const { value: view, View } = VIEWS.find((v) => v.value === params.get('view')) ?? VIEWS[0]
   const viewPicker = (
     <RadioGroup
       label="View as"
@@ -70,7 +72,6 @@ export function FilmsPage() {
       }
     />
   )
-  const View = view === 'calendar' ? FilmCalendar : Wall
   return <View films={films.data} viewPicker={viewPicker} />
 }
 

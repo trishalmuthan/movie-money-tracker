@@ -4,8 +4,21 @@ import datetime as dt
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import Literal
+
+type Role = Literal["actor", "director"]
 
 PREVIEW_DAYS = 30  # how long before its release date a film might be seen
+
+
+@dataclass(frozen=True, slots=True)
+class Person:
+    """Someone who acted in a film or directed it."""
+
+    tmdb_id: int
+    name: str
+    role: Role
+    photo_path: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -14,6 +27,7 @@ class FilmDetails:
 
     runtime: int | None  # minutes
     genres: tuple[str, ...]
+    people: tuple[Person, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

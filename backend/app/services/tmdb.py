@@ -8,13 +8,15 @@ from typing import Any, Literal
 
 import httpx2
 
-from app.domain.films import FilmDetails, FilmInfo
+from app.domain.films import FilmDetails, FilmInfo, Person, Role
 
 API = "https://api.themoviedb.org/3"
 ATTEMPTS = 3
 REGION = "US"  # whose theaters "in theaters now" means
 POSTERS = "https://image.tmdb.org/t/p/w342"
-_POSTER_PATH = re.compile(r"/[\w-]+\.(jpg|jpeg|png|webp)")  # it becomes a local file name
+PHOTOS = "https://image.tmdb.org/t/p/w185"
+BILLED = 10  # cast members to remember; past these it's mostly small parts
+_IMAGE_PATH = re.compile(r"/[\w-]+\.(jpg|jpeg|png|webp)")  # it becomes a local file name
 
 # The HTTP library logs full URLs, and a v3 key travels in the URL.
 logging.getLogger("httpx2").setLevel(logging.WARNING)
@@ -69,7 +71,7 @@ class TmdbClient:
 
     def film(self, tmdb_id: int) -> FilmInfo | None:
         """The film's details, or None if TMDB doesn't have it."""
-        data = self._api(f"/movie/{tmdb_id}")
+        data = self._api(f"/movie/{tmdb_id}", append_to_response="credits")
         if data is None:
             return None
         try:
@@ -78,10 +80,18 @@ class TmdbClient:
             raise TmdbUnavailable("unreachable") from None
 
     def poster(self, path: str) -> bytes | None:
-        """The poster image, or None if TMDB doesn't have it. Posters need no key to fetch."""
+        """The poster image, or None if TMDB doesn't have it."""
+        return self._image(POSTERS + path)
+
+    def photo(self, path: str) -> bytes | None:
+        """A person's photo, or None if TMDB doesn't have it."""
+        return self._image(PHOTOS + path)
+
+    def _image(self, url: str) -> bytes | None:
+        """Images need no key to fetch, so it isn't sent."""
         if not self._key:
             raise TmdbUnavailable("no_key")
-        response = self._get(POSTERS + path, {}, {})
+        response = self._get(url, {}, {})
         if response is None:
             return None
         # A public Wi-Fi sign-in page also answers 200.
@@ -132,12 +142,11 @@ class TmdbClient:
 
 def _film(item: dict[str, Any]) -> FilmInfo:
     released = item.get("release_date")
-    poster = item.get("poster_path") or ""
     return FilmInfo(
         tmdb_id=int(item["id"]),
         title=str(item["title"]),
         release_date=dt.date.fromisoformat(released) if released else None,
-        poster_path=poster if _POSTER_PATH.fullmatch(poster) else None,
+        poster_path=_image_path(item.get("poster_path")),
         details=_details(item) if "runtime" in item else None,
     )
 
@@ -146,4 +155,22 @@ def _details(item: dict[str, Any]) -> FilmDetails:
     return FilmDetails(
         runtime=int(item["runtime"] or 0) or None,  # TMDB says 0 when it doesn't know
         genres=tuple(str(genre["name"]) for genre in item.get("genres") or ()),
+        people=_people(item.get("credits") or {}),
     )
+
+
+def _people(credits: dict[str, Any]) -> tuple[Person, ...]:
+    """Its directors, then its best-billed cast."""
+
+    def person(entry: dict[str, Any], role: Role) -> Person:
+        photo = _image_path(entry.get("profile_path"))
+        return Person(int(entry["id"]), str(entry["name"]), role, photo)
+
+    crew = credits.get("crew") or ()
+    cast = sorted(credits.get("cast") or (), key=lambda entry: int(entry["order"]))
+    directors = [person(entry, "director") for entry in crew if entry.get("job") == "Director"]
+    return (*directors, *(person(entry, "actor") for entry in cast[:BILLED]))
+
+
+def _image_path(path: str | None) -> str | None:
+    return path if path and _IMAGE_PATH.fullmatch(path) else None

@@ -17,6 +17,7 @@ class FakeTmdb:
         self.fails_with: int | None = None  # answer everything with this status
         self.fails_after: int | None = None  # answer this many requests, then stop responding
         self.showing = [101, 103, 105]
+        self.credits: dict[int, dict[str, object]] = {}
         self.calls: list[str] = []
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
@@ -40,7 +41,11 @@ class FakeTmdb:
         tmdb_id = int(path.rsplit("/", 1)[1])
         if tmdb_id not in self.films:
             return httpx2.Response(404, json={})
-        details = {"runtime": 100 + tmdb_id % 100, "genres": [{"id": 1, "name": "Drama"}]}
+        details: dict[str, object] = {
+            "runtime": 100 + tmdb_id % 100,
+            "genres": [{"id": 1, "name": "Drama"}],
+        }
+        details["credits"] = self.credits.get(tmdb_id, {})
         return httpx2.Response(200, json=self._item(tmdb_id) | details)
 
     def _item(self, tmdb_id: int) -> dict[str, object]:

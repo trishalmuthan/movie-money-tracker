@@ -2,6 +2,7 @@
 
 import datetime as dt
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import (
     JSON,
@@ -88,7 +89,8 @@ class Film(Base):
     fetched_at: Mapped[dt.datetime] = mapped_column(DateTime)
     runtime: Mapped[int | None]  # minutes; None when TMDB doesn't know
     genres: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
-    # Search results don't have a runtime or genres, so they're fetched, and age, on their own.
+    people: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON(none_as_null=True))
+    # Search results have none of these three, so they're fetched, and age, on their own.
     details_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
 
 

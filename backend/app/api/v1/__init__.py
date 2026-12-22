@@ -14,6 +14,7 @@ from app.api.v1 import (
     gift_cards,
     health,
     imports,
+    people,
     plans,
     visits,
 )
@@ -35,5 +36,6 @@ for module in (
     backup,
     break_even,
     budgets,
+    people,
 ):
     api_router.include_router(module.router)
