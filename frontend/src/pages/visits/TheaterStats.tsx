@@ -12,10 +12,10 @@ const ALL = 'all'
 const TALLEST = 140 // px
 const PARTIES = ['Just you', 'You and one guest', 'You and two guests', 'You and three or more']
 
-type TheaterStatsProps = { films: FilmSeen[]; viewPicker: ReactNode }
+type TheaterStatsProps = { films: FilmSeen[] }
 
 /** When you go to the theater, where, who with and how often. */
-export function TheaterStats({ films, viewPicker }: TheaterStatsProps) {
+export function TheaterStats({ films }: TheaterStatsProps) {
   const [params, setParams] = useSearchParams()
   const years = yearsOf(films.flatMap((film) => film.log.map((visit) => visit.date)))
   const year = years.find((y) => y === params.get('year')) ?? null
@@ -50,7 +50,6 @@ export function TheaterStats({ films, viewPicker }: TheaterStatsProps) {
             setParams((current) => withParams(current, { year: value === ALL ? null : value }))
           }
         />
-        {viewPicker}
       </div>
       <div key={year} className="grid gap-4 md:grid-cols-2">
         <Card title="Which day you go">

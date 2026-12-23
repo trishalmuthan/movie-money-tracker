@@ -52,7 +52,7 @@ function Overlay({ look, title, hideTitle, onClosed, children }: OverlayProps & 
           {children(close)}
           <Dialog.Close
             aria-label="Close"
-            className="absolute top-4 right-4 grid size-9 place-items-center rounded-md bg-house/70 text-dim hover:text-screen"
+            className="absolute top-4 right-4 grid size-9 place-items-center rounded-md bg-house/70 text-dim hover:rotate-90 hover:bg-screen/10 hover:text-screen hover:shadow-glow-soft transition-[rotate,color,background-color,box-shadow] duration-200"
           >
             <svg aria-hidden viewBox="0 0 16 16" className="size-4 stroke-current stroke-2">
               <path d="M3 3l10 10M13 3L3 13" />

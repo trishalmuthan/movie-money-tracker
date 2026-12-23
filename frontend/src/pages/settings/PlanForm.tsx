@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { chainOptions, type Chain } from '../../api/chains'
 import { fieldErrors } from '../../api/errors'
 import type { PlanInput } from '../../api/plans'
-import { secondaryButton } from '../../components/buttons'
+import { quietButton, secondaryButton } from '../../components/buttons'
 import { ErrorText } from '../../components/ErrorText'
 import { Field } from '../../components/Field'
 import { RadioGroup } from '../../components/RadioGroup'
@@ -21,10 +21,14 @@ const API_FIELDS: Record<string, PlanField> = {
   payment_source: 'source',
 }
 
-type PlanFormProps = { chains: Chain[]; onSubmit: (input: PlanInput) => Promise<unknown> }
+type PlanFormProps = {
+  chains: Chain[]
+  onSubmit: (input: PlanInput) => Promise<unknown>
+  onCancel?: () => void
+}
 
 /** Add a subscription. */
-export function PlanForm({ chains, onSubmit }: PlanFormProps) {
+export function PlanForm({ chains, onSubmit, onCancel }: PlanFormProps) {
   const [chainId, setChainId] = useState(String(chains[0].id))
   const [price, setPrice] = useState('')
   const [day, setDay] = useState('')
@@ -56,8 +60,6 @@ export function PlanForm({ chains, onSubmit }: PlanFormProps) {
         end_date: null,
         payment_source: source,
       })
-      setPrice('')
-      setDay('')
     } catch (error) {
       setErrors(fieldErrors(error, API_FIELDS))
     } finally {
@@ -109,10 +111,16 @@ export function PlanForm({ chains, onSubmit }: PlanFormProps) {
           error={errors.source}
         />
       </div>
-      <div>
+      <p className="text-sm text-dim">Each month's fee is added to Money on its billing day.</p>
+      <div className="flex gap-2">
         <button type="submit" className={secondaryButton} disabled={saving}>
           Add subscription
         </button>
+        {onCancel && (
+          <button type="button" className={quietButton} onClick={onCancel}>
+            Cancel
+          </button>
+        )}
       </div>
       {errors.form && (
         <ErrorText className="text-sm">{errors.form}</ErrorText>

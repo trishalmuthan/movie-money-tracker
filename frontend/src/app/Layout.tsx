@@ -1,6 +1,7 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { FilmPanel } from '../components/FilmPanel'
 import { Celebrations } from '../components/Celebrations'
+import { SlidingPill } from '../components/SlidingPill'
 import { TmdbNotice } from '../components/TmdbNotice'
 import { useLogLinks } from '../lib/logLinks'
 import { LogPopup } from '../pages/log/LogPopup'
@@ -14,23 +15,28 @@ const NAV = [
   { to: '/settings', label: 'Settings' },
 ] as const
 
-const NAV_LINK = 'flex items-center justify-center px-1 py-3 text-sm md:rounded-md md:px-4 md:py-1.5'
+const NAV_LINK = 'z-1 flex items-center justify-center px-1 py-3 text-sm md:rounded-md md:px-4 md:py-1.5'
+
+const isHere = (path: string, to: string) =>
+  to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`)
 
 export function Layout() {
   const status = useApiStatus()
   const links = useLogLinks()
+  const { pathname } = useLocation()
 
   return (
     <div className="relative isolate min-h-dvh">
       <header className="border-b border-velvet/70">
         <div className="mx-auto flex h-16 max-w-[87.5rem] items-center justify-between gap-6 px-4 md:px-7">
-          <Link to="/" className="font-display text-3xl leading-none font-bold tracking-wide">
+          <Link to="/" className="font-display text-3xl leading-none font-bold tracking-wide hover:text-brass">
             Movie Money
           </Link>
           <nav
             aria-label="Main"
-            className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-velvet bg-house-raised pb-[env(safe-area-inset-bottom)] md:pb-0 md:static md:flex md:items-center md:gap-1 md:border-0 md:bg-transparent"
+            className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-velvet bg-house-raised pb-[env(safe-area-inset-bottom)] md:pb-0 isolate md:relative md:flex md:items-center md:gap-1 md:border-0 md:bg-transparent"
           >
+            <SlidingPill chosen={pathname} />
             {NAV.map((item) =>
               item === 'log' ? (
                 // The one brass action: a filled button on wide screens, brass text in the tab bar.
@@ -38,7 +44,7 @@ export function Layout() {
                   key="log"
                   to={links.log('movie')}
                   preventScrollReset
-                  className={`${NAV_LINK} font-semibold text-brass transition-transform active:scale-95 md:order-last md:bg-brass md:px-6 md:text-house`}
+                  className={`${NAV_LINK} font-semibold text-brass active:scale-95 md:order-last md:bg-brass md:px-6 md:text-house md:hover:shadow-glow md:hover:brightness-110`}
                 >
                   Log
                 </Link>
@@ -48,8 +54,9 @@ export function Layout() {
                   to={item.to}
                   end={item.to === '/'}
                   viewTransition
+                  data-chosen={isHere(pathname, item.to) ? '' : undefined}
                   className={({ isActive }) =>
-                    `${NAV_LINK} ${isActive ? 'bg-velvet text-screen' : 'text-dim hover:text-screen'}`
+                    `${NAV_LINK} ${isActive ? 'text-screen' : 'text-dim hover:bg-screen/8 hover:text-screen'}`
                   }
                 >
                   {item.label}

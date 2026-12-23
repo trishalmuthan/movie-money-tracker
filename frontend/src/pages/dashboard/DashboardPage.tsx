@@ -52,7 +52,7 @@ export function DashboardPage() {
 
 function GettingStarted() {
   const links = useLogLinks()
-  const link = 'text-brass underline underline-offset-4'
+  const link = 'text-link'
   return (
     <Page title={TITLE} intro="What going to the theater costs you will show up here.">
       <ul className="flex flex-col gap-3">
@@ -137,7 +137,7 @@ function RecapLink({ year }: { year: number }) {
   return (
     <Link
       to={`/recap/${year}`}
-      className="group flex items-center gap-4 rounded-lg bg-velvet px-5 py-4 transition-[filter] duration-200 hover:brightness-125"
+      className="group flex items-center gap-4 rounded-lg bg-velvet px-5 py-4 hover:shadow-glow hover:brightness-125"
     >
       <svg
         aria-hidden
@@ -159,7 +159,7 @@ function BadgesLink() {
   return (
     <Link
       to="/badges"
-      className="group flex items-center gap-4 rounded-lg bg-house-raised px-5 py-4 transition-[filter] duration-200 hover:brightness-125"
+      className="group flex items-center gap-4 rounded-lg bg-house-raised px-5 py-4 hover:shadow-glow hover:brightness-125"
     >
       <span className="flex -space-x-2.5">
         {earned.slice(0, 4).map((badge) => (

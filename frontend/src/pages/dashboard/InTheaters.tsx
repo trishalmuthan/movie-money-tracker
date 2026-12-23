@@ -39,7 +39,7 @@ export function InTheaters() {
               aria-label={film.title}
               title={film.title}
               style={{ animationDelay: `${Math.min(i, 10) * 45}ms` }}
-              className="block animate-drop rounded-sm transition-[filter] duration-200 hover:brightness-125"
+              className="block animate-drop rounded-sm hover:scale-105 hover:shadow-glow hover:brightness-110"
             >
               <Poster url={film.poster_url} title={film.title} className="w-full" />
             </Link>

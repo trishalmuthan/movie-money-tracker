@@ -218,7 +218,7 @@ function VisitForm({
           <button
             type="button"
             onClick={startBlank}
-            className="cursor-pointer text-brass underline underline-offset-4"
+            className="cursor-pointer text-link"
           >
             Clear
           </button>

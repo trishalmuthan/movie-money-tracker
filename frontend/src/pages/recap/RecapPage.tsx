@@ -38,7 +38,7 @@ export function RecapPage() {
     <main className="flex min-h-dvh flex-col items-start justify-center gap-4 p-8">
       <h1 className="font-display text-4xl font-bold">Your year at the theater</h1>
       <p role={failed ? 'alert' : undefined}>{message}</p>
-      <Link to="/" className="text-brass underline underline-offset-4">
+      <Link to="/" className="text-link">
         Back to the dashboard
       </Link>
     </main>

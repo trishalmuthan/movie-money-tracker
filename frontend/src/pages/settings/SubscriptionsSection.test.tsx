@@ -77,18 +77,21 @@ afterEach(() => {
 })
 
 describe('Subscriptions', () => {
-  it('lists each plan period', async () => {
+  it('leads with what you pay now, and keeps past periods a click away', async () => {
     plansApi([
       { ...REFERENCE, end_date: '2026-05-31' },
       { ...REFERENCE, id: 2, amount: 1299, start_date: '2026-06-01' },
     ])
     renderWithQuery(<SubscriptionsSection />)
-    const [first, second] = await screen.findAllByRole('listitem')
-    expect(within(first).getByText('$5.99')).toBeInTheDocument()
-    expect(within(first).getByText('Regal, billed on the 22nd, paid with gift card')).toBeInTheDocument()
-    expect(within(first).getByText('Jan 1, 2026 to May 31, 2026')).toBeInTheDocument()
-    expect(within(second).getByText('$12.99')).toBeInTheDocument()
-    expect(within(second).getByText('From Jun 1, 2026')).toBeInTheDocument()
+    const current = await screen.findByRole('list', { name: 'Current subscriptions' })
+    expect(within(current).getByText('$12.99')).toBeInTheDocument()
+    expect(within(current).getByText('Since Jun 1, 2026, billed on the 22nd to a gift card')).toBeInTheDocument()
+    expect(screen.queryByText('$5.99')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show 1 past' }))
+    const past = screen.getByRole('list', { name: 'Past subscriptions' })
+    expect(within(past).getByText('$5.99')).toBeInTheDocument()
+    expect(within(past).getByText('Jan 1, 2026 to May 31, 2026')).toBeInTheDocument()
   })
 
   it('adds a plan', async () => {
@@ -108,8 +111,8 @@ describe('Subscriptions', () => {
       end_date: null,
       payment_source: 'gift_card',
     })
-    expect(await screen.findByText('From Jan 1, 2026')).toBeInTheDocument()
-    expect(screen.getByLabelText('Monthly price')).toHaveValue('')
+    expect(await screen.findByText(/^Since Jan 1, 2026/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('Monthly price')).not.toBeInTheDocument()
   })
 
   it('checks the add form before sending it', async () => {
@@ -128,7 +131,8 @@ describe('Subscriptions', () => {
     const user = userEvent.setup()
     plansApi([REFERENCE])
     renderWithQuery(<SubscriptionsSection />)
-    await user.type(await screen.findByLabelText('Monthly price'), '12.99')
+    await user.click(await screen.findByRole('button', { name: 'Add a subscription' }))
+    await user.type(screen.getByLabelText('Monthly price'), '12.99')
     await user.type(screen.getByLabelText('Billing day'), '22')
     await user.click(screen.getByRole('button', { name: 'Add subscription' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Regal already has a subscription')
@@ -147,8 +151,9 @@ describe('Subscriptions', () => {
       amount: 1299,
       from_month: '2026-06',
     })
-    expect(await screen.findByText('Jan 1, 2026 to May 31, 2026')).toBeInTheDocument()
-    expect(screen.getByText('From Jun 1, 2026')).toBeInTheDocument()
+    expect(await screen.findByText(/^Since Jun 1, 2026/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show 1 past' }))
+    expect(screen.getByText('Jan 1, 2026 to May 31, 2026')).toBeInTheDocument()
   })
 
   it('ends a plan, showing a refusal on that plan', async () => {
@@ -165,7 +170,8 @@ describe('Subscriptions', () => {
 
     fireEvent.change(screen.getByLabelText('Last day'), { target: { value: '2026-09-30' } })
     await user.click(screen.getByRole('button', { name: 'End subscription' }))
-    expect(await screen.findByText('Jan 1, 2026 to Sep 30, 2026')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Show 1 past' }))
+    expect(screen.getByText('Jan 1, 2026 to Sep 30, 2026')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'End' })).not.toBeInTheDocument()
   })
 
@@ -173,7 +179,7 @@ describe('Subscriptions', () => {
     const user = userEvent.setup()
     const { calls } = plansApi([REFERENCE])
     renderWithQuery(<SubscriptionsSection />)
-    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    await user.click(await screen.findByRole('button', { name: /^Delete Regal/ }))
     expect(screen.getByText('Delete this subscription and its fees?')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Yes, delete' }))
     expect(calls.some((c) => c.method === 'DELETE')).toBe(true)
@@ -184,7 +190,7 @@ describe('Subscriptions', () => {
     const user = userEvent.setup()
     plansApi([REFERENCE], { editedMonth: '2026-08' })
     renderWithQuery(<SubscriptionsSection />)
-    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    await user.click(await screen.findByRole('button', { name: /^Delete Regal/ }))
     await user.click(screen.getByRole('button', { name: 'Yes, delete' }))
     expect(await within(screen.getByRole('listitem')).findByRole('alert')).toHaveTextContent(
       'This plan has edited fees (August 2026)',

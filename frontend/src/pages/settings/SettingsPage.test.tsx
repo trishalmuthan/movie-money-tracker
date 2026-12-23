@@ -92,7 +92,7 @@ describe('Settings → chains', () => {
       name: 'Regal',
       standard_ticket_price: 1500,
     })
-    expect(screen.getByLabelText('Chain name')).toHaveValue('')
+    expect(screen.queryByLabelText('Chain name')).not.toBeInTheDocument()
   })
 
   it('rejects a price that is not a dollar amount, without calling the API', async () => {
@@ -112,7 +112,8 @@ describe('Settings → chains', () => {
     chainsApi([REGAL])
     renderSettings()
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Chain name'), 'regal')
+    await user.click(await screen.findByRole('button', { name: 'Add a chain' }))
+    await user.type(screen.getByLabelText('Chain name'), 'regal')
     await user.type(screen.getByLabelText('Ticket price'), '15')
     await user.click(screen.getByRole('button', { name: 'Add chain' }))
 
@@ -190,7 +191,7 @@ describe('Settings → your sheet', () => {
       'GET /api/v1/import': () => ({ committed_at: '2026-10-25T21:04:00', cutoff: '2026-10-25', files: [] }),
     })
     renderSettings()
-    expect(await screen.findByText(/Imported on Oct 25, 2026\./)).toBeInTheDocument()
+    expect(await screen.findByText('Imported on Oct 25, 2026')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See what came in' })).toHaveAttribute('href', '/import')
     expect(screen.queryByRole('link', { name: 'Import your sheet' })).not.toBeInTheDocument()
   })

@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockApi } from '../../test/mockApi'
 import { renderRoutes } from '../../test/renderRoutes'
-import { TmdbSection } from './TmdbSection'
+import { TmdbRow } from './TmdbRow'
 
 function show(status: string) {
   mockApi({
@@ -10,7 +10,7 @@ function show(status: string) {
     'GET /api/v1/tmdb/status': () => ({ status }),
     'GET /api/v1/films/match': () => ({ unmatched: 3, has_key: true }),
   })
-  renderRoutes([{ path: '/settings', element: <TmdbSection /> }], '/settings')
+  renderRoutes([{ path: '/settings', element: <TmdbRow /> }], '/settings')
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -23,7 +23,7 @@ describe('Film posters in Settings', () => {
 
   it('says when TMDB is connected', async () => {
     show('ok')
-    expect(await screen.findByText('Connected to TMDB.')).toBeInTheDocument()
+    expect(await screen.findByText('Connected to TMDB')).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Match 3 visits to films' })).toHaveAttribute(
       'href',
       '/films/match',

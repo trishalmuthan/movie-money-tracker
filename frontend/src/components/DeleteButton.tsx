@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useDeleteEntry, type EntryKind } from '../api/activity'
 import { errorMessage } from '../api/errors'
-import { quietButton } from './buttons'
+import { deleteButton } from './buttons'
 import { ConfirmDelete } from './ConfirmDelete'
+import { BinIcon } from './icons'
 
 type DeleteButtonProps = {
   kind: Exclude<EntryKind, 'fee'>
@@ -22,14 +23,14 @@ export function DeleteButton({ kind, id, what, onDeleted, compact = false }: Del
     return (
       <button
         type="button"
-        className={quietButton}
+        className={deleteButton}
         aria-label={`Delete ${what}`}
         onClick={() => {
           remove.reset()
           setConfirming(true)
         }}
       >
-        {compact ? <Bin /> : 'Delete'}
+        {compact ? <BinIcon /> : 'Delete'}
       </button>
     )
   }
@@ -52,13 +53,5 @@ export function DeleteButton({ kind, id, what, onDeleted, compact = false }: Del
         </span>
       )}
     </span>
-  )
-}
-
-function Bin() {
-  return (
-    <svg aria-hidden viewBox="0 0 16 16" className="size-4 fill-none stroke-current stroke-[1.4]">
-      <path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.7 7v4M9.3 7v4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   )
 }

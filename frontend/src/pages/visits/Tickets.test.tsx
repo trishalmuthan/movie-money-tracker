@@ -26,7 +26,7 @@ function show(path = '/films?view=tickets') {
       { id: 2, name: 'Bijou', standard_ticket_price: 1300 },
     ],
   })
-  return renderRoutes([{ path: '/films', element: <Tickets films={FILMS} viewPicker={null} /> }], path)
+  return renderRoutes([{ path: '/films', element: <Tickets films={FILMS} /> }], path)
 }
 
 beforeEach(() => {

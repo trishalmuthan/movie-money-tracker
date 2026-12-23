@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useChains, type Chain } from '../../api/chains'
 import { errorMessage } from '../../api/errors'
 import { useImportPreview, useImportStatus, type ImportChoices, type ImportFile } from '../../api/imports'
+import { BackLink } from '../../components/BackLink'
 import { ErrorText } from '../../components/ErrorText'
 import { LoadProblem, NeedsChain } from '../../components/LoadProblem'
 import { Page } from '../../components/Page'
@@ -20,6 +21,8 @@ const TITLE = 'Import your sheet'
 const INTRO =
   "Bring your Google Sheet's history into the app, once. Nothing is saved until you import, and you can come back and change anything before then."
 
+const BACK = <BackLink to="/settings">Settings</BackLink>
+
 export function ImportPage() {
   const status = useImportStatus()
   const chains = useChains()
@@ -29,14 +32,14 @@ export function ImportPage() {
   if (status.isPending || chains.isPending) return <Page title={TITLE} intro="Loading…" />
   if (status.data) {
     return (
-      <Page title={TITLE}>
+      <Page title={TITLE} back={BACK}>
         <ImportSummary result={status.data} />
       </Page>
     )
   }
   if (chains.data.length === 0) return <NeedsChain title={TITLE} what="Imported rows" />
   return (
-    <Page title={TITLE} intro={INTRO}>
+    <Page title={TITLE} intro={INTRO} back={BACK}>
       <ImportFlow chains={chains.data} />
     </Page>
   )
