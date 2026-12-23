@@ -25,7 +25,14 @@ def test_create_and_list_visits(client: TestClient) -> None:
     _chain(client)
     created = client.post("/api/v1/visits", json=VISIT)
     assert created.status_code == 201
-    assert created.json() == {**VISIT, "id": 1, "note": None, "tmdb_id": None, "poster_url": None}
+    assert created.json() == {
+        **VISIT,
+        "id": 1,
+        "note": None,
+        "tmdb_id": None,
+        "poster_url": None,
+        "buddies": [],
+    }
     assert client.get("/api/v1/visits").json() == [created.json()]
 
 

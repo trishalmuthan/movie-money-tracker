@@ -30,6 +30,7 @@ def export_zip(session: Session, today: dt.date) -> bytes:
                 "Guests I paid for",
                 "Guest tickets",
                 "Guests who paid their own way",
+                "Who came",
                 "Paid with",
                 "Note",
             ),
@@ -42,6 +43,7 @@ def export_zip(session: Session, today: dt.date) -> bytes:
                     v.guest_count,
                     _dollars(v.guest_cost),
                     v.joined_count,
+                    ", ".join(buddy.name for buddy in v.buddies),
                     SOURCES[v.payment_source],
                     v.note,
                 )

@@ -16,9 +16,10 @@ from app.api.deps import (
     require_chain,
 )
 from app.api.film_result import poster_url
-from app.api.v1.fields import Note
+from app.api.v1.fields import BuddyName, Note
 from app.db import models
 from app.domain.types import PaymentSource
+from app.services import buddies
 from app.services.films import fetch_missing_details, find_film
 
 router = APIRouter(prefix="/visits", tags=["visits"])
@@ -26,7 +27,7 @@ router = APIRouter(prefix="/visits", tags=["visits"])
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
-class VisitIn(BaseModel):
+class VisitFields(BaseModel):
     date: dt.date
     chain_id: int
     title: Title
@@ -48,8 +49,17 @@ class VisitIn(BaseModel):
         return self
 
 
-class VisitOut(VisitIn):
+class VisitIn(VisitFields):
+    buddies: list[BuddyName] | None = None  # who came; leave it out of an update to keep them
+
+
+class BuddiesIn(BaseModel):
+    buddies: list[BuddyName]
+
+
+class VisitOut(VisitFields):
     id: int
+    buddies: list[str]
     poster_url: str | None
 
 
@@ -67,6 +77,7 @@ def _out(visit: models.Visit) -> VisitOut:
         note=visit.note,
         tmdb_id=visit.film.tmdb_id if visit.film else None,
         poster_url=poster_url(visit.film),
+        buddies=[buddy.name for buddy in visit.buddies],
     )
 
 
@@ -95,7 +106,8 @@ def create_visit(
 ) -> VisitOut:
     reject_future(body.date, today)
     require_chain(session, body.chain_id)
-    visit = models.Visit(**body.model_dump(exclude={"tmdb_id"}))
+    visit = models.Visit(**body.model_dump(exclude={"tmdb_id", "buddies"}))
+    buddies.tag(session, visit, body.buddies or ())
     if body.tmdb_id is not None:
         visit.film = find_film(session, tmdb, body.tmdb_id, now)
         later.add_task(fetch_missing_details, sessions, tmdb, now)
@@ -131,8 +143,22 @@ def update_visit(
             visit.film = find_film(session, tmdb, body.tmdb_id, now)
             visit.film_skipped = False
             later.add_task(fetch_missing_details, sessions, tmdb, now)
-    for field, value in body.model_dump(exclude={"tmdb_id"}).items():
+    for field, value in body.model_dump(exclude={"tmdb_id", "buddies"}).items():
         setattr(visit, field, value)
+    if body.buddies is not None:
+        buddies.tag(session, visit, body.buddies)
+        buddies.forget_unnamed(session)
+    session.commit()
+    session.refresh(visit)
+    return _out(visit)
+
+
+@router.put("/{visit_id}/buddies", response_model=VisitOut)
+def tag_buddies(visit_id: int, body: BuddiesIn, session: SessionDep) -> VisitOut:
+    """Say who came, and change nothing else."""
+    visit = get_or_404(session, models.Visit, visit_id)
+    buddies.tag(session, visit, body.buddies)
+    buddies.forget_unnamed(session)
     session.commit()
     session.refresh(visit)
     return _out(visit)
@@ -141,4 +167,5 @@ def update_visit(
 @router.delete("/{visit_id}", status_code=204)
 def delete_visit(visit_id: int, session: SessionDep) -> None:
     session.delete(get_or_404(session, models.Visit, visit_id))
+    buddies.forget_unnamed(session)
     session.commit()

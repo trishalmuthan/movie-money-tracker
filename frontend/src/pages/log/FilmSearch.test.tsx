@@ -16,7 +16,7 @@ const MATCHED = {
   guest_cost: 0,
   joined_count: 0,
   payment_source: 'free',
-  note: null,
+  note: null, buddies: [],
   tmdb_id: 101,
   poster_url: '/api/v1/films/posters/101',
 }

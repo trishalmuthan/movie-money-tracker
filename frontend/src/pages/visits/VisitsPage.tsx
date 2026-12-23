@@ -13,6 +13,7 @@ import { formatCents } from '../../lib/money'
 import { withParams } from '../../lib/params'
 import { plural } from '../../lib/plural'
 import { useGlide } from '../../lib/useGlide'
+import { Buddies } from './Buddies'
 import { FactsStrip } from './FactsStrip'
 import { VisitCalendar } from './VisitCalendar'
 import { People } from './People'
@@ -36,6 +37,7 @@ const VIEWS = [
   { value: 'tickets', label: 'Tickets', View: Tickets },
   { value: 'stats', label: 'Stats', View: TheaterStats },
   { value: 'people', label: 'People', View: People },
+  { value: 'buddies', label: 'Buddies', View: Buddies },
 ]
 
 /** Your visits, in a few ways. Posters group them by film; pick one for its visits. */

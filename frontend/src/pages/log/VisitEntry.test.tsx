@@ -18,7 +18,7 @@ const PHM = {
   guest_cost: 1950,
   joined_count: 0,
   payment_source: 'gift_card',
-  note: null,
+  note: null, buddies: [],
   tmdb_id: null,
   poster_url: null,
 }
@@ -109,7 +109,7 @@ describe('Log a visit', () => {
       guest_cost: 0,
       joined_count: 0,
       payment_source: 'free',
-      note: null,
+      note: null, buddies: [],
       tmdb_id: null,
     })
   })
@@ -256,5 +256,36 @@ describe('Log a visit', () => {
     visitsApi()
     renderLog('edit=visit-404')
     expect(await screen.findByRole('alert')).toHaveTextContent("This visit doesn't exist")
+  })
+})
+
+describe('Who came', () => {
+  it('counts someone you name as paying their own way, until you say you paid', async () => {
+    const api = visitsApi()
+    renderLog('log=movie')
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText('Film'), 'Harbor')
+    await user.type(screen.getByLabelText('Add a name'), 'Sam{Enter}')
+    expect(screen.getByLabelText('Paid their own way')).toHaveValue(1)
+    await user.clear(screen.getByLabelText('Guests I paid for'))
+    await user.type(screen.getByLabelText('Guests I paid for'), '1')
+    expect(screen.getByLabelText('Paid their own way')).toHaveValue(0)
+    await user.click(screen.getByRole('button', { name: 'Save visit' }))
+    await closedAfterSaving('Saved Harbor')
+    expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+      buddies: ['Sam'], guest_count: 1, joined_count: 0,
+    })
+  })
+
+  it('asks you to count everyone you named', async () => {
+    visitsApi()
+    renderLog('log=movie')
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText('Film'), 'Harbor')
+    await user.type(screen.getByLabelText('Add a name'), 'Sam{Enter}Alex{Enter}')
+    await user.clear(screen.getByLabelText('Paid their own way'))
+    await user.type(screen.getByLabelText('Paid their own way'), '1')
+    await user.click(screen.getByRole('button', { name: 'Save visit' }))
+    expect(screen.getByText('You named 2 people, so count them all')).toBeInTheDocument()
   })
 })

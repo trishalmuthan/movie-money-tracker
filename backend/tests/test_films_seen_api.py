@@ -45,6 +45,7 @@ def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) ->
                     "amount": 2600,
                     "payment_source": "bank",
                     "note": None,
+                    "buddies": [],
                 },
                 {
                     "id": 1,
@@ -55,6 +56,7 @@ def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) ->
                     "amount": 0,
                     "payment_source": "free",
                     "note": None,
+                    "buddies": [],
                 },
             ],
         }

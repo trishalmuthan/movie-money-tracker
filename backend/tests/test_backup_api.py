@@ -187,10 +187,11 @@ def test_the_download_has_every_entry_in_dollars(client: TestClient) -> None:
             "Guests I paid for",
             "Guest tickets",
             "Guests who paid their own way",
+            "Who came",
             "Paid with",
             "Note",
         ],
-        ["2026-10-01", "Amélie, again", "Rialto", "6.50", "1", "6.50", "2", "Bank", ""],
+        ["2026-10-01", "Amélie, again", "Rialto", "6.50", "1", "6.50", "2", "", "Bank", ""],
     ]
     assert rows["gift-cards.csv"][1] == ["2026-09-01", "Rialto", "40.00", "50.00", ""]
     # The fee due this month is there even if no page has asked for it yet.

@@ -4,6 +4,7 @@ from app.api.v1 import (
     activity,
     backup,
     break_even,
+    buddies,
     budgets,
     chains,
     coming_soon,
@@ -41,5 +42,6 @@ for module in (
     budgets,
     people,
     coming_soon,
+    buddies,
 ):
     api_router.include_router(module.router)

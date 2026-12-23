@@ -7,11 +7,13 @@ from typing import Any
 from sqlalchemy import (
     JSON,
     CheckConstraint,
+    Column,
     Date,
     DateTime,
     Enum,
     ForeignKey,
     String,
+    Table,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -20,6 +22,7 @@ from app.db.base import Base
 from app.domain.types import CreditDestination, PaymentSource
 
 __all__ = [
+    "Buddy",
     "Budget",
     "Chain",
     "Credit",
@@ -34,6 +37,7 @@ __all__ = [
     "SubscriptionPlan",
     "Visit",
     "WantedFilm",
+    "visit_buddies",
 ]
 
 
@@ -107,6 +111,23 @@ class WantedFilm(Base):
     film: Mapped[Film] = relationship(lazy="joined")
 
 
+visit_buddies = Table(
+    "visit_buddies",
+    Base.metadata,
+    Column("visit_id", ForeignKey("visits.id", ondelete="CASCADE"), primary_key=True),
+    Column("buddy_id", ForeignKey("buddies.id", ondelete="CASCADE"), primary_key=True, index=True),
+)
+
+
+class Buddy(Base):
+    """Someone who comes to the theater with you."""
+
+    __tablename__ = "buddies"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(60), unique=True)
+
+
 class Visit(Base):
     __tablename__ = "visits"
     __table_args__ = (
@@ -132,6 +153,10 @@ class Visit(Base):
     film_skipped: Mapped[bool] = mapped_column(default=False)  # you said it isn't on TMDB
 
     film: Mapped[Film | None] = relationship(lazy="joined")
+    # Who came, by name if you said. The counts above are what the figures use.
+    buddies: Mapped[list[Buddy]] = relationship(
+        secondary=visit_buddies, lazy="selectin", order_by=Buddy.name
+    )
 
 
 class Credit(Base):

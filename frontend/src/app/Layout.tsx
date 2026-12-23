@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { BuddyPanel } from '../components/BuddyPanel'
 import { FilmPanel } from '../components/FilmPanel'
 import { PersonPanel } from '../components/PersonPanel'
 import { Celebrations } from '../components/Celebrations'
@@ -92,6 +93,7 @@ export function Layout() {
       </footer>
       <FilmPanel />
       <PersonPanel />
+      <BuddyPanel />
       <LogPopup />
       <Celebrations />
     </div>
