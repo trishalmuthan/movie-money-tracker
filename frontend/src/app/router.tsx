@@ -14,7 +14,7 @@ import { Layout } from './Layout'
 export const routes: RouteObject[] = [
   {
     // Full screen, and loaded only when it's opened.
-    path: 'recap/:year',
+    path: 'recap/:period',
     lazy: async () => ({ Component: (await import('../pages/recap/RecapPage')).RecapPage }),
     HydrateFallback: () => null,
   },

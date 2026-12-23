@@ -35,6 +35,12 @@ export function shortDate(iso: string): string {
   return localDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+/** "2026-01" → "2025-12" */
+export function monthBefore(yearMonth: string): string {
+  const [year, month] = yearMonth.split('-').map(Number)
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`
+}
+
 /** "2026-02" → "February 2026" */
 export function monthLabel(yearMonth: string): string {
   return localDate(yearMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })

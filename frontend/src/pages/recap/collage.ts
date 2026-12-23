@@ -1,6 +1,6 @@
+import type { FilmSeen } from '../../api/films'
 import { COLORS, cover, DISPLAY, fontsReady, loadPoster, titleCard } from '../../lib/draw'
 import { plural } from '../../lib/plural'
-import type { Recap } from './recap'
 
 export const COLLAGE = { width: 1080, height: 1350 }
 
@@ -24,12 +24,15 @@ export function fitGrid(count: number, width: number, height: number, gap: numbe
   return best
 }
 
-/** Draw the year's posters as one picture. It leaves money out, since it's made for sharing. */
-export async function drawCollage(canvas: HTMLCanvasElement, recap: Recap): Promise<void> {
+/** What the picture shows. It leaves money and names out, since it's made for sharing. */
+export type Picture = { title: string; films: FilmSeen[]; visits: number; minutes: number }
+
+/** Draw the posters as one picture. */
+export async function drawCollage(canvas: HTMLCanvasElement, picture: Picture): Promise<void> {
   const context = canvas.getContext('2d')
   if (!context) return
   const [posters] = await Promise.all([
-    Promise.all(recap.films.map((film) => loadPoster(film.poster_url))),
+    Promise.all(picture.films.map((film) => loadPoster(film.poster_url))),
     fontsReady(),
   ])
   const { width, height } = COLLAGE
@@ -38,14 +41,14 @@ export async function drawCollage(canvas: HTMLCanvasElement, recap: Recap): Prom
   context.textBaseline = 'alphabetic'
   context.fillStyle = COLORS.screen
   context.font = `700 112px ${DISPLAY}`
-  context.fillText(`My ${recap.year} at the theater`, MARGIN, 150, width - MARGIN * 2)
+  context.fillText(picture.title, MARGIN, 150, width - MARGIN * 2)
 
   const space = { width: width - MARGIN * 2, height: height - TOP - BOTTOM }
-  const grid = fitGrid(recap.films.length, space.width, space.height, GAP)
+  const grid = fitGrid(picture.films.length, space.width, space.height, GAP)
   const top = TOP + (space.height - (grid.height * grid.rows + GAP * (grid.rows - 1))) / 2
-  recap.films.forEach((film, i) => {
+  picture.films.forEach((film, i) => {
     const row = Math.floor(i / grid.columns)
-    const inRow = Math.min(grid.columns, recap.films.length - row * grid.columns)
+    const inRow = Math.min(grid.columns, picture.films.length - row * grid.columns)
     const left = (width - (inRow * grid.width + (inRow - 1) * GAP)) / 2
     const x = left + (i % grid.columns) * (grid.width + GAP)
     const y = top + row * (grid.height + GAP)
@@ -59,9 +62,9 @@ export async function drawCollage(canvas: HTMLCanvasElement, recap: Recap): Prom
     context.restore()
   })
 
-  const hours = Math.round(recap.minutes / 60)
+  const hours = Math.round(picture.minutes / 60)
   context.font = `600 52px ${DISPLAY}`
   context.fillStyle = COLORS.brass
-  const line = [plural(recap.figures.movies, 'visit'), hours > 0 && `${plural(hours, 'hour')} in the dark`]
+  const line = [plural(picture.visits, 'visit'), hours > 0 && `${plural(hours, 'hour')} in the dark`]
   context.fillText(line.filter(Boolean).join(', '), MARGIN, height - 55, width - MARGIN * 2)
 }

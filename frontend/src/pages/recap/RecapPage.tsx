@@ -7,12 +7,36 @@ import { useDashboard } from '../../api/dashboard'
 import { errorMessage } from '../../api/errors'
 import { useFacts, useFilms } from '../../api/films'
 import { quietButton, secondaryButton } from '../../components/buttons'
-import { buildRecap, type Recap } from './recap'
-import { slidesFor } from './slides'
+import { buildMonth } from './month'
+import { monthSlides } from './monthSlides'
+import { buildRecap } from './recap'
+import { slidesFor, type Slide } from './slides'
 
-/** A year told one big fact at a time, ending with a picture to keep. */
+/** A year ("2026") or a month ("2026-11") told one big fact at a time, ending with a picture to keep. */
 export function RecapPage() {
-  const year = Number(useParams().year)
+  const period = useParams().period ?? ''
+  return /^\d{4}-\d{2}$/.test(period) ? <MonthPage month={period} /> : <YearPage year={Number(period)} />
+}
+
+function MonthPage({ month }: { month: string }) {
+  const dashboard = useDashboard()
+  const films = useFilms()
+  const plans = useBreakEven()
+  const failed = [dashboard, films, plans].find((query) => query.isError)
+  const recap = useMemo(
+    () =>
+      dashboard.data && films.data && plans.data
+        ? buildMonth(month, dashboard.data, films.data, plans.data)
+        : undefined,
+    [month, dashboard.data, films.data, plans.data],
+  )
+  const slides = useMemo(() => recap && monthSlides(recap), [recap])
+  if (slides) return <Show slides={slides} home={`/?year=${month.slice(0, 4)}`} />
+  const none = recap === null && 'You have no visits logged for that month.'
+  return <Waiting title="Your month at the theater" error={failed?.error} message={none || 'Loading…'} />
+}
+
+function YearPage({ year }: { year: number }) {
   const dashboard = useDashboard()
   const films = useFilms()
   const plans = useBreakEven()
@@ -28,16 +52,17 @@ export function RecapPage() {
         : undefined,
     [figures, films.data, plans.data, facts.data, chains.data],
   )
-  if (recap && recap.figures.movies > 0) return <Show recap={recap} />
-  const message = failed
-    ? errorMessage(failed.error)
-    : dashboard.data && (!figures || figures.movies === 0)
-      ? `You have no visits logged for ${year}.`
-      : 'Loading…'
+  const slides = useMemo(() => recap && slidesFor(recap), [recap])
+  if (slides && recap!.figures.movies > 0) return <Show slides={slides} home={`/?year=${year}`} />
+  const none = dashboard.data && (!figures || figures.movies === 0) && `You have no visits logged for ${year}.`
+  return <Waiting title="Your year at the theater" error={failed?.error} message={none || 'Loading…'} />
+}
+
+function Waiting({ title, error, message }: { title: string; error: unknown; message: string }) {
   return (
     <main className="flex min-h-dvh flex-col items-start justify-center gap-4 p-8">
-      <h1 className="font-display text-4xl font-bold">Your year at the theater</h1>
-      <p role={failed ? 'alert' : undefined}>{message}</p>
+      <h1 className="font-display text-4xl font-bold">{title}</h1>
+      <p role={error ? 'alert' : undefined}>{error ? errorMessage(error) : message}</p>
       <Link to="/" className="text-link">
         Back to the dashboard
       </Link>
@@ -45,13 +70,11 @@ export function RecapPage() {
   )
 }
 
-function Show({ recap }: { recap: Recap }) {
+function Show({ slides, home }: { slides: Slide[]; home: string }) {
   const navigate = useNavigate()
   const [at, setAt] = useState(0)
-  const slides = useMemo(() => slidesFor(recap), [recap])
   const slide = slides[at]
   const last = at === slides.length - 1
-  const home = `/?year=${recap.year}`
 
   useEffect(() => {
     const go = (step: number) =>

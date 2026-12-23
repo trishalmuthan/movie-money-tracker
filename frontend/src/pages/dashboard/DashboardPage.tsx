@@ -9,7 +9,7 @@ import { Money } from '../../components/Money'
 import { Page } from '../../components/Page'
 import { RadioGroup } from '../../components/RadioGroup'
 import { earnedOf } from '../../lib/badges'
-import { isCurrentYear, monthLabel } from '../../lib/dates'
+import { isCurrentYear, monthBefore, monthLabel, todayIso } from '../../lib/dates'
 import { useLogLinks } from '../../lib/logLinks'
 import { formatCents } from '../../lib/money'
 import { plural } from '../../lib/plural'
@@ -93,6 +93,7 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
   const before = allTime ? undefined : data.years.find((y) => y.year === year.year - 1)
   const ongoing = !allTime && isCurrentYear(year.year)
   const [picked, setPicked] = useState<string>()
+  const lastMonth = finishedMonth(data)
   const picker = (
     <RadioGroup
       label="Show"
@@ -133,8 +134,11 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
       </div>
       {ongoing && <InTheaters />}
       {ongoing && <ComingSoon />}
-      <div className="mt-4 flex flex-col gap-4 empty:hidden *:grow md:flex-row md:*:basis-0">
-        {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && <RecapLink year={year.year} />}
+      <div className="mt-4 grid gap-4 empty:hidden sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+        {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && (
+          <RecapLink period={String(year.year)} name={String(year.year)} />
+        )}
+        {ongoing && lastMonth && <RecapLink period={lastMonth} name={monthLabel(lastMonth).split(' ')[0]} />}
         <BadgesLink />
       </div>
       <MonthChart
@@ -149,10 +153,16 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
   )
 }
 
-function RecapLink({ year }: { year: number }) {
+/** The month that just ended, if you went. */
+function finishedMonth({ years }: Dashboard): string | undefined {
+  const last = monthBefore(todayIso().slice(0, 7))
+  return years.flatMap((year) => year.months).find((m) => m.month === last && m.movies > 0)?.month
+}
+
+function RecapLink({ period, name }: { period: string; name: string }) {
   return (
     <Link
-      to={`/recap/${year}`}
+      to={`/recap/${period}`}
       className="group flex items-center gap-4 rounded-lg bg-velvet px-5 py-4 hover:shadow-glow hover:brightness-125"
     >
       <svg
@@ -162,7 +172,7 @@ function RecapLink({ year }: { year: number }) {
       >
         <path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-2.5 6.6 7 4.4-7 4.4V7.6Z" />
       </svg>
-      <span className="font-display text-2xl leading-tight font-bold">Play your {year} at the theater</span>
+      <span className="font-display text-2xl leading-tight font-bold">Play your {name} at the theater</span>
     </Link>
   )
 }
