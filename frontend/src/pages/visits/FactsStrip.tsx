@@ -23,10 +23,11 @@ export function FactsStrip({ films, genre, onGenre }: FactsStripProps) {
           {plural(Math.round(data.minutes / 60), 'hour')} in a theater seat
           {data.cost_per_hour !== null && `, at ${formatCents(data.cost_per_hour)} an hour`}
         </p>
-        <p className="mt-1 text-sm text-dim">
-          {data.longest && `Longest sit: ${data.longest.title}, ${duration(data.longest.minutes)}.`}
-          {missing > 0 && ` Leaves out ${plural(missing, 'visit')} with no known length.`}
-        </p>
+        {missing > 0 && (
+          <p className="mt-1 text-sm text-dim">
+            Leaves out {plural(missing, 'visit')} with no known length.
+          </p>
+        )}
       </div>
       <div role="group" aria-label="Show one genre" className="flex flex-wrap gap-1.5">
         {genres.map(([name, count]) => (
@@ -48,11 +49,6 @@ export function FactsStrip({ films, genre, onGenre }: FactsStripProps) {
       </div>
     </div>
   )
-}
-
-/** 166 → "2h 46m" */
-function duration(minutes: number): string {
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`
 }
 
 /** The genres you've seen the most films of. */

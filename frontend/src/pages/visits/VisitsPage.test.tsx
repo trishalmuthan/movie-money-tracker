@@ -109,7 +109,7 @@ describe('Films', () => {
     const user = userEvent.setup()
     expect(await screen.findByText('7 hours in a theater seat, at $2.51 an hour')).toBeInTheDocument()
     expect(
-      screen.getByText('Longest sit: Paper Moons, 2h 45m. Leaves out 1 visit with no known length.'),
+      screen.getByText('Leaves out 1 visit with no known length.'),
     ).toBeInTheDocument()
 
     const wall = screen.getByRole('list', { name: 'Films' })
