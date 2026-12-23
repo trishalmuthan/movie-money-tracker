@@ -46,6 +46,11 @@ def test_leaves_out_what_you_have_seen(client: TestClient, tmdb: FakeTmdb) -> No
     assert _titles(client) == ["Posterless"]
 
 
+def test_leaves_out_what_has_not_opened_yet(client: TestClient, tmdb: FakeTmdb) -> None:
+    tmdb.films[101] = ("Night Harbor", "2026-10-16", "/harbor.jpg")
+    assert _titles(client) == ["Paper Moons", "Posterless"]
+
+
 def test_asks_tmdb_again_after_six_hours(app: FastAPI, client: TestClient, tmdb: FakeTmdb) -> None:
     assert len(_titles(client)) == 3
     tmdb.showing = [104]

@@ -6,6 +6,7 @@ from app.api.v1 import (
     break_even,
     budgets,
     chains,
+    coming_soon,
     credits,
     dashboard,
     facts,
@@ -39,5 +40,6 @@ for module in (
     break_even,
     budgets,
     people,
+    coming_soon,
 ):
     api_router.include_router(module.router)

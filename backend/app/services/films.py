@@ -17,6 +17,7 @@ from app.services.tmdb import TmdbClient, TmdbUnavailable
 
 REFRESH_AFTER = dt.timedelta(days=150)
 EXPIRE_AFTER = dt.timedelta(days=180)
+LOOK_AGAIN_AFTER = dt.timedelta(days=1)
 SEARCH_LIMIT = 8
 
 
@@ -129,10 +130,13 @@ def refresh_all(session: Session, tmdb: TmdbClient, folder: Path, now: dt.dateti
         )
         .execution_options(populate_existing=True)
     ).all()
-    seen = set(session.scalars(select(models.Visit.film_id).distinct()))
+    kept = {
+        *session.scalars(select(models.Visit.film_id).distinct()),
+        *session.scalars(select(models.WantedFilm.film_id)),
+    }
     reachable = True
     for film in stale:
-        if film.id not in seen:  # only ever a search result
+        if film.id not in kept:  # only ever a search result
             if film.fetched_at <= old:
                 session.delete(film)
             continue
@@ -149,6 +153,22 @@ def refresh_all(session: Session, tmdb: TmdbClient, folder: Path, now: dt.dateti
         session.commit()
     session.commit()
     _remove_expired_files(folder, now)
+
+
+def refresh_wanted(sessions: sessionmaker[Session], tmdb: TmdbClient, now: dt.datetime) -> None:
+    """Look again, once a day, at films you want to see: release dates move. Run it after replying."""
+    with sessions() as session:
+        wanted = session.scalars(select(models.WantedFilm)).all()
+        for film in [entry.film for entry in wanted]:
+            if now - film.fetched_at < LOOK_AGAIN_AFTER:
+                continue
+            try:
+                info = tmdb.film(film.tmdb_id)
+            except TmdbUnavailable:
+                return
+            if info is not None:
+                store(session, info, now)
+                session.commit()
 
 
 def fetch_missing_details(

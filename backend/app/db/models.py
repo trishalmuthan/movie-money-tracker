@@ -33,6 +33,7 @@ __all__ = [
     "Preference",
     "SubscriptionPlan",
     "Visit",
+    "WantedFilm",
 ]
 
 
@@ -92,6 +93,18 @@ class Film(Base):
     people: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON(none_as_null=True))
     # Search results have none of these three, so they're fetched, and age, on their own.
     details_at: Mapped[dt.datetime | None] = mapped_column(DateTime)
+
+
+class WantedFilm(Base):
+    """A film you want to see in a theater. It stays here once seen, but is no longer listed."""
+
+    __tablename__ = "wanted_films"
+
+    film_id: Mapped[int] = mapped_column(
+        ForeignKey("films.id", ondelete="CASCADE"), primary_key=True
+    )
+
+    film: Mapped[Film] = relationship(lazy="joined")
 
 
 class Visit(Base):

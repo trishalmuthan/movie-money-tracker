@@ -13,6 +13,7 @@ from app.domain.films import FilmDetails, FilmInfo, Person, Role
 API = "https://api.themoviedb.org/3"
 ATTEMPTS = 3
 REGION = "US"  # whose theaters "in theaters now" means
+COMING_WITHIN = dt.timedelta(days=180)
 POSTERS = "https://image.tmdb.org/t/p/w342"
 PHOTOS = "https://image.tmdb.org/t/p/w185"
 BILLED = 10  # cast members to remember; past these it's mostly small parts
@@ -70,7 +71,25 @@ class TmdbClient:
 
     def in_theaters(self) -> list[Showing]:
         """Films TMDB lists as in theaters now, most popular first."""
-        data = self._api("/movie/now_playing", region=REGION)
+        return self._showings("/movie/now_playing", region=REGION)
+
+    def coming_soon(self, today: dt.date) -> list[Showing]:
+        """Films opening in theaters in the next months, most popular first."""
+        listed = self._showings(
+            "/discover/movie",
+            region=REGION,
+            with_release_type="2|3",  # in theaters, limited or wide
+            sort_by="popularity.desc",
+            **{
+                "release_date.gte": (today + dt.timedelta(days=1)).isoformat(),
+                "release_date.lte": (today + COMING_WITHIN).isoformat(),
+            },
+        )
+        # Old films coming back are listed too, under the date they first came out.
+        return [s for s in listed if s.film.release_date and s.film.release_date > today]
+
+    def _showings(self, path: str, **params: str) -> list[Showing]:
+        data = self._api(path, **params)
         try:
             return [
                 Showing(_film(item), str(item.get("overview") or "")) for item in data["results"]

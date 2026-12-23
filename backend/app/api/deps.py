@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.db import models
 from app.services.backup import Backups
-from app.services.in_theaters import InTheaters
+from app.services.showings import Showings
 from app.services.tmdb import TmdbClient
 
 
@@ -34,8 +34,12 @@ def get_tmdb(request: Request) -> TmdbClient:
     return request.app.state.tmdb
 
 
-def get_in_theaters(request: Request) -> InTheaters:
+def get_in_theaters(request: Request) -> Showings:
     return request.app.state.in_theaters
+
+
+def get_coming_soon(request: Request) -> Showings:
+    return request.app.state.coming_soon
 
 
 def get_backups(request: Request) -> Backups:
@@ -51,7 +55,8 @@ SessionsDep = Annotated[sessionmaker[Session], Depends(get_sessions)]
 TodayDep = Annotated[dt.date, Depends(get_today)]
 NowDep = Annotated[dt.datetime, Depends(get_now)]
 TmdbDep = Annotated[TmdbClient, Depends(get_tmdb)]
-InTheatersDep = Annotated[InTheaters, Depends(get_in_theaters)]
+InTheatersDep = Annotated[Showings, Depends(get_in_theaters)]
+ComingSoonDep = Annotated[Showings, Depends(get_coming_soon)]
 BackupsDep = Annotated[Backups, Depends(get_backups)]
 PosterDirDep = Annotated[Path, Depends(get_poster_dir)]
 

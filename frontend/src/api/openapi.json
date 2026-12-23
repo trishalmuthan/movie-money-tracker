@@ -2024,6 +2024,95 @@
           }
         }
       }
+    },
+    "/api/v1/coming-soon": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Get Coming Soon",
+        "operationId": "get_coming_soon_api_v1_coming_soon_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComingSoonOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/coming-soon/{tmdb_id}": {
+      "put": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Want Film",
+        "operationId": "want_film_api_v1_coming_soon__tmdb_id__put",
+        "parameters": [
+          {
+            "name": "tmdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tmdb Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Unwant Film",
+        "operationId": "unwant_film_api_v1_coming_soon__tmdb_id__delete",
+        "parameters": [
+          {
+            "name": "tmdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tmdb Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2294,6 +2383,84 @@
           "id"
         ],
         "title": "ChainOut"
+      },
+      "ComingFilm": {
+        "properties": {
+          "tmdb_id": {
+            "type": "integer",
+            "title": "Tmdb Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tmdb_id",
+          "title",
+          "release_date",
+          "poster_url"
+        ],
+        "title": "ComingFilm"
+      },
+      "ComingSoonOut": {
+        "properties": {
+          "wanted": {
+            "items": {
+              "$ref": "#/components/schemas/ComingFilm"
+            },
+            "type": "array",
+            "title": "Wanted"
+          },
+          "popular": {
+            "items": {
+              "$ref": "#/components/schemas/ComingFilm"
+            },
+            "type": "array",
+            "title": "Popular"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "wanted",
+          "popular",
+          "unavailable"
+        ],
+        "title": "ComingSoonOut"
       },
       "CreditDestination": {
         "type": "string",

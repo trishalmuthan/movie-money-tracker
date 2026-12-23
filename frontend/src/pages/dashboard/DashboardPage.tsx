@@ -15,6 +15,7 @@ import { formatCents } from '../../lib/money'
 import { plural } from '../../lib/plural'
 import { outgoing, spendingParts } from '../../lib/spending'
 import { BudgetCard } from './BudgetCard'
+import { ComingSoon } from './ComingSoon'
 import { InTheaters } from './InTheaters'
 import { MonthChart, showMonth } from './MonthChart'
 import { PlanPayoff } from './PlanPayoff'
@@ -131,6 +132,7 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
         {!allTime && <BudgetCard key={year.year} year={year.year} />}
       </div>
       {ongoing && <InTheaters />}
+      {ongoing && <ComingSoon />}
       <div className="mt-4 flex flex-col gap-4 empty:hidden *:grow md:flex-row md:*:basis-0">
         {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && <RecapLink year={year.year} />}
         <BadgesLink />

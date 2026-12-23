@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { BadgesPage } from '../pages/BadgesPage'
+import { ComingSoonPage } from '../pages/ComingSoonPage'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { VisitsPage } from '../pages/visits/VisitsPage'
 import { ImportPage } from '../pages/import/ImportPage'
@@ -35,6 +36,7 @@ export const routes: RouteObject[] = [
       { path: 'films', element: <VisitsPage /> },
       { path: 'films/match', element: <MatchFilmsPage /> },
       { path: 'badges', element: <BadgesPage /> },
+      { path: 'coming-soon', element: <ComingSoonPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
