@@ -32,8 +32,11 @@ export type Named = { picked: string[]; typed: string }
 
 export const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
-/** Everyone named, with a name still being typed counting too. */
+/** Everyone named, counting whoever is still being typed. "Sam, Alex" is two people. */
 export function everyone({ picked, typed }: Named): string[] {
-  const name = typed.trim()
-  return !name || picked.some((p) => sameName(p, name)) ? picked : [...picked, name]
+  const names = [...picked]
+  for (const name of typed.split(',').map((part) => part.trim())) {
+    if (name && !names.some((n) => sameName(n, name))) names.push(name)
+  }
+  return names
 }

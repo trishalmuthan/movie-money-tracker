@@ -282,7 +282,7 @@ describe('Who came', () => {
     renderLog('log=movie')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Film'), 'Harbor')
-    await user.type(screen.getByLabelText('Add a name'), 'Sam{Enter}Alex{Enter}')
+    await user.type(screen.getByLabelText('Add a name'), 'Sam,Alex{Enter}')
     await user.clear(screen.getByLabelText('Paid their own way'))
     await user.type(screen.getByLabelText('Paid their own way'), '1')
     await user.click(screen.getByRole('button', { name: 'Save visit' }))

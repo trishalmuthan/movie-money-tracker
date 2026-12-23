@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FilmSeen } from '../api/films'
-import { buddiesOf, unnamedOf } from './buddies'
+import { buddiesOf, everyone, unnamedOf } from './buddies'
 
 let id = 0
 const film = (title: string, visits: [string, number, string[]][]): FilmSeen => ({
@@ -27,4 +27,9 @@ describe('buddiesOf', () => {
 
 it('unnamedOf finds visits with company and no names', () => {
   expect(unnamedOf(FILMS).map((o) => o.visit.date)).toEqual(['2026-02-02'])
+})
+
+it('everyone splits names at commas and drops repeats', () => {
+  expect(everyone({ picked: ['Sam'], typed: ' Alex,sam, , Kit ' })).toEqual(['Sam', 'Alex', 'Kit'])
+  expect(everyone({ picked: ['Sam'], typed: '  ' })).toEqual(['Sam'])
 })
