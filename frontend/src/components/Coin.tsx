@@ -1,11 +1,14 @@
-import type { Badge } from '../lib/badges'
+import { headway, type Badge } from '../lib/badges'
 
 const SCALLOPS = Array.from({ length: 24 }, (_, i) => {
   const angle = (i / 24) * Math.PI * 2
   return { x: 50 + 43 * Math.cos(angle), y: 50 + 43 * Math.sin(angle) }
 })
 
-/** A badge: a brass coin once earned, and until then an outline that fills as you get closer. */
+/**
+ * A badge: a brass coin once earned, and until then an outline that fills as you get closer.
+ * For one that starts over, a fainter line behind shows your best.
+ */
 export function Coin({ badge, className = '' }: { badge: Badge; className?: string }) {
   const earned = badge.earned !== null
   const size = badge.mark.length > 3 ? 24 : badge.mark.length > 2 ? 29 : 38
@@ -22,17 +25,8 @@ export function Coin({ badge, className = '' }: { badge: Badge; className?: stri
       ) : (
         <g className="fill-none" strokeWidth="5">
           <circle cx="50" cy="50" r="43" className="stroke-line" />
-          {badge.have > 0 && (
-            <circle
-              cx="50"
-              cy="50"
-              r="43"
-              pathLength={badge.need}
-              strokeDasharray={`${badge.have} ${badge.need}`}
-              transform="rotate(-90 50 50)"
-              className="stroke-brass/80"
-            />
-          )}
+          {badge.have > headway(badge) && <Arc part={badge.have} whole={badge.need} className="stroke-brass/25" />}
+          {headway(badge) > 0 && <Arc part={headway(badge)} whole={badge.need} className="stroke-brass" />}
         </g>
       )}
       <text
@@ -46,5 +40,19 @@ export function Coin({ badge, className = '' }: { badge: Badge; className?: stri
         {badge.mark}
       </text>
     </svg>
+  )
+}
+
+function Arc({ part, whole, className }: { part: number; whole: number; className: string }) {
+  return (
+    <circle
+      cx="50"
+      cy="50"
+      r="43"
+      pathLength={whole}
+      strokeDasharray={`${part} ${whole}`}
+      transform="rotate(-90 50 50)"
+      className={className}
+    />
   )
 }

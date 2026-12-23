@@ -36,9 +36,22 @@ describe('BadgesPage', () => {
     show([harbor(['2026-03-10'])])
     const earned = await screen.findByRole('list', { name: 'Earned' })
     expect(within(earned).getByRole('heading', { name: 'Opening night' })).toBeInTheDocument()
-    expect(within(earned).getByText('Mar 10, 2026')).toBeInTheDocument()
-    expect(screen.getByText('Your longest is 100 of 180 minutes')).toBeInTheDocument()
+    expect(within(earned).getByText('Earned Mar 10, 2026')).toBeInTheDocument()
+    expect(screen.getByText('Best so far: 100 minutes')).toBeInTheDocument()
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('says how many times you have earned one', async () => {
+    show([harbor(['2026-03-20', '2026-03-20', '2026-03-10', '2026-03-10'])])
+    const card = (await screen.findByRole('heading', { name: 'Double feature' })).closest('li')!
+    expect(within(card).getByText('Earned 2 times, first Mar 10, 2026')).toBeInTheDocument()
+  })
+
+  it('tells your best streak from the one you are on', async () => {
+    show([harbor(['2020-03-10', '2020-03-03'])])
+    const card = (await screen.findByRole('heading', { name: 'Every week' })).closest('li')!
+    expect(within(card).getByText('Right now: no streak')).toBeInTheDocument()
+    expect(within(card).getByText('Best so far: 2 weeks in a row')).toBeInTheDocument()
   })
 
   it('celebrates a badge when you earn it', async () => {
