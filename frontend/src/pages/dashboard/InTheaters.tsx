@@ -4,6 +4,7 @@ import { useInTheaters, type Showing } from '../../api/films'
 import { primaryButton } from '../../components/buttons'
 import { SidePanel } from '../../components/Overlay'
 import { Poster } from '../../components/Poster'
+import { ScrollRow } from '../../components/ScrollRow'
 import { longDate } from '../../lib/dates'
 import { useLogLinks } from '../../lib/logLinks'
 import { withParams } from '../../lib/params'
@@ -27,11 +28,7 @@ export function InTheaters() {
         </h2>
         <p className="text-sm text-dim">You haven't seen these. Check your theater for times.</p>
       </div>
-      {/* A row that scrolls cuts off whatever leaves it, so its padding leaves room for the glow. */}
-      <ul
-        aria-label="In theaters now"
-        className="-mx-4 -mt-5 mb-7 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-8 pb-6 [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin] md:-mx-7 md:scroll-px-7 md:px-7"
-      >
+      <ScrollRow label="In theaters now">
         {data.films.map((film, i) => (
           <li key={film.tmdb_id} className="relative w-26 shrink-0 snap-start hover:z-1 md:w-32">
             <Link
@@ -46,7 +43,7 @@ export function InTheaters() {
             </Link>
           </li>
         ))}
-      </ul>
+      </ScrollRow>
       {open && (
         <SidePanel
           title={open.title}

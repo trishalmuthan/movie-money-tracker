@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { allowsMotion } from './motion'
 
 const DURATION_MS = 650
-
-const allowsMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: no-preference)').matches
 
 /** `target`, rolling up from the last value shown. Jumps straight there if motion is turned off. */
 export function useCountUp(target: number): number {

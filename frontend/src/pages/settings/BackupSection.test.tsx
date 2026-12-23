@@ -8,7 +8,7 @@ import { renderRoutes } from '../../test/renderRoutes'
 import { BackupSection } from './BackupSection'
 
 const HOME = 'C:\\app\\data\\backups'
-const ONEDRIVE = 'C:\\Users\\me\\OneDrive\\Movie Money backups'
+const ONEDRIVE = 'C:\\Users\\me\\OneDrive\\Admit One backups'
 
 function show(initial: Partial<BackupStatus> = {}) {
   let status: BackupStatus = {

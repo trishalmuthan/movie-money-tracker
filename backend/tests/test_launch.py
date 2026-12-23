@@ -1,6 +1,7 @@
 """Opening the app from its desktop icon."""
 
 import http.server
+import json
 import socket
 import threading
 from collections.abc import Iterator
@@ -34,8 +35,11 @@ def opened(monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, list[str]]]:
     yield seen
 
 
-def test_opens_the_browser_when_the_app_is_already_running(opened: dict[str, list[str]]) -> None:
-    server, port = _serve(b'{"info": {"title": "Movie Money Tracker"}}')
+@pytest.mark.parametrize("title", ["Admit One", "Movie Money Tracker"])
+def test_opens_the_browser_when_the_app_is_already_running(
+    opened: dict[str, list[str]], title: str
+) -> None:
+    server, port = _serve(json.dumps({"info": {"title": title}}).encode())
     launch.main(port)
     server.shutdown()
     assert opened == {"browser": [f"http://127.0.0.1:{port}"], "message": [], "started": []}

@@ -170,7 +170,7 @@ def test_the_download_has_every_entry_in_dollars(client: TestClient) -> None:
 
     response = client.get("/api/v1/export")
     assert response.headers["content-type"] == "application/zip"
-    assert f"movie-money-{TODAY.isoformat()}.zip" in response.headers["content-disposition"]
+    assert f"admit-one-{TODAY.isoformat()}.zip" in response.headers["content-disposition"]
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         names = set(archive.namelist())
         rows = {

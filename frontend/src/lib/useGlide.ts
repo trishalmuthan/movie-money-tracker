@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { allowsMotion } from './motion'
 
 /**
  * When `order` changes, children of `list` glide from where they were to where they are now.
@@ -10,9 +11,7 @@ export function useGlide(list: RefObject<HTMLElement | null>, order: string) {
   useLayoutEffect(() => {
     const before = places.current
     const after = new Map<string, { x: number; y: number }>()
-    const moves =
-      typeof matchMedia === 'function' &&
-      matchMedia('(prefers-reduced-motion: no-preference)').matches
+    const moves = allowsMotion()
     for (const child of (list.current?.children ?? []) as Iterable<HTMLElement>) {
       const key = child.dataset.key!
       const now = { x: child.offsetLeft, y: child.offsetTop }

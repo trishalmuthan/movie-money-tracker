@@ -87,7 +87,7 @@ class Backups:
 def suggested_folder() -> Path | None:
     """OneDrive, where Windows has it: a copy there survives losing the computer."""
     root = os.environ.get("OneDrive")
-    return Path(root) / "Movie Money backups" if root and Path(root).is_dir() else None
+    return Path(root) / "Admit One backups" if root and Path(root).is_dir() else None
 
 
 def _open(database: Path) -> sqlite3.Connection:
