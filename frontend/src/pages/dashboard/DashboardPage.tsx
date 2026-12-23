@@ -23,6 +23,8 @@ import { PlanPayoff } from './PlanPayoff'
 const TITLE = 'Dashboard'
 const ALL = 'all'
 const ENOUGH_FOR_A_RECAP = 3
+/** Visits before there's much of a game in them. */
+const ENOUGH_TO_QUIZ = 10
 
 /** What your moviegoing costs, for one year or all time. The choice lives in the URL. */
 export function DashboardPage() {
@@ -140,6 +142,7 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
         )}
         {ongoing && lastMonth && <RecapLink period={lastMonth} name={monthLabel(lastMonth).split(' ')[0]} />}
         <BadgesLink />
+        {data.all_time.movies >= ENOUGH_TO_QUIZ && <PlayLink />}
       </div>
       <MonthChart
         key={allTime ? ALL : year.year}
@@ -173,6 +176,23 @@ function RecapLink({ period, name }: { period: string; name: string }) {
         <path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-2.5 6.6 7 4.4-7 4.4V7.6Z" />
       </svg>
       <span className="font-display text-2xl leading-tight font-bold">Play your {name} at the theater</span>
+    </Link>
+  )
+}
+
+function PlayLink() {
+  return (
+    <Link
+      to="/play"
+      className="group flex items-center gap-4 rounded-lg bg-house-raised px-5 py-4 hover:shadow-glow hover:brightness-125"
+    >
+      <span
+        aria-hidden
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-brass font-display text-2xl font-bold text-house transition-transform duration-200 group-hover:rotate-12"
+      >
+        ?
+      </span>
+      <span className="font-display text-2xl leading-tight font-bold">How well do you remember?</span>
     </Link>
   )
 }

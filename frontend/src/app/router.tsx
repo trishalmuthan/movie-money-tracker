@@ -6,6 +6,7 @@ import { VisitsPage } from '../pages/visits/VisitsPage'
 import { ImportPage } from '../pages/import/ImportPage'
 import { MatchFilmsPage } from '../pages/visits/MatchFilmsPage'
 import { ActivityRedirect, MoneyPage } from '../pages/money/MoneyPage'
+import { PlayPage } from '../pages/PlayPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { EditRedirect } from './EditRedirect'
@@ -36,6 +37,7 @@ export const routes: RouteObject[] = [
       { path: 'films', element: <VisitsPage /> },
       { path: 'films/match', element: <MatchFilmsPage /> },
       { path: 'badges', element: <BadgesPage /> },
+      { path: 'play', element: <PlayPage /> },
       { path: 'coming-soon', element: <ComingSoonPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
