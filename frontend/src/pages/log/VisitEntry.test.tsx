@@ -16,6 +16,7 @@ const PHM = {
   my_cost: 650,
   guest_count: 3,
   guest_cost: 1950,
+  joined_count: 0,
   payment_source: 'gift_card',
   note: null,
   tmdb_id: null,
@@ -61,7 +62,7 @@ describe('Log a visit', () => {
     // Defaults to the chain of your most recent visit.
     expect(await screen.findByLabelText('Chain')).toHaveValue('2')
     expect(screen.getByLabelText('My ticket')).toHaveValue('0.00')
-    expect(screen.getByLabelText('Guests')).toHaveValue(0)
+    expect(screen.getByLabelText('Guests I paid for')).toHaveValue(0)
     expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked()
   })
 
@@ -90,7 +91,7 @@ describe('Log a visit', () => {
     expect(screen.queryByText(/Filled in from/)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Film')).toHaveValue('Send Help')
     expect(screen.getByLabelText('My ticket')).toHaveValue('0.00')
-    expect(screen.getByLabelText('Guests')).toHaveValue(0)
+    expect(screen.getByLabelText('Guests I paid for')).toHaveValue(0)
     expect(screen.getByLabelText('Guest tickets')).toHaveValue('0.00')
     expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked()
   })
@@ -124,6 +125,7 @@ describe('Log a visit', () => {
       my_cost: 0,
       guest_count: 0,
       guest_cost: 0,
+      joined_count: 0,
       payment_source: 'free',
       note: null,
       tmdb_id: null,
@@ -162,8 +164,8 @@ describe('Log a visit', () => {
     await user.type(await screen.findByLabelText('Film'), 'Project Hail Mary')
     await user.clear(screen.getByLabelText('My ticket'))
     await user.type(screen.getByLabelText('My ticket'), '6.50')
-    await user.clear(screen.getByLabelText('Guests'))
-    await user.type(screen.getByLabelText('Guests'), '3')
+    await user.clear(screen.getByLabelText('Guests I paid for'))
+    await user.type(screen.getByLabelText('Guests I paid for'), '3')
     await user.clear(screen.getByLabelText('Guest tickets'))
     await user.type(screen.getByLabelText('Guest tickets'), '19.50')
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
@@ -177,6 +179,20 @@ describe('Log a visit', () => {
     })
   })
 
+  it('records people who paid their own way, and stays free', async () => {
+    const api = visitsApi()
+    renderLog('log=movie')
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText('Film'), 'Night Harbor')
+    await user.clear(screen.getByLabelText('Paid their own way'))
+    await user.type(screen.getByLabelText('Paid their own way'), '2')
+    await user.click(screen.getByRole('button', { name: 'Save visit' }))
+    await closedAfterSaving('Saved Night Harbor')
+    expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+      guest_count: 0, guest_cost: 0, joined_count: 2, payment_source: 'free',
+    })
+  })
+
   it('asks for guests when there is a guest cost', async () => {
     const api = visitsApi()
     renderLog('log=movie')
@@ -187,7 +203,7 @@ describe('Log a visit', () => {
     await user.click(screen.getByRole('button', { name: 'Save visit' }))
 
     expect(await screen.findByText('Enter how many guests')).toBeInTheDocument()
-    expect(screen.getByLabelText('Guests')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Guests I paid for')).toHaveAttribute('aria-invalid', 'true')
     expect(api.calls.some((c) => c.method === 'POST')).toBe(false)
   })
 

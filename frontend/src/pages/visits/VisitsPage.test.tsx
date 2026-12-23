@@ -8,7 +8,7 @@ import { mockApi } from '../../test/mockApi'
 import { renderRoutes } from '../../test/renderRoutes'
 import { VisitsPage } from './VisitsPage'
 
-const visit = { chain_id: 1, guest_count: 0, amount: 0, payment_source: 'free', note: null }
+const visit = { chain_id: 1, guest_count: 0, joined_count: 0, amount: 0, payment_source: 'free', note: null }
 const HARBOR = {
   tmdb_id: 101,
   title: 'Night Harbor',
@@ -18,7 +18,7 @@ const HARBOR = {
   genres: ['Drama', 'Thriller'],
   visits: 2,
   my_cost: 650,
-  guest_tickets: 3,
+  guests: 3,
   last_seen: '2026-04-02',
   log: [
     { ...visit, id: 7, date: '2026-04-02', guest_count: 3, amount: 2600, payment_source: 'bank' },
@@ -26,7 +26,7 @@ const HARBOR = {
   ],
 }
 const MOONS = {
-  ...HARBOR, tmdb_id: 103, title: 'Paper Moons', poster_url: null, genres: ['Comedy', 'Drama'], visits: 1, my_cost: 900, guest_tickets: 0,
+  ...HARBOR, tmdb_id: 103, title: 'Paper Moons', poster_url: null, genres: ['Comedy', 'Drama'], visits: 1, my_cost: 900, guests: 0,
   last_seen: '2026-02-01', log: [{ ...visit, id: 3, date: '2026-02-01', amount: 900, payment_source: 'gift_card' }],
 }
 const SHORTS = {
@@ -85,7 +85,7 @@ describe('Films', () => {
     expect((await wall())[0]).toMatch('Paper Moons')
     expect(router.state.location.search).toBe('?sort=cost')
     await user.click(screen.getByRole('radio', { name: 'Most guests' }))
-    expect((await wall())[0]).toBe('Night Harbor, 3 guest tickets')
+    expect((await wall())[0]).toBe('Night Harbor, 3 guests')
     await user.click(screen.getByRole('radio', { name: 'A to Z' }))
     expect((await wall())[0]).toMatch('Local Shorts Night')
   })
@@ -149,14 +149,15 @@ describe('Films', () => {
 
   it('shows when, where, who with and how often you go', async () => {
     const tuesdays = ['2026-03-03', '2026-03-10', '2026-03-17', '2026-04-28'].map((date, i) => ({ ...visit, id: 20 + i, date }))
-    const saturday = { ...visit, id: 30, date: '2025-12-27', guest_count: 3 }
+    const saturday = { ...visit, id: 30, date: '2025-12-27', guest_count: 2, joined_count: 1 }
     const router = show([{ ...HARBOR, log: [...tuesdays, saturday] }], { path: '/films?view=stats' }).router
     const user = userEvent.setup()
     expect(await screen.findByRole('heading', { level: 1, name: 'Tuesday is your theater day' })).toBeInTheDocument()
     expect(screen.getByText('4 of your 5 visits')).toBeInTheDocument()
     expect(screen.getByText('Saturday: 1 visit')).toBeInTheDocument()
     expect(await screen.findByText('Rialto')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'You bring someone 20% of the time' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'You have company 20% of the time' })).toBeInTheDocument()
+    expect(screen.getByText('2 guest tickets from you, 1 guest who paid their own way')).toBeInTheDocument()
     expect(screen.getByText('66 days')).toBeInTheDocument()
 
     await user.click(screen.getByRole('radio', { name: '2026' }))

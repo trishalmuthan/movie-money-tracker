@@ -129,6 +129,10 @@ function Theaters({ habits }: { habits: Habits }) {
 
 function Parties({ habits: { parties, visits, guests } }: { habits: Habits }) {
   const most = Math.max(...parties)
+  const came = [
+    guests.paidFor > 0 && `${plural(guests.paidFor, 'guest ticket')} from you`,
+    guests.ownWay > 0 && `${plural(guests.ownWay, 'guest')} who paid their own way`,
+  ].filter(Boolean)
   return (
     <>
       <ul className="space-y-3">
@@ -138,7 +142,7 @@ function Parties({ habits: { parties, visits, guests } }: { habits: Habits }) {
           </li>
         ))}
       </ul>
-      {guests > 0 && <p className="mt-4 text-sm text-dim">{plural(guests, 'guest ticket')} in all</p>}
+      {came.length > 0 && <p className="mt-4 text-sm text-dim">{came.join(', ')}</p>}
     </>
   )
 }
@@ -180,8 +184,8 @@ function Gap({ gap }: { gap: Habits['longestGap'] }) {
 function partyTitle({ parties, visits }: Habits): string {
   const together = visits - parties[0]
   if (together === 0) return 'You always go alone'
-  if (together === visits) return 'You always bring someone'
-  return `You bring someone ${Math.round((together / visits) * 100)}% of the time`
+  if (together === visits) return 'You always have company'
+  return `You have company ${Math.round((together / visits) * 100)}% of the time`
 }
 
 function often(every: number): string {

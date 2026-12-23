@@ -1,6 +1,7 @@
 import type { PlanMonth } from '../api/breakEven'
 import type { FilmSeen } from '../api/films'
 import { todayIso } from './dates'
+import { guestsOf } from './guests'
 import { plural } from './plural'
 
 export type Badge = {
@@ -23,7 +24,14 @@ export type Badge = {
   times: number | null
 }
 
-type Seen = { date: string; film: FilmSeen; guests: number }
+type Seen = {
+  date: string
+  film: FilmSeen
+  /** Everyone who came along. */
+  guests: number
+  /** The ones whose tickets you paid for. */
+  hosted: number
+}
 type Progress = Pick<Badge, 'have' | 'earned' | 'times'>
 
 /** Whether a visit completes the badge once more, from the score it brought and the one before. */
@@ -40,7 +48,7 @@ const eachSet: Again = (score, need, before) => score !== before && score % need
 /** Every badge, worked out from what's been logged, so there's nothing to keep in step. */
 export function badgesFor(films: FilmSeen[], months: PlanMonth[], today = todayIso()): Badge[] {
   const seen: Seen[] = films
-    .flatMap((film) => film.log.map((v) => ({ date: v.date, film, guests: v.guest_count, id: v.id })))
+    .flatMap((film) => film.log.map((v) => ({ date: v.date, film, guests: guestsOf(v), hosted: v.guest_count, id: v.id })))
     .toSorted((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
 
   /** `score` is how far along you are after each visit; the badge is earned when it hits `need`. */
@@ -110,10 +118,10 @@ export function badgesFor(films: FilmSeen[], months: PlanMonth[], today = todayI
     badge('encore', '×2', 'Encore', 'Go back for the same film', 2, () =>
       tally((v) => `${v.film.tmdb_id ?? v.film.title}`), best(eachGroup, 'visit', ' to one film')),
     badge('party', '+4', 'Party of five', 'Bring four guests on one visit', 4, () => (v) => v.guests, best(eachVisit, 'guest', ' on one visit')),
-    badge('host', '+20', 'Good host', 'Bring guests 20 times in all', 20, () => {
-      let guests = 0
-      return (v) => (guests += v.guests)
-    }, total(20, 'guests')),
+    badge('host', '+20', 'Good host', 'Pay for 20 guest tickets in all', 20, () => {
+      let tickets = 0
+      return (v) => (tickets += v.hosted)
+    }, total(20, 'guest tickets')),
     badge('genres', '10', 'Bit of everything', 'See 10 genres on the big screen', 10, genres, total(10, 'genres')),
     badge('genres-16', '16', 'Omnivore', 'See 16 genres on the big screen', 16, genres, total(16, 'genres')),
     badge('classic', '20y', 'Time traveler', 'Catch a film 20 or more years old on the big screen', 20, () => (v) =>

@@ -6,10 +6,10 @@ import { mockApi } from '../../test/mockApi'
 import { renderRoutes } from '../../test/renderRoutes'
 import { Tickets } from './Tickets'
 
-const visit = { chain_id: 1, guest_count: 0, amount: 0, payment_source: 'free' as const, note: null }
+const visit = { chain_id: 1, guest_count: 0, joined_count: 0, amount: 0, payment_source: 'free' as const, note: null }
 const film = (title: string, log: FilmSeen['log']): FilmSeen => ({
   tmdb_id: null, title, year: null, poster_url: null, runtime: null, genres: [], visits: log.length,
-  my_cost: 0, guest_tickets: 0, last_seen: log[0].date, log,
+  my_cost: 0, guests: 0, last_seen: log[0].date, log,
 })
 const FILMS = [
   film('Night Harbor', [

@@ -16,7 +16,7 @@ def _chain(client: TestClient) -> None:
     client.post("/api/v1/chains", json={"name": "Regal", "standard_ticket_price": 1500})
 
 
-GUESTS = {"my_cost": 650, "guest_count": 3, "guest_cost": 1950}
+GUESTS = {"my_cost": 650, "guest_count": 3, "guest_cost": 1950, "joined_count": 1}
 
 
 def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) -> None:
@@ -33,7 +33,7 @@ def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) ->
             "genres": ["Drama"],
             "visits": 2,
             "my_cost": 650,
-            "guest_tickets": 3,
+            "guests": 4,
             "last_seen": "2026-04-02",
             "log": [
                 {
@@ -41,6 +41,7 @@ def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) ->
                     "date": "2026-04-02",
                     "chain_id": 1,
                     "guest_count": 3,
+                    "joined_count": 1,
                     "amount": 2600,
                     "payment_source": "bank",
                     "note": None,
@@ -50,6 +51,7 @@ def test_visits_to_one_film_are_one_entry(client: TestClient, tmdb: FakeTmdb) ->
                     "date": "2026-03-10",
                     "chain_id": 1,
                     "guest_count": 0,
+                    "joined_count": 0,
                     "amount": 0,
                     "payment_source": "free",
                     "note": None,

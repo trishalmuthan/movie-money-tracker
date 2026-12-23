@@ -22,7 +22,17 @@ def export_zip(session: Session, today: dt.date) -> bytes:
     chains = {chain.id: chain.name for chain in session.scalars(select(models.Chain))}
     files = {
         "visits.csv": _csv(
-            ("Date", "Film", "Chain", "My ticket", "Guests", "Guest tickets", "Paid with", "Note"),
+            (
+                "Date",
+                "Film",
+                "Chain",
+                "My ticket",
+                "Guests I paid for",
+                "Guest tickets",
+                "Guests who paid their own way",
+                "Paid with",
+                "Note",
+            ),
             (
                 (
                     v.date,
@@ -31,6 +41,7 @@ def export_zip(session: Session, today: dt.date) -> bytes:
                     _dollars(v.my_cost),
                     v.guest_count,
                     _dollars(v.guest_cost),
+                    v.joined_count,
                     SOURCES[v.payment_source],
                     v.note,
                 )

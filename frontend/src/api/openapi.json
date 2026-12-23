@@ -2716,9 +2716,9 @@
             "type": "integer",
             "title": "My Cost"
           },
-          "guest_tickets": {
+          "guests": {
             "type": "integer",
-            "title": "Guest Tickets"
+            "title": "Guests"
           },
           "last_seen": {
             "type": "string",
@@ -2743,7 +2743,7 @@
           "genres",
           "visits",
           "my_cost",
-          "guest_tickets",
+          "guests",
           "last_seen",
           "log"
         ],
@@ -4303,6 +4303,12 @@
             "title": "Guest Cost",
             "default": 0
           },
+          "joined_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Joined Count",
+            "default": 0
+          },
           "payment_source": {
             "$ref": "#/components/schemas/PaymentSource"
           },
@@ -4372,6 +4378,12 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Guest Cost",
+            "default": 0
+          },
+          "joined_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Joined Count",
             "default": 0
           },
           "payment_source": {
@@ -4446,6 +4458,10 @@
             "type": "integer",
             "title": "Guest Count"
           },
+          "joined_count": {
+            "type": "integer",
+            "title": "Joined Count"
+          },
           "amount": {
             "type": "integer",
             "title": "Amount"
@@ -4472,6 +4488,7 @@
           "date",
           "chain_id",
           "guest_count",
+          "joined_count",
           "amount",
           "payment_source",
           "note"

@@ -6,11 +6,11 @@ import { badgesFor, earnedOf, toCome } from './badges'
 let id = 0
 function film(title: string, dates: string[], extra: Partial<FilmSeen> = {}, guests = 0): FilmSeen {
   const log = dates.map((date) => ({
-    id: ++id, date, chain_id: 1, guest_count: guests, amount: 0, payment_source: 'free' as const, note: null,
+    id: ++id, date, chain_id: 1, guest_count: guests, joined_count: 0, amount: 0, payment_source: 'free' as const, note: null,
   }))
   return {
     tmdb_id: null, title, year: 2026, poster_url: null, runtime: 100, genres: [], visits: log.length,
-    my_cost: 0, guest_tickets: 0, last_seen: dates[0], log, ...extra,
+    my_cost: 0, guests: 0, last_seen: dates[0], log, ...extra,
   }
 }
 const month = (name: string, more_needed: number) => ({ month: name, chain_id: 1, more_needed }) as PlanMonth
