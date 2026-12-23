@@ -79,6 +79,64 @@ describe('badgesFor', () => {
     expect(get([], 'paid-3', paid)).toMatchObject({ earned: '2025-11', times: 1 })
   })
 
+  it('has more than 50, each with its own id, name and coin that fits', () => {
+    const badges = badgesFor([], [])
+    expect(badges.length).toBeGreaterThanOrEqual(50)
+    for (const part of ['id', 'name', 'how'] as const) expect(new Set(badges.map((b) => b[part])).size).toBe(badges.length)
+    expect(badges.filter((b) => b.mark.length > 5)).toEqual([])
+  })
+
+  it('knows days of the week, weekends and days in a row', () => {
+    // Saturday, Sunday twice, Monday; then the next Saturday alone.
+    const films = [film('A', ['2026-01-03', '2026-01-04', '2026-01-04', '2026-01-05', '2026-01-10'])]
+    expect(get(films, 'weekend')).toMatchObject({ earned: '2026-01-04', times: 1 })
+    expect(get(films, 'weekdays')).toMatchObject({ have: 3 })
+    expect(get(films, 'off-peak')).toMatchObject({ have: 1 })
+    expect(get(films, 'days-3')).toMatchObject({ earned: '2026-01-05', times: 1 })
+    expect(get([film('A', ['2026-01-06', '2026-01-06', '2026-01-13'])], 'tuesdays')).toMatchObject({ have: 2 })
+    // A Sunday and the Saturday after aren't one weekend.
+    expect(get([film('A', ['2026-01-04', '2026-01-10'])], 'weekend')).toMatchObject({ earned: null, have: 1 })
+  })
+
+  it('counts months in a row across a new year', () => {
+    const films = [film('A', ['2025-08-31', '2025-09-01', '2025-10-31', '2025-11-02', '2025-12-02', '2026-01-02'])]
+    expect(get(films, 'months-6')).toMatchObject({ earned: '2026-01-02', times: 1 })
+    expect(get(films, 'calendar')).toMatchObject({ have: 6 })
+  })
+
+  it('knows special days, and says so plainly before you go', () => {
+    const days = ['2026-12-24', '2026-12-25', '2026-02-13', '2026-10-31', '2026-01-01']
+    const films = [film('A', days, { genres: ['Horror'], runtime: 89 })]
+    expect(get(films, 'christmas')).toMatchObject({ earned: '2026-12-24', times: 2, standing: 'Done' })
+    for (const badge of ['friday-13', 'halloween', 'new-year', 'fright', 'short']) expect(get(films, badge)?.earned).not.toBeNull()
+    expect(get(films, 'valentine')).toMatchObject({ earned: null, standing: 'Not yet' })
+    expect(get([film('?', days, { runtime: null })], 'short')).toMatchObject({ earned: null })
+  })
+
+  it('adds up a long day once', () => {
+    const films = [film('A', ['2026-01-03', '2026-01-03', '2026-01-03', '2026-01-03'], { runtime: 150 })]
+    expect(get(films, 'day-5h')).toMatchObject({ earned: '2026-01-03', times: 1 })
+  })
+
+  it('tells guests you paid for from company, and going alone', () => {
+    const friends = film('A', ['2026-01-03'], {}, 2)
+    const dutch = film('B', ['2026-01-04'])
+    dutch.log[0].joined_count = 1
+    const films = [friends, dutch, film('C', ['2026-01-05'])]
+    expect(get(films, 'company')).toMatchObject({ have: 2 })
+    expect(get(films, 'dutch')).toMatchObject({ have: 1 })
+    expect(get(films, 'solo')).toMatchObject({ have: 1 })
+    expect(get(films, 'host-50')).toMatchObject({ have: 2 })
+  })
+
+  it('adds up paid-off months with gaps, and spots ones worth double', () => {
+    const months = Array.from({ length: 12 }, (_, i) => `2025-${String(i + 1).padStart(2, '0')}`)
+    const plans = months.map((name, i) => ({ ...month(name, i === 5 ? 1 : 0), fee: 1000, worth: i === 7 ? 2000 : 1999 }))
+    expect(get([], 'paid-10', plans)).toMatchObject({ earned: '2025-11', have: 10, times: null })
+    expect(get([], 'twice', plans)).toMatchObject({ earned: '2025-08', times: 1 })
+    expect(get([], 'twice')).toMatchObject({ earned: null, standing: 'Not yet' })
+  })
+
   it('keeps a weekly streak going until a whole week is missed', () => {
     const films = [film('A', ['2026-01-05', '2026-01-12', '2026-01-19'])] // three Mondays
     const now = (today: string) => badgesFor(films, [], today).find((b) => b.id === 'weeks')!

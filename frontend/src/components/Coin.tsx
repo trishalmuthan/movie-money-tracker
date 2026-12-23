@@ -11,7 +11,7 @@ const SCALLOPS = Array.from({ length: 24 }, (_, i) => {
  */
 export function Coin({ badge, className = '' }: { badge: Badge; className?: string }) {
   const earned = badge.earned !== null
-  const size = badge.mark.length > 3 ? 24 : badge.mark.length > 2 ? 29 : 38
+  const size = badge.mark.length > 4 ? 20 : badge.mark.length > 3 ? 24 : badge.mark.length > 2 ? 29 : 38
   return (
     <svg aria-hidden viewBox="0 0 100 100" className={className}>
       {earned ? (
