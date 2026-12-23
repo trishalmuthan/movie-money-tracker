@@ -8,7 +8,7 @@ export type FilmResult = components['schemas']['FilmResult']
 export type FilmSeen = components['schemas']['FilmSeen']
 export type Facts = components['schemas']['FactsOut']
 export type Showing = components['schemas']['ShowingOut']
-export type Regular = components['schemas']['PersonOut']
+export type Person = components['schemas']['PersonOut']
 export type MatchGroup = components['schemas']['MatchGroup']
 export type LinkedFilm = components['schemas']['LinkedFilm']
 export type TmdbStatus = components['schemas']['TmdbStatusOut']['status']
@@ -49,11 +49,21 @@ export function useInTheaters(enabled = true) {
   })
 }
 
-/** Actors and directors you've seen in at least two films. */
+/** Every director and main cast member of the films you've seen. */
 export function usePeople() {
   return useQuery({
     queryKey: ['films', 'people'],
     queryFn: () => unwrap(api.GET('/api/v1/people')),
+  })
+}
+
+/** What someone has in theaters now or coming, that you haven't seen. */
+export function useNextFilms(personId: number) {
+  return useQuery({
+    queryKey: ['films', 'people', personId, 'next'],
+    queryFn: () =>
+      unwrap(api.GET('/api/v1/people/{tmdb_id}/next', { params: { path: { tmdb_id: personId } } })),
+    staleTime: 3_600_000,
   })
 }
 

@@ -1,111 +1,179 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../../api/errors'
-import { usePeople, type Regular } from '../../api/films'
+import { usePeople, type FilmSeen } from '../../api/films'
+import { inputLook } from '../../components/buttons'
 import { ErrorText } from '../../components/ErrorText'
-import { Poster } from '../../components/Poster'
+import { SearchIcon } from '../../components/icons'
+import { Portrait } from '../../components/Portrait'
+import { RadioGroup } from '../../components/RadioGroup'
 import { withParams } from '../../lib/params'
+import { byFilms, byLatest, byTime, facesOf, shared, timeWith, type Face, type Role } from '../../lib/people'
 import { plural } from '../../lib/plural'
+import { useGlide } from '../../lib/useGlide'
+import { Connect } from './Connect'
 
-/** The faces you keep seeing: actors and directors in more than one of your films. */
-export function People() {
+const REGULAR = 2 // films
+const MOST_FOUND = 36
+
+const SORTS = [
+  { value: 'films', label: 'Most films', compare: byFilms },
+  { value: 'time', label: 'Most hours', compare: byTime },
+  { value: 'latest', label: 'Seen lately', compare: byLatest },
+]
+
+const ROLES: { value: Role | 'all'; label: string }[] = [
+  { value: 'all', label: 'Everyone' },
+  { value: 'actor', label: 'Actors' },
+  { value: 'director', label: 'Directors' },
+]
+
+/** The faces you keep seeing at the theater, and how they're linked. */
+export function People({ films }: { films: FilmSeen[] }) {
   const { data, isPending, error } = usePeople()
-  const none = data && data.actors.length === 0 && data.directors.length === 0
+  const faces = useMemo(() => facesOf(data ?? [], films).toSorted(byFilms), [data, films])
+  const top = faces.at(0)
+  const known = top !== undefined && top.parts.length >= REGULAR
+  const time = top && timeWith(top)
   return (
     <section>
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <div className="mr-auto">
-          <h1 className="font-display text-4xl leading-none font-bold md:text-[2.75rem]">
-            Your regulars
-          </h1>
-          <p className="mt-2 text-dim">
-            {isPending
-              ? 'Loading…'
-              : none
-                ? "Nobody yet. People show up here once two of their films have got you to the theater."
-                : 'The people who keep getting you to the theater, from the main cast of each film.'}
+      <h1 className="font-display text-4xl leading-none font-bold text-balance md:text-[2.75rem]">
+        {known ? `${top.name} is your most familiar face` : 'Your regulars'}
+      </h1>
+      <p className="mt-2 mb-7 text-dim">
+        {isPending
+          ? 'Loading…'
+          : known
+            ? `${plural(top.parts.length, 'film')}${time && ` and ${time}`} together, out of ${faces.length} people you've seen at the theater.`
+            : !error && 'Nobody yet. People show up here once two of their films have got you to the theater.'}
+      </p>
+      {error && <ErrorText>{errorMessage(error)}</ErrorText>}
+      {known && (
+        <>
+          <Connect faces={faces} />
+          <Wall faces={faces} roleFaces={(role) => facesOf(data!, films, role)} />
+          <p className="mt-8 text-sm text-dim">
+            Counts each film's directors and its ten top-billed actors.
           </p>
-        </div>
-      </div>
-      {error && (
-        <ErrorText>{errorMessage(error)}</ErrorText>
+        </>
       )}
-      {data && <Group title="Actors" people={data.actors} />}
-      {data && <Group title="Directors" people={data.directors} />}
     </section>
   )
 }
 
-function Group({ title, people }: { title: string; people: Regular[] }) {
-  if (people.length === 0) return null
+type WallProps = { faces: Face[]; roleFaces: (role: Role) => Face[] }
+
+function Wall({ faces, roleFaces }: WallProps) {
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState('')
+  const [pointedAt, setPointedAt] = useState<Face | null>(null)
+  const list = useRef<HTMLUListElement>(null)
+
+  const sort = SORTS.find((s) => s.value === params.get('sort')) ?? SORTS[0]
+  const role = ROLES.find((r) => r.value === params.get('role'))?.value ?? 'all'
+  const wanted = search.trim().toLowerCase()
+  const shown = (role === 'all' ? faces : roleFaces(role))
+    .filter((face) =>
+      wanted ? face.name.toLowerCase().includes(wanted) : face.parts.length >= REGULAR,
+    )
+    .toSorted(sort.compare)
+    .slice(0, wanted ? MOST_FOUND : undefined)
+  useGlide(list, shown.map((face) => face.id).join())
+
   return (
-    <section className="mb-10">
-      <h2 className="mb-3 font-display text-2xl font-bold">{title}</h2>
-      <ul aria-label={title} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {people.map((person, i) => (
-          <li
-            key={person.tmdb_id}
-            style={{ animationDelay: `${i * 45}ms` }}
-            className="flex animate-reveal gap-4 overflow-hidden rounded-lg bg-house-raised/80"
-          >
-            <Photo person={person} />
-            <div className="min-w-0 py-3 pr-3">
-              <h3 className="font-display text-2xl leading-tight font-bold text-balance">
-                {person.name}
-              </h3>
-              <p className="text-sm text-dim">{plural(person.films.length, 'film')}</p>
-              <Films person={person} />
-            </div>
+    <>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <h2 className="mr-auto font-display text-2xl font-bold">
+          {wanted ? 'Found' : 'Seen in more than one film'}
+        </h2>
+        <div className="group relative w-full sm:w-56">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-dim transition-[color,scale] duration-200 group-focus-within:scale-110 group-focus-within:text-brass group-hover:text-brass" />
+          <input
+            type="search"
+            aria-label="Find a person"
+            placeholder="Find anyone"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={`w-full pl-9 ${inputLook}`}
+          />
+        </div>
+        <RadioGroup
+          label="Show"
+          hideLabel
+          value={role}
+          options={ROLES}
+          onChange={(value) =>
+            setParams((current) => withParams(current, { role: value === 'all' ? null : value }))
+          }
+        />
+        <RadioGroup
+          label="Sort by"
+          hideLabel
+          value={sort.value}
+          options={SORTS}
+          onChange={(value) => setParams((current) => withParams(current, { sort: value }))}
+        />
+      </div>
+      {shown.length === 0 && (
+        <p>{wanted ? `Nobody matches “${search.trim()}”.` : 'Nobody in more than one film yet.'}</p>
+      )}
+      <ul
+        ref={list}
+        aria-label="People"
+        onPointerLeave={() => setPointedAt(null)}
+        className="relative grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] sm:gap-3.5"
+      >
+        {shown.map((face) => (
+          <li key={face.id} data-key={face.id}>
+            <FaceCard
+              face={face}
+              to={withParams(params, { person: face.id })}
+              pointedAt={pointedAt}
+              onPoint={() => setPointedAt(face)}
+              showTime={sort.value === 'time'}
+            />
           </li>
         ))}
       </ul>
-    </section>
+    </>
   )
 }
 
-function Films({ person }: { person: Regular }) {
-  const [params] = useSearchParams()
-  return (
-    <ul aria-label={`Films with ${person.name}`} className="mt-3 flex flex-wrap gap-1.5">
-      {person.films.map((film) => (
-        <li key={film.visit_id}>
-          <Link
-            to={withParams(params, { film: film.visit_id })}
-            preventScrollReset
-            aria-label={film.title}
-            title={film.title}
-            className="block rounded-sm transition-transform duration-200 ease-out hover:scale-110"
-          >
-            <Poster url={film.poster_url} className="w-11" />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
+type FaceCardProps = {
+  face: Face
+  to: string
+  /** Whoever the mouse is on: their co-stars stay lit and everyone else dims. */
+  pointedAt: Face | null
+  onPoint: () => void
+  showTime: boolean
 }
 
-function Photo({ person }: { person: Regular }) {
-  const [failed, setFailed] = useState(false)
-  const box = 'w-28 min-h-42 shrink-0 self-stretch'
-  if (person.photo_url && !failed) {
-    return (
-      <img
-        src={person.photo_url}
-        alt=""
-        loading="lazy"
-        onError={() => setFailed(true)}
-        className={`${box} object-cover`}
-      />
-    )
-  }
-  const words = person.name.split(' ')
-  const initials = words[0][0] + (words.length > 1 ? words.at(-1)![0] : '')
+function FaceCard({ face, to, pointedAt, onPoint, showTime }: FaceCardProps) {
+  const here = pointedAt?.id === face.id
+  const link = pointedAt && !here ? shared(pointedAt, face).at(0) : undefined
+  const dimmed = pointedAt !== null && !here && !link
+  const films = plural(face.parts.length, 'film')
+  const time = timeWith(face)
   return (
-    <div
-      aria-hidden
-      className={`${box} grid place-items-center bg-velvet font-display text-5xl font-bold`}
+    <Link
+      to={to}
+      preventScrollReset
+      aria-label={[face.name, films, time].filter(Boolean).join(', ')}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint()}
+      className={`relative block overflow-hidden rounded-md transition-[opacity,scale,box-shadow] duration-300 ease-out ${
+        dimmed ? 'opacity-25' : ''
+      } ${here ? 'scale-104 shadow-glow' : ''} ${link ? 'shadow-glow-soft ring-2 ring-brass' : ''}`}
     >
-      {initials}
-    </div>
+      <Portrait name={face.name} url={face.photo} className="w-full" />
+      <span
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 bg-linear-to-t from-house via-house/85 to-transparent px-2.5 pt-12 pb-2.5"
+      >
+        <span className="block leading-tight font-semibold text-balance">{face.name}</span>
+        <span className={`block text-sm leading-tight ${link ? 'text-brass' : 'text-dim'}`}>
+          {link ? link.title : showTime && time ? time : films}
+        </span>
+      </span>
+    </Link>
   )
 }

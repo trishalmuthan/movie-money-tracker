@@ -1,17 +1,19 @@
 import { Link, useSearchParams } from 'react-router'
 import { useChains } from '../api/chains'
 import { errorMessage } from '../api/errors'
-import { useFilms, type FilmSeen } from '../api/films'
+import { useFilms, usePeople, type FilmSeen } from '../api/films'
 import { longDate } from '../lib/dates'
 import { describeGuests } from '../lib/guests'
 import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
+import { byFilms, facesOf } from '../lib/people'
 import { plural } from '../lib/plural'
 import { quietButton, secondaryButton } from './buttons'
 import { DeleteButton } from './DeleteButton'
 import { ErrorText } from './ErrorText'
 import { SidePanel } from './Overlay'
+import { Portrait } from './Portrait'
 import { Poster } from './Poster'
 
 /** The film of the visit named by ?film= in the URL, over whichever page you're on. */
@@ -137,6 +139,43 @@ function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelP
           )
         })}
       </ul>
+      <Familiar film={film} />
     </div>
+  )
+}
+
+/** People in this film you've also seen in another. */
+function Familiar({ film }: { film: FilmSeen }) {
+  const [params] = useSearchParams()
+  const people = usePeople()
+  const films = useFilms()
+  const faces = facesOf(people.data ?? [], films.data ?? [])
+    .filter((face) => face.parts.length > 1)
+    .filter((face) => face.parts.some((part) => part.film.tmdb_id === film.tmdb_id))
+    .toSorted(byFilms)
+  if (faces.length === 0) return null
+  return (
+    <>
+      <h2 className="mt-5 font-display text-2xl font-bold">Familiar faces</h2>
+      <ul aria-label="Familiar faces" className="mt-3 grid grid-cols-3 gap-3">
+        {faces.map((face) => (
+          <li key={face.id}>
+            <Link
+              to={withParams(params, { film: null, person: face.id })}
+              preventScrollReset
+              className="group block text-sm leading-tight"
+            >
+              <Portrait
+                name={face.name}
+                url={face.photo}
+                className="w-full transition-[scale,box-shadow] duration-200 group-hover:scale-103 group-hover:shadow-glow"
+              />
+              <span className="mt-1.5 block font-semibold">{face.name}</span>
+              <span className="block text-dim">{plural(face.parts.length, 'film')}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

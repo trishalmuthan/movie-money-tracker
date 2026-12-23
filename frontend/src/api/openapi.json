@@ -1927,6 +1927,7 @@
           "films"
         ],
         "summary": "Get People",
+        "description": "Every director and main cast member of the films you've seen.",
         "operationId": "get_people_api_v1_people_get",
         "responses": {
           "200": {
@@ -1934,7 +1935,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PeopleOut"
+                  "items": {
+                    "$ref": "#/components/schemas/PersonOut"
+                  },
+                  "type": "array",
+                  "title": "Response Get People Api V1 People Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/people/{tmdb_id}/next": {
+      "get": {
+        "tags": [
+          "films"
+        ],
+        "summary": "Get Next Films",
+        "description": "What to see them in next at the theater.",
+        "operationId": "get_next_films_api_v1_people__tmdb_id__next_get",
+        "parameters": [
+          {
+            "name": "tmdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tmdb Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextFilmsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -2581,6 +2629,35 @@
           "gift_card_discounts"
         ],
         "title": "Figures"
+      },
+      "FilmCreditOut": {
+        "properties": {
+          "film_id": {
+            "type": "integer",
+            "title": "Film Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "character": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character"
+          }
+        },
+        "type": "object",
+        "required": [
+          "film_id",
+          "role",
+          "character"
+        ],
+        "title": "FilmCreditOut"
       },
       "FilmResult": {
         "properties": {
@@ -3821,49 +3898,27 @@
         ],
         "title": "MonthFigures"
       },
-      "PaymentSource": {
-        "type": "string",
-        "enum": [
-          "gift_card",
-          "bank",
-          "free"
-        ],
-        "title": "PaymentSource"
-      },
-      "PeopleOut": {
+      "NextFilmOut": {
         "properties": {
-          "actors": {
-            "items": {
-              "$ref": "#/components/schemas/PersonOut"
-            },
-            "type": "array",
-            "title": "Actors"
-          },
-          "directors": {
-            "items": {
-              "$ref": "#/components/schemas/PersonOut"
-            },
-            "type": "array",
-            "title": "Directors"
-          }
-        },
-        "type": "object",
-        "required": [
-          "actors",
-          "directors"
-        ],
-        "title": "PeopleOut",
-        "description": "People in at least two films you've seen, most films first."
-      },
-      "PersonFilm": {
-        "properties": {
-          "visit_id": {
+          "tmdb_id": {
             "type": "integer",
-            "title": "Visit Id"
+            "title": "Tmdb Id"
           },
           "title": {
             "type": "string",
             "title": "Title"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
           },
           "poster_url": {
             "anyOf": [
@@ -3875,15 +3930,73 @@
               }
             ],
             "title": "Poster Url"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "character": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character"
+          },
+          "in_theaters": {
+            "type": "boolean",
+            "title": "In Theaters"
           }
         },
         "type": "object",
         "required": [
-          "visit_id",
+          "tmdb_id",
           "title",
-          "poster_url"
+          "release_date",
+          "poster_url",
+          "role",
+          "character",
+          "in_theaters"
         ],
-        "title": "PersonFilm"
+        "title": "NextFilmOut"
+      },
+      "NextFilmsOut": {
+        "properties": {
+          "films": {
+            "items": {
+              "$ref": "#/components/schemas/NextFilmOut"
+            },
+            "type": "array",
+            "title": "Films"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "films",
+          "unavailable"
+        ],
+        "title": "NextFilmsOut"
+      },
+      "PaymentSource": {
+        "type": "string",
+        "enum": [
+          "gift_card",
+          "bank",
+          "free"
+        ],
+        "title": "PaymentSource"
       },
       "PersonOut": {
         "properties": {
@@ -3906,12 +4019,12 @@
             ],
             "title": "Photo Url"
           },
-          "films": {
+          "credits": {
             "items": {
-              "$ref": "#/components/schemas/PersonFilm"
+              "$ref": "#/components/schemas/FilmCreditOut"
             },
             "type": "array",
-            "title": "Films"
+            "title": "Credits"
           }
         },
         "type": "object",
@@ -3919,7 +4032,7 @@
           "tmdb_id",
           "name",
           "photo_url",
-          "films"
+          "credits"
         ],
         "title": "PersonOut"
       },
@@ -4105,6 +4218,13 @@
           "bad_key",
           "rate_limited",
           "unreachable"
+        ]
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "actor",
+          "director"
         ]
       },
       "ShowingOut": {

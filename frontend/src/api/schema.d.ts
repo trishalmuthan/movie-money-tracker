@@ -572,8 +572,31 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get People */
+        /**
+         * Get People
+         * @description Every director and main cast member of the films you've seen.
+         */
         get: operations["get_people_api_v1_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{tmdb_id}/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Next Films
+         * @description What to see them in next at the theater.
+         */
+        get: operations["get_next_films_api_v1_people__tmdb_id__next_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -795,6 +818,14 @@ export interface components {
             saved_vs_full_price: number;
             /** Gift Card Discounts */
             gift_card_discounts: number;
+        };
+        /** FilmCreditOut */
+        FilmCreditOut: {
+            /** Film Id */
+            film_id: number;
+            role: components["schemas"]["Role"];
+            /** Character */
+            character: string | null;
         };
         /** FilmResult */
         FilmResult: {
@@ -1203,30 +1234,33 @@ export interface components {
             /** Movies */
             movies: number;
         };
+        /** NextFilmOut */
+        NextFilmOut: {
+            /** Tmdb Id */
+            tmdb_id: number;
+            /** Title */
+            title: string;
+            /** Release Date */
+            release_date: string | null;
+            /** Poster Url */
+            poster_url: string | null;
+            role: components["schemas"]["Role"];
+            /** Character */
+            character: string | null;
+            /** In Theaters */
+            in_theaters: boolean;
+        };
+        /** NextFilmsOut */
+        NextFilmsOut: {
+            /** Films */
+            films: components["schemas"]["NextFilmOut"][];
+            unavailable: components["schemas"]["Reason"] | null;
+        };
         /**
          * PaymentSource
          * @enum {string}
          */
         PaymentSource: "gift_card" | "bank" | "free";
-        /**
-         * PeopleOut
-         * @description People in at least two films you've seen, most films first.
-         */
-        PeopleOut: {
-            /** Actors */
-            actors: components["schemas"]["PersonOut"][];
-            /** Directors */
-            directors: components["schemas"]["PersonOut"][];
-        };
-        /** PersonFilm */
-        PersonFilm: {
-            /** Visit Id */
-            visit_id: number;
-            /** Title */
-            title: string;
-            /** Poster Url */
-            poster_url: string | null;
-        };
         /** PersonOut */
         PersonOut: {
             /** Tmdb Id */
@@ -1235,8 +1269,8 @@ export interface components {
             name: string;
             /** Photo Url */
             photo_url: string | null;
-            /** Films */
-            films: components["schemas"]["PersonFilm"][];
+            /** Credits */
+            credits: components["schemas"]["FilmCreditOut"][];
         };
         /** PlanIn */
         PlanIn: {
@@ -1307,6 +1341,8 @@ export interface components {
         };
         /** @enum {string} */
         Reason: "no_key" | "bad_key" | "rate_limited" | "unreachable";
+        /** @enum {string} */
+        Role: "actor" | "director";
         /** ShowingOut */
         ShowingOut: {
             /** Tmdb Id */
@@ -2961,7 +2997,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PeopleOut"];
+                    "application/json": components["schemas"]["PersonOut"][];
+                };
+            };
+        };
+    };
+    get_next_films_api_v1_people__tmdb_id__next_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tmdb_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextFilmsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
