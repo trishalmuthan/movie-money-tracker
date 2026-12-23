@@ -49,9 +49,23 @@ describe('BadgesPage', () => {
 
   it('tells your best streak from the one you are on', async () => {
     show([harbor(['2020-03-10', '2020-03-03'])])
+    await userEvent.setup().click(await screen.findByRole('radio', { name: 'Streaks' }))
     const card = (await screen.findByRole('heading', { name: 'Every week' })).closest('li')!
     expect(within(card).getByText('Right now: no streak')).toBeInTheDocument()
     expect(within(card).getByText('Best so far: 2 weeks in a row')).toBeInTheDocument()
+  })
+
+  it('shows one kind at a time, and the rest when asked', async () => {
+    show([harbor(['2026-03-10'])])
+    const user = userEvent.setup()
+    await screen.findByRole('list', { name: 'Earned' })
+    expect(screen.queryByRole('heading', { name: 'Blue chip' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Show all/ }))
+    expect(screen.getByRole('heading', { name: 'Blue chip' })).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Streaks' }))
+    expect(screen.getByRole('heading', { name: 'Standing date' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Blue chip' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Opening night' })).not.toBeInTheDocument()
   })
 
   it('celebrates a badge when you earn it', async () => {
