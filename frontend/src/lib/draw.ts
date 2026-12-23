@@ -1,8 +1,8 @@
 // Shared by the pictures you can save. They're drawn in the browser and sent nowhere.
 
-export const COLORS = { house: '#16131c', velvet: '#4a1e2c', screen: '#eee7d7', brass: '#d6a94f' }
-export const DISPLAY = '"Big Shoulders Display Variable", "Arial Narrow", sans-serif'
-export const TEXT = '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif'
+export const COLORS = { house: '#0d0d0f', velvet: '#8c1c2b', screen: '#f5f3ef', brass: '#f3bd4d' }
+export const DISPLAY = '"Marquee", system-ui, sans-serif'
+export const TEXT = '"Hanken Grotesk Variable", system-ui, sans-serif'
 
 type Context = CanvasRenderingContext2D
 

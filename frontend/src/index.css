@@ -1,23 +1,43 @@
-@import "@fontsource-variable/big-shoulders-display";
-@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/hanken-grotesk";
 @import "tailwindcss";
 
 /*
- * Cinema dark. The house lights are down (plum-black), text is projected light,
- * and brass, the marquee and rail colour, is kept for money and the one primary action.
+ * Headings are the same typeface, set a little smaller for its size so that big text
+ * sits well beside small text without every heading needing its own scale.
+ */
+@font-face {
+  font-family: "Marquee";
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 84%;
+  src: url("../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Marquee";
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 84%;
+  src: url("../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/*
+ * Red carpet. The house is dark and neutral so posters supply the colour, theater-seat red
+ * marks where you are, and popcorn gold is kept for money and the one primary action.
  */
 @theme {
-  --color-house: #16131c;
-  --color-house-raised: #211b29;
-  --color-velvet: #4a1e2c;
-  --color-screen: #eee7d7;
-  --color-dim: #a39bae;
-  --color-line: #352c3f;
-  --color-brass: #d6a94f;
-  --color-warn: #e37565;
-  --color-chart-cards: #c08a2e;
-  --color-chart-fees: #4f8fd0;
-  --color-chart-tickets: #c0567a;
+  --color-house: #0d0d0f;
+  --color-house-raised: #1a1a1e;
+  --color-velvet: #8c1c2b;
+  --color-screen: #f5f3ef;
+  --color-dim: #a3a1a6;
+  --color-line: #2e2e34;
+  --color-brass: #f3bd4d;
+  --color-warn: #ff6b5e;
+  --color-chart-cards: #c28c26;
+  --color-chart-fees: #4a8fd8;
+  --color-chart-tickets: #d14a5f;
 
   --shadow-glow: 0 0 1.5rem -0.15rem color-mix(in oklab, var(--color-brass) 60%, transparent);
   --shadow-glow-soft: 0 0 1.25rem -0.35rem color-mix(in oklab, var(--color-brass) 55%, transparent);
@@ -115,15 +135,20 @@
     }
   }
 
-  --font-display: "Big Shoulders Display Variable", "Arial Narrow", sans-serif;
-  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-display: "Marquee", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
 }
 
-/* Money figures read like marquee lettering: condensed, brass, digits that line up. */
+@utility font-display {
+  letter-spacing: -0.02em;
+}
+
+/* Money figures: gold, with digits that line up. */
 @utility money {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--color-brass);
 }
 

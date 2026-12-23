@@ -69,7 +69,7 @@ function PeriodRow({ period, chains, fees, onEdit }: PeriodRowProps) {
   const name = chainName(chains, period.chain_id) ?? 'Unknown chain'
   const label = `${name}, from ${longDate(period.start_date)}`
   return (
-    <li aria-label={label} className="rounded-lg border border-velvet px-4 py-4">
+    <li aria-label={label} className="rounded-lg border border-line px-4 py-4">
       <p className="font-semibold">{label}</p>
       <p className="text-sm text-dim">
         {fees} fee{fees === 1 ? '' : 's'} from your sheet

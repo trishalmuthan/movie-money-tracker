@@ -43,7 +43,7 @@ export function FilesStep({ files, choices, totals, onChange }: FilesStepProps) 
         onDragLeave={() => setDragging(false)}
         onDrop={drop}
         className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-6 py-8 text-center has-focus-visible:outline-2 has-focus-visible:outline-brass ${
-          dragging ? 'border-brass bg-velvet/40' : 'border-velvet hover:bg-velvet/20'
+          dragging ? 'border-brass bg-velvet/40' : 'border-line hover:bg-velvet/20'
         }`}
       >
         <span className="font-semibold">Choose CSV files</span>
@@ -61,7 +61,7 @@ export function FilesStep({ files, choices, totals, onChange }: FilesStepProps) 
       </label>
 
       {files.length > 0 && (
-        <ul className="mt-6 divide-y divide-velvet/60 border-y border-velvet/60">
+        <ul className="mt-6 divide-y divide-line border-y border-line">
           {files.map((file, index) => {
             const total = totals?.[index]
             return (

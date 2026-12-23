@@ -55,7 +55,7 @@ function ProblemRow({ errors, fileName, choices, onChange }: ProblemRowProps) {
   const { file, line, item } = errors[0]
   const where = `Line ${line} of ${fileName}`
   return (
-    <fieldset className="rounded-lg border border-velvet px-4 pt-2 pb-4">
+    <fieldset className="rounded-lg border border-line px-4 pt-2 pb-4">
       <legend className="px-1">
         {where}: {item || 'no item'}
       </legend>
@@ -103,7 +103,7 @@ function LeftOut({ proposal, choices, onChange }: Omit<ProblemsStepProps, 'files
     <section role="group" aria-label={label} className="mt-8">
       <details>
         <summary className="cursor-pointer font-semibold">{label}</summary>
-        <ul className="mt-3 divide-y divide-velvet/60 border-y border-velvet/60">
+        <ul className="mt-3 divide-y divide-line border-y border-line">
           {proposal.left_out.map((row) => (
             <li key={`${row.key.file}:${row.key.line}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
               <span className="w-14 text-sm text-dim">{row.date ? shortDate(row.date) : ''}</span>

@@ -33,7 +33,7 @@ export function Celebrations() {
       particleCount: 140,
       spread: 100,
       origin: { y: 0.7 },
-      colors: ['#d6a94f', '#eee7d7', '#c0567a', '#4f8fd0'],
+      colors: ['#f3bd4d', '#f5f3ef', '#c8283c', '#4a8fd8'],
       disableForReducedMotion: true,
       zIndex: 60,
     })
