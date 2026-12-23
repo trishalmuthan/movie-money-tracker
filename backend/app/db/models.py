@@ -100,6 +100,7 @@ class Visit(Base):
         CheckConstraint("my_cost >= 0", name="my_cost_nonneg"),
         CheckConstraint("guest_count >= 0", name="guest_count_nonneg"),
         CheckConstraint("guest_cost >= 0", name="guest_cost_nonneg"),
+        CheckConstraint("joined_count >= 0", name="joined_count_nonneg"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -109,6 +110,7 @@ class Visit(Base):
     my_cost: Mapped[int]
     guest_count: Mapped[int]
     guest_cost: Mapped[int]
+    joined_count: Mapped[int] = mapped_column(default=0)  # came along and paid their own way
     payment_source: Mapped[PaymentSource] = mapped_column(_enum(PaymentSource))
     note: Mapped[str | None] = mapped_column(String(200))
     film_id: Mapped[int | None] = mapped_column(

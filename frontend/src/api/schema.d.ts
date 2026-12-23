@@ -834,8 +834,8 @@ export interface components {
             visits: number;
             /** My Cost */
             my_cost: number;
-            /** Guest Tickets */
-            guest_tickets: number;
+            /** Guests */
+            guests: number;
             /**
              * Last Seen
              * Format: date
@@ -1387,6 +1387,11 @@ export interface components {
              * @default 0
              */
             guest_cost: number;
+            /**
+             * Joined Count
+             * @default 0
+             */
+            joined_count: number;
             payment_source: components["schemas"]["PaymentSource"];
             /** Note */
             note?: string | null;
@@ -1419,6 +1424,11 @@ export interface components {
              * @default 0
              */
             guest_cost: number;
+            /**
+             * Joined Count
+             * @default 0
+             */
+            joined_count: number;
             payment_source: components["schemas"]["PaymentSource"];
             /** Note */
             note?: string | null;
@@ -1442,6 +1452,8 @@ export interface components {
             chain_id: number;
             /** Guest Count */
             guest_count: number;
+            /** Joined Count */
+            joined_count: number;
             /** Amount */
             amount: number;
             /** Payment Source */

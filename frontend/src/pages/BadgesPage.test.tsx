@@ -10,10 +10,10 @@ import { BadgesPage } from './BadgesPage'
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
 
-const visit = { chain_id: 1, guest_count: 0, amount: 0, payment_source: 'free' as const, note: null }
+const visit = { chain_id: 1, guest_count: 0, joined_count: 0, amount: 0, payment_source: 'free' as const, note: null }
 const harbor = (dates: string[]): FilmSeen => ({
   tmdb_id: 101, title: 'Night Harbor', year: 2026, poster_url: null, runtime: 100, genres: [],
-  visits: dates.length, my_cost: 0, guest_tickets: 0, last_seen: dates[0],
+  visits: dates.length, my_cost: 0, guests: 0, last_seen: dates[0],
   log: dates.map((date, i) => ({ ...visit, id: i + 1, date })),
 })
 

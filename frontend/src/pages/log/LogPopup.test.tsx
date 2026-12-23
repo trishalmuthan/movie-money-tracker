@@ -9,7 +9,7 @@ import { LogPopup } from './LogPopup'
 
 const VISIT = {
   id: 7, date: '2026-03-10', chain_id: 1, title: 'Night Harbor', my_cost: 0, guest_count: 0,
-  guest_cost: 0, payment_source: 'free', note: 'first', tmdb_id: null, poster_url: null,
+  guest_cost: 0, joined_count: 0, payment_source: 'free', note: 'first', tmdb_id: null, poster_url: null,
 }
 
 function logApi() {

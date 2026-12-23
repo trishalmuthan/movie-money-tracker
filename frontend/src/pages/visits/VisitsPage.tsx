@@ -24,7 +24,7 @@ type Sort = 'recent' | 'cost' | 'guests' | 'title'
 const SORTS: { value: Sort; label: string; compare: (a: FilmSeen, b: FilmSeen) => number }[] = [
   { value: 'recent', label: 'Recent', compare: (a, b) => b.last_seen.localeCompare(a.last_seen) },
   { value: 'cost', label: 'Cost you most', compare: (a, b) => b.my_cost - a.my_cost },
-  { value: 'guests', label: 'Most guests', compare: (a, b) => b.guest_tickets - a.guest_tickets },
+  { value: 'guests', label: 'Most guests', compare: (a, b) => b.guests - a.guests },
   { value: 'title', label: 'A to Z', compare: (a, b) => a.title.localeCompare(b.title) },
 ]
 
@@ -173,9 +173,9 @@ function straighten(event: PointerEvent<HTMLElement>) {
 }
 
 function FilmCard({ film, to, showGuests }: { film: FilmSeen; to: string; showGuests: boolean }) {
-  const guests = film.guest_tickets > 0 && plural(film.guest_tickets, 'guest ticket')
+  const guests = film.guests > 0 && plural(film.guests, 'guest')
   const cost = film.my_cost > 0 && formatCents(film.my_cost)
-  const tag = showGuests ? guests && `+${film.guest_tickets}` : cost
+  const tag = showGuests ? guests && `+${film.guests}` : cost
   const spoken = showGuests ? guests || 'no guests' : cost ? `cost you ${cost}` : 'free'
   return (
     <Link

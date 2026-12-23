@@ -16,9 +16,9 @@ import { LoadMessage, NeedsChainMessage } from '../../components/LoadProblem'
 import { RadioGroup } from '../../components/RadioGroup'
 import { SelectField } from '../../components/SelectField'
 import { shortDate, todayIso } from '../../lib/dates'
+import { describeGuests, guestsOf } from '../../lib/guests'
 import { centsToField, formatCents, tryCents } from '../../lib/money'
 import { PAID_FROM } from '../../lib/payment'
-import { plural } from '../../lib/plural'
 import { EntryFooter } from './EntryFooter'
 import type { EntryProps } from './LogPopup'
 
@@ -58,7 +58,7 @@ export function VisitEntry({ id, againId, pickId, ...form }: EntryProps) {
 }
 
 type Errors = Partial<
-  Record<'date' | 'chain' | 'film' | 'myCost' | 'guests' | 'guestCost' | 'payment' | 'note' | 'form', string>
+  Record<'date' | 'chain' | 'film' | 'myCost' | 'guests' | 'guestCost' | 'joined' | 'payment' | 'note' | 'form', string>
 >
 
 // API field name → form field, for errors the server reports.
@@ -69,18 +69,15 @@ const API_FIELDS: Record<string, Exclude<keyof Errors, 'form'>> = {
   my_cost: 'myCost',
   guest_count: 'guests',
   guest_cost: 'guestCost',
+  joined_count: 'joined',
   payment_source: 'payment',
   note: 'note',
 }
 
-
 /** Where the filled-in guests and prices came from, so they're never a surprise. */
 function describeLast(last: Visit): string {
   const cost = last.my_cost + last.guest_cost
-  const what = [
-    last.guest_count > 0 && plural(last.guest_count, 'guest'),
-    cost > 0 && formatCents(cost),
-  ].filter(Boolean)
+  const what = [describeGuests(last), cost > 0 && formatCents(cost)].filter(Boolean)
   return `Filled in from ${last.title} on ${shortDate(last.date)}: ${what.join(', ')}.`
 }
 
@@ -115,9 +112,10 @@ function VisitForm({
   const [myCost, setMyCost] = useState(centsToField(usual?.my_cost ?? 0))
   const [guests, setGuests] = useState(String(usual?.guest_count ?? 0))
   const [guestCost, setGuestCost] = useState(centsToField(usual?.guest_cost ?? 0))
+  const [joined, setJoined] = useState(String(usual?.joined_count ?? 0))
   const [note, setNote] = useState(visit?.note ?? '')
   const [copied, setCopied] = useState(
-    !visit && last !== undefined && last.my_cost + last.guest_cost + last.guest_count > 0,
+    !visit && last !== undefined && last.my_cost + last.guest_cost + guestsOf(last) > 0,
   )
   // The payment source follows the costs (free at $0, otherwise bank or as last time) until you
   // pick one.
@@ -134,6 +132,7 @@ function VisitForm({
     setMyCost(centsToField(0))
     setGuests('0')
     setGuestCost(centsToField(0))
+    setJoined('0')
     setCopied(false)
   }
 
@@ -148,6 +147,8 @@ function VisitForm({
     const guestCount = Number(guests)
     if (!Number.isInteger(guestCount) || guestCount < 0) next.guests = 'Enter a whole number'
     else if ((guestCents ?? 0) > 0 && guestCount === 0) next.guests = 'Enter how many guests'
+    const joinedCount = Number(joined)
+    if (!Number.isInteger(joinedCount) || joinedCount < 0) next.joined = 'Enter a whole number'
     if (my !== undefined && guestCents !== undefined) {
       const cost = my + guestCents
       if (source === 'free' && cost > 0) next.payment = "A visit that cost something can't be free"
@@ -163,6 +164,7 @@ function VisitForm({
         my_cost: my!,
         guest_count: guestCount,
         guest_cost: guestCents!,
+        joined_count: joinedCount,
         payment_source: source,
         note: note.trim() || null,
         tmdb_id: film?.tmdb_id ?? null,
@@ -224,7 +226,7 @@ function VisitForm({
           </button>
         </p>
       )}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 items-start gap-4">
         <Field
           label="My ticket"
           value={myCost}
@@ -233,7 +235,14 @@ function VisitForm({
           inputMode="decimal"
         />
         <Field
-          label="Guests"
+          label="Guest tickets"
+          value={guestCost}
+          onChange={(e) => setGuestCost(e.target.value)}
+          error={errors.guestCost}
+          inputMode="decimal"
+        />
+        <Field
+          label="Guests I paid for"
           type="number"
           min={0}
           step={1}
@@ -243,11 +252,14 @@ function VisitForm({
           inputMode="numeric"
         />
         <Field
-          label="Guest tickets"
-          value={guestCost}
-          onChange={(e) => setGuestCost(e.target.value)}
-          error={errors.guestCost}
-          inputMode="decimal"
+          label="Paid their own way"
+          type="number"
+          min={0}
+          step={1}
+          value={joined}
+          onChange={(e) => setJoined(e.target.value)}
+          error={errors.joined}
+          inputMode="numeric"
         />
       </div>
       <RadioGroup

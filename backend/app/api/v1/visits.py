@@ -31,8 +31,9 @@ class VisitIn(BaseModel):
     chain_id: int
     title: Title
     my_cost: int = Field(default=0, ge=0)
-    guest_count: int = Field(default=0, ge=0)
+    guest_count: int = Field(default=0, ge=0)  # guests whose tickets I paid for
     guest_cost: int = Field(default=0, ge=0)
+    joined_count: int = Field(default=0, ge=0)  # came along and paid their own way
     payment_source: PaymentSource
     note: Note | None = None
     tmdb_id: int | None = None  # its film; leave it out of an update to keep the current one
@@ -61,6 +62,7 @@ def _out(visit: models.Visit) -> VisitOut:
         my_cost=visit.my_cost,
         guest_count=visit.guest_count,
         guest_cost=visit.guest_cost,
+        joined_count=visit.joined_count,
         payment_source=visit.payment_source,
         note=visit.note,
         tmdb_id=visit.film.tmdb_id if visit.film else None,

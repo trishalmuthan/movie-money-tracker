@@ -14,6 +14,7 @@ const MATCHED = {
   my_cost: 0,
   guest_count: 0,
   guest_cost: 0,
+  joined_count: 0,
   payment_source: 'free',
   note: null,
   tmdb_id: 101,

@@ -3,6 +3,7 @@ import { useChains } from '../api/chains'
 import { errorMessage } from '../api/errors'
 import { useFilms, type FilmSeen } from '../api/films'
 import { longDate } from '../lib/dates'
+import { describeGuests } from '../lib/guests'
 import { useLogLinks } from '../lib/logLinks'
 import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
@@ -62,9 +63,10 @@ function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelP
   const cost = film.my_cost === 0 ? 'free for you' : `cost you ${formatCents(film.my_cost)}`
 
   function describe(visit: FilmSeen['log'][number]) {
+    const guests = describeGuests(visit)
     return [
       chains.data?.find((c) => c.id === visit.chain_id)?.name,
-      visit.guest_count > 0 && `with ${plural(visit.guest_count, 'guest')}`,
+      guests && `with ${guests}`,
       PAID_WITH[visit.payment_source],
     ]
       .filter(Boolean)

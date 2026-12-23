@@ -153,6 +153,7 @@ def test_the_download_has_every_entry_in_dollars(client: TestClient) -> None:
         "my_cost": 650,
         "guest_count": 1,
         "guest_cost": 650,
+        "joined_count": 2,
         "payment_source": "bank",
     }
     assert client.post("/api/v1/visits", json=visit).status_code == 201
@@ -178,8 +179,18 @@ def test_the_download_has_every_entry_in_dollars(client: TestClient) -> None:
         }
     assert names == {"visits.csv", "gift-cards.csv", "subscription-fees.csv", "refunds.csv"}
     assert rows["visits.csv"] == [
-        ["Date", "Film", "Chain", "My ticket", "Guests", "Guest tickets", "Paid with", "Note"],
-        ["2026-10-01", "Amélie, again", "Rialto", "6.50", "1", "6.50", "Bank", ""],
+        [
+            "Date",
+            "Film",
+            "Chain",
+            "My ticket",
+            "Guests I paid for",
+            "Guest tickets",
+            "Guests who paid their own way",
+            "Paid with",
+            "Note",
+        ],
+        ["2026-10-01", "Amélie, again", "Rialto", "6.50", "1", "6.50", "2", "Bank", ""],
     ]
     assert rows["gift-cards.csv"][1] == ["2026-09-01", "Rialto", "40.00", "50.00", ""]
     # The fee due this month is there even if no page has asked for it yet.

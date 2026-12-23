@@ -34,7 +34,8 @@ class VisitSeen(BaseModel):
     id: int
     date: dt.date
     chain_id: int
-    guest_count: int
+    guest_count: int  # guests whose tickets I paid for
+    joined_count: int  # came along and paid their own way
     amount: int  # every ticket I paid for that day
     payment_source: str
     note: str | None
@@ -51,7 +52,7 @@ class FilmSeen(BaseModel):
     genres: list[str]
     visits: int
     my_cost: int  # what my tickets really cost, after gift card discounts
-    guest_tickets: int
+    guests: int  # everyone who came along, whoever paid
     last_seen: dt.date
     log: list[VisitSeen]  # each visit, newest first
 
@@ -87,19 +88,20 @@ def list_films(session: SessionDep, today: TodayDep) -> list[FilmSeen]:
                 genres=(film.genres if film else None) or [],
                 visits=0,
                 my_cost=0,
-                guest_tickets=0,
+                guests=0,
                 last_seen=visit.date,
                 log=[],
             )
         entry = seen[key]
         entry.visits += 1
-        entry.guest_tickets += visit.guest_count
+        entry.guests += visit.guest_count + visit.joined_count
         entry.log.append(
             VisitSeen(
                 id=visit.id,
                 date=visit.date,
                 chain_id=visit.chain_id,
                 guest_count=visit.guest_count,
+                joined_count=visit.joined_count,
                 amount=visit.my_cost + visit.guest_cost,
                 payment_source=visit.payment_source.value,
                 note=visit.note,

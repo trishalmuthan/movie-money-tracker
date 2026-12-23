@@ -10,10 +10,10 @@ import { renderRoutes } from '../../test/renderRoutes'
 import { fitGrid } from './collage'
 import { buildRecap } from './recap'
 
-const visit = { chain_id: 1, guest_count: 0, amount: 0, payment_source: 'free' as const, note: null }
+const visit = { chain_id: 1, guest_count: 0, joined_count: 0, amount: 0, payment_source: 'free' as const, note: null }
 const film = (title: string, log: FilmSeen['log']): FilmSeen => ({
   tmdb_id: null, title, year: null, poster_url: null, runtime: null, genres: [], visits: log.length,
-  my_cost: 0, guest_tickets: 0, last_seen: log[0].date, log,
+  my_cost: 0, guests: 0, last_seen: log[0].date, log,
 })
 const HARBOR = film('Night Harbor', [
   { ...visit, id: 5, date: '2026-02-20' },

@@ -1,4 +1,5 @@
 import type { FilmSeen } from '../api/films'
+import { guestsOf } from './guests'
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -13,7 +14,8 @@ export type Habits = {
   theaters: { chainId: number; visits: number; usual: number | null; first: string; last: string }[]
   /** Visits alone, with one guest, with two, and with three or more. */
   parties: [alone: number, one: number, two: number, more: number]
-  guests: number
+  /** Guests over all those visits: ones you paid for, and ones who paid their own way. */
+  guests: { paidFor: number; ownWay: number }
   /** Average days from one visit to the next; null before there are two. */
   every: number | null
   longestGap: { days: number; from: string; to: string } | null
@@ -27,7 +29,7 @@ export function habitsOf(films: FilmSeen[], year: string | null): Habits {
     .toSorted((a, b) => a.date.localeCompare(b.date))
   const chains = [...new Set(log.map((visit) => visit.chain_id))]
   const parties: Habits['parties'] = [0, 0, 0, 0]
-  for (const visit of log) parties[Math.min(visit.guest_count, 3)]++
+  for (const visit of log) parties[Math.min(guestsOf(visit), 3)]++
   const gaps = log.slice(1).map((visit, i) => ({
     days: dayNumber(visit.date) - dayNumber(log[i].date),
     from: log[i].date,
@@ -44,7 +46,10 @@ export function habitsOf(films: FilmSeen[], year: string | null): Habits {
       })
       .toSorted((a, b) => b.visits - a.visits),
     parties,
-    guests: log.reduce((total, visit) => total + visit.guest_count, 0),
+    guests: {
+      paidFor: log.reduce((total, visit) => total + visit.guest_count, 0),
+      ownWay: log.reduce((total, visit) => total + visit.joined_count, 0),
+    },
     every: gaps.length > 0 ? gaps.reduce((total, gap) => total + gap.days, 0) / gaps.length : null,
     longestGap: gaps.toSorted((a, b) => b.days - a.days)[0] ?? null,
   }

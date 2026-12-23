@@ -3,20 +3,20 @@ import type { FilmSeen } from '../api/films'
 import { countWeekdays, habitsOf, usualDay } from './habits'
 
 let id = 0
-const film = (...log: [date: string, chain: number, guests: number][]) =>
+const film = (...log: [date: string, chain: number, guests: number, joined?: number][]) =>
   ({
     title: 'A',
-    log: log.map(([date, chain_id, guest_count]) => ({ id: ++id, date, chain_id, guest_count })),
+    log: log.map(([date, chain_id, guest_count, joined_count = 0]) => ({ id: ++id, date, chain_id, guest_count, joined_count })),
   }) as FilmSeen
 
 describe('habitsOf', () => {
   it('puts visits from different films in order before measuring gaps', () => {
-    const films = [film(['2026-01-20', 1, 0], ['2026-01-01', 2, 1]), film(['2026-01-05', 1, 5], ['2026-01-05', 1, 2])]
+    const films = [film(['2026-01-20', 1, 0], ['2026-01-01', 2, 0, 1]), film(['2026-01-05', 1, 5], ['2026-01-05', 1, 2])]
     const habits = habitsOf(films, null)
     expect(habits.longestGap).toEqual({ days: 15, from: '2026-01-05', to: '2026-01-20' })
     expect(habits.every).toBeCloseTo(19 / 3)
     expect(habits.parties).toEqual([1, 1, 1, 1])
-    expect(habits.guests).toBe(8)
+    expect(habits.guests).toEqual({ paidFor: 7, ownWay: 1 })
     expect(habits.theaters).toEqual([
       { chainId: 1, visits: 3, usual: null, first: '2026-01-05', last: '2026-01-20' },
       { chainId: 2, visits: 1, usual: null, first: '2026-01-01', last: '2026-01-01' },

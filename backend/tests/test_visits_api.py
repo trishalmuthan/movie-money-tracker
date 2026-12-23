@@ -12,6 +12,7 @@ VISIT = {
     "my_cost": 650,
     "guest_count": 3,
     "guest_cost": 1950,
+    "joined_count": 1,
     "payment_source": "gift_card",
 }
 
@@ -98,3 +99,19 @@ def test_get_one_visit(client: TestClient) -> None:
     created = client.post("/api/v1/visits", json=VISIT).json()
     assert client.get("/api/v1/visits/1").json() == created
     assert client.get("/api/v1/visits/9").status_code == 404
+
+
+def test_people_who_paid_their_own_way_cost_nothing(client: TestClient) -> None:
+    _chain(client)
+    free = {"date": "2026-02-15", "chain_id": 1, "title": "Night Harbor", "payment_source": "free"}
+    before = client.get("/api/v1/dashboard").json()
+    made = client.post("/api/v1/visits", json={**free, "joined_count": 2})
+    assert made.status_code == 201, made.text
+    assert (made.json()["joined_count"], made.json()["guest_count"]) == (2, 0)
+    after = client.get("/api/v1/dashboard").json()["all_time"]
+    assert after["tickets"] == before["all_time"]["tickets"] + 1  # mine only
+    assert after["spent"] == before["all_time"]["spent"]
+    # An older client that doesn't send it means nobody.
+    url = f"/api/v1/visits/{made.json()['id']}"
+    assert client.put(url, json=free).json()["joined_count"] == 0
+    assert client.post("/api/v1/visits", json={**free, "joined_count": -1}).status_code == 422
