@@ -19,6 +19,7 @@ class Person:
     name: str
     role: Role
     photo_path: str | None
+    character: str | None = None  # who they play, when they act in it
 
 
 @dataclass(frozen=True, slots=True)

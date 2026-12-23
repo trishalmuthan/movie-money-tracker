@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { FilmPanel } from '../components/FilmPanel'
+import { PersonPanel } from '../components/PersonPanel'
 import { Celebrations } from '../components/Celebrations'
 import { SlidingPill } from '../components/SlidingPill'
 import { TmdbNotice } from '../components/TmdbNotice'
@@ -85,6 +86,7 @@ export function Layout() {
         <TmdbNotice />
       </footer>
       <FilmPanel />
+      <PersonPanel />
       <LogPopup />
       <Celebrations />
     </div>

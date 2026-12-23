@@ -2,8 +2,9 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Outlet } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Facts, FilmSeen } from '../../api/films'
+import type { Facts, FilmSeen, Person } from '../../api/films'
 import { FilmPanel } from '../../components/FilmPanel'
+import { PersonPanel } from '../../components/PersonPanel'
 import { mockApi } from '../../test/mockApi'
 import { renderRoutes } from '../../test/renderRoutes'
 import { VisitsPage } from './VisitsPage'
@@ -36,12 +37,16 @@ const SHORTS = {
 
 const NO_FACTS: Facts = { movies: 0, timed_movies: 0, minutes: 0, cost_per_hour: null, longest: null, genres: [] }
 
-function show(films: FilmSeen[], { path = '/films', unmatched = 0, facts = NO_FACTS, people = { actors: [], directors: [] } as object } = {}) {
+function show(films: FilmSeen[], { path = '/films', unmatched = 0, facts = NO_FACTS, people = [] as Person[] } = {}) {
   let current = films
   const api = mockApi({
     'GET /api/v1/films': () => current,
     'GET /api/v1/facts': () => facts,
     'GET /api/v1/people': () => people,
+    'GET /api/v1/people/:id/next': () => ({
+      films: [{ tmdb_id: 9, title: 'Far Shore', release_date: '2027-02-05', poster_url: null, role: 'actor', character: null, in_theaters: false }],
+      unavailable: null,
+    }),
     'GET /api/v1/films/match': () => ({ unmatched, has_key: true }),
     'GET /api/v1/chains': () => [{ id: 1, name: 'Rialto', standard_ticket_price: 1300 }],
     'DELETE /api/v1/visits/:id': ({ params }) => {
@@ -51,7 +56,7 @@ function show(films: FilmSeen[], { path = '/films', unmatched = 0, facts = NO_FA
       return { status: 204 }
     },
   })
-  const layout = <><Outlet /><FilmPanel /></>
+  const layout = <><Outlet /><FilmPanel /><PersonPanel /></>
   const router = renderRoutes([{ element: layout, children: [{ path: '/films', element: <VisitsPage /> }] }], path)
   return { api, router }
 }
@@ -175,20 +180,55 @@ describe('Films', () => {
     expect(screen.getByText('Most often on a Friday: 2 of 7')).toBeInTheDocument()
   })
 
-  it('shows who you keep seeing, with the films you saw them in', async () => {
-    const films = [
-      { visit_id: 7, title: 'Night Harbor', poster_url: null },
-      { visit_id: 3, title: 'Paper Moons', poster_url: null },
-    ]
-    const ana = { tmdb_id: 1, name: 'Ana Reyes', photo_url: null, films }
-    show([HARBOR, MOONS], { path: '/films?view=people', people: { actors: [ana], directors: [] } })
-    const user = userEvent.setup()
-    const actors = await screen.findByRole('list', { name: 'Actors' })
-    expect(within(actors).getByRole('heading', { name: 'Ana Reyes' })).toBeInTheDocument()
-    expect(within(actors).getByText('2 films')).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Directors' })).not.toBeInTheDocument()
-    await user.click(within(actors).getByRole('link', { name: 'Paper Moons' }))
-    expect(await screen.findByRole('dialog', { name: 'Paper Moons' })).toBeInTheDocument()
+  describe('people', () => {
+    const LAST = { ...MOONS, tmdb_id: 105, title: 'Last Train', log: [{ ...visit, id: 9, date: '2026-01-20' }] }
+    const person = (tmdb_id: number, name: string, ...films: number[]): Person => ({
+      tmdb_id, name, photo_url: null,
+      credits: films.map((film_id) => ({ film_id, role: tmdb_id === 4 ? 'director' as const : 'actor' as const, character: 'The Captain' })),
+    })
+    const PEOPLE = [person(3, 'Cy Okafor', 105), person(1, 'Ana Reyes', 101, 103), person(2, 'Bo Lindqvist', 103, 105), person(4, 'Di Moreau', 101)]
+    const open = () => show([HARBOR, MOONS, LAST], { path: '/films?view=people', people: PEOPLE })
+    const names = async () =>
+      within(await screen.findByRole('list', { name: 'People' })).getAllByRole('link').map((link) => link.getAttribute('aria-label'))
+
+    it('ranks who you keep seeing, and finds anyone else', async () => {
+      open()
+      const user = userEvent.setup()
+      expect(await screen.findByRole('heading', { level: 1, name: 'Ana Reyes is your most familiar face' })).toBeInTheDocument()
+      expect(await names()).toEqual(['Ana Reyes, 2 films, 6 hours', 'Bo Lindqvist, 2 films, 4 hours'])
+      await user.type(screen.getByRole('searchbox', { name: 'Find a person' }), 'moreau')
+      expect(await names()).toEqual(['Di Moreau, 1 film, 4 hours'])
+      await user.click(screen.getByRole('radio', { name: 'Actors' }))
+      expect(screen.getByText('Nobody matches “moreau”.')).toBeInTheDocument()
+    })
+
+    it('opens someone, then their film, then someone else in it', async () => {
+      open()
+      const user = userEvent.setup()
+      await user.click(await screen.findByRole('link', { name: /^Ana Reyes, 2/ }))
+      const ana = within(await screen.findByRole('dialog', { name: 'Ana Reyes' }))
+      expect(ana.getByText('6 hours')).toBeInTheDocument()
+      expect(ana.getByText('as The Captain, 2 visits')).toBeInTheDocument()
+      expect(await ana.findByText('Far Shore')).toBeInTheDocument()
+      await user.click(ana.getByRole('link', { name: /Paper Moons.*as The Captain/ }))
+      const moons = within(await screen.findByRole('dialog', { name: 'Paper Moons' }))
+      expect(screen.queryByRole('dialog', { name: 'Ana Reyes' })).not.toBeInTheDocument()
+      await user.click(within(moons.getByRole('list', { name: 'Familiar faces' })).getByRole('link', { name: /Bo Lindqvist/ }))
+      expect(await screen.findByRole('dialog', { name: 'Bo Lindqvist' })).toBeInTheDocument()
+    })
+
+    it('connects two people through your films', async () => {
+      open()
+      const user = userEvent.setup()
+      // Starts with the longest way from your most familiar face.
+      expect(await screen.findByLabelText('From')).toHaveValue('Ana Reyes')
+      expect(screen.getByLabelText('To')).toHaveValue('Cy Okafor')
+      expect(screen.getByText('Linked by 2 films')).toBeInTheDocument()
+      await user.clear(screen.getByLabelText('To'))
+      expect(screen.getByText("Choose two people you've seen.")).toBeInTheDocument()
+      await user.type(screen.getByLabelText('To'), 'di moreau')
+      expect(screen.getByText('Linked by 1 film')).toBeInTheDocument()
+    })
   })
 
   it('says when there are no regulars yet', async () => {

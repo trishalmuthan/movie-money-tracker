@@ -31,6 +31,15 @@ class TmdbUnavailable(Exception):
 
 
 @dataclass(frozen=True, slots=True)
+class Part:
+    """One film in someone's career."""
+
+    film: FilmInfo
+    role: Role
+    character: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class Showing:
     film: FilmInfo
     overview: str
@@ -78,6 +87,23 @@ class TmdbClient:
             return _film(data)
         except KeyError, TypeError, ValueError:
             raise TmdbUnavailable("unreachable") from None
+
+    def career(self, person_id: int) -> list[Part]:
+        """Every film they act in or direct, released or not, in no useful order."""
+        data = self._api(f"/person/{person_id}/movie_credits") or {}
+        try:
+            directed = [
+                Part(_film(item), "director", None)
+                for item in data.get("crew") or ()
+                if item.get("job") == "Director"
+            ]
+            acted = [
+                Part(_film(item), "actor", str(item.get("character") or "") or None)
+                for item in data.get("cast") or ()
+            ]
+        except KeyError, TypeError, ValueError:
+            raise TmdbUnavailable("unreachable") from None
+        return [*directed, *acted]
 
     def poster(self, path: str) -> bytes | None:
         """The poster image, or None if TMDB doesn't have it."""
@@ -164,7 +190,8 @@ def _people(credits: dict[str, Any]) -> tuple[Person, ...]:
 
     def person(entry: dict[str, Any], role: Role) -> Person:
         photo = _image_path(entry.get("profile_path"))
-        return Person(int(entry["id"]), str(entry["name"]), role, photo)
+        character = str(entry.get("character") or "")[:200] if role == "actor" else ""
+        return Person(int(entry["id"]), str(entry["name"]), role, photo, character or None)
 
     crew = credits.get("crew") or ()
     cast = sorted(credits.get("cast") or (), key=lambda entry: int(entry["order"]))

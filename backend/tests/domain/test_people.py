@@ -1,23 +1,28 @@
+import datetime as dt
+
 from app.domain.films import Person
-from app.domain.people import regulars
+from app.domain.people import everyone, is_ahead
 
-ANA = Person(1, "Ana Reyes", "actor", None)
-BO = Person(2, "Bo Lindqvist", "actor", None)
-CY = Person(3, "Cy Okafor", "actor", None)
+ANA = Person(1, "Ana Reyes", "actor", None, "The Captain")
+ANA_AGAIN = Person(1, "Ana Reyes", "actor", None, "A ghost")
 ANA_DIRECTS = Person(1, "Ana Reyes", "director", None)
+BO = Person(2, "Bo Lindqvist", "actor", None)
 
 
-def test_most_films_first_then_by_name_and_only_with_two() -> None:
-    films = [("a", [CY, ANA]), ("b", [CY, ANA, BO]), ("c", [CY])]
-    found = regulars(films, "actor", 10)
-    assert [(r.person.name, r.films) for r in found] == [
-        ("Cy Okafor", ["a", "b", "c"]),
-        ("Ana Reyes", ["a", "b"]),
+def test_groups_credits_by_person_across_films() -> None:
+    found = everyone([("a", [ANA_DIRECTS, ANA, ANA_AGAIN]), ("b", [ANA, BO])])
+    credits = {a.person.name: [(film, p.role, p.character) for film, p in a.credits] for a in found}
+    assert set(credits) == {"Ana Reyes", "Bo Lindqvist"}
+    # Acting and directing both count; a second part in one film doesn't, and the first billed wins.
+    assert sorted(credits["Ana Reyes"], key=str) == [
+        ("a", "actor", "The Captain"),
+        ("a", "director", None),
+        ("b", "actor", "The Captain"),
     ]
-    assert len(regulars(films, "actor", 1)) == 1
 
 
-def test_roles_are_separate_and_a_double_credit_counts_once() -> None:
-    films = [("a", [ANA, ANA, ANA_DIRECTS]), ("b", [ANA_DIRECTS])]
-    assert regulars(films, "actor", 10) == []
-    assert [r.films for r in regulars(films, "director", 10)] == [["a", "b"]]
+def test_only_a_known_later_date_is_ahead() -> None:
+    today = dt.date(2026, 10, 15)
+    assert is_ahead(dt.date(2026, 10, 16), today)
+    assert not is_ahead(today, today)
+    assert not is_ahead(None, today)

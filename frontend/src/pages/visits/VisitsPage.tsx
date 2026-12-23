@@ -74,7 +74,12 @@ export function VisitsPage() {
           options={VIEWS}
           onChange={(value) =>
             setParams((current) =>
-              withParams(current, { view: value === 'wall' ? null : value, year: null }),
+              withParams(current, {
+                view: value === 'wall' ? null : value,
+                year: null,
+                sort: null,
+                role: null,
+              }),
             )
           }
         />
