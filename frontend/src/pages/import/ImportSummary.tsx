@@ -11,7 +11,7 @@ export function ImportSummary({ result }: { result: ImportResult }) {
       <p className="mt-1 text-sm text-dim">
         Rows dated {longDate(result.cutoff)} or later were left to the app.
       </p>
-      <ul className="mt-6 divide-y divide-velvet/60 border-y border-velvet/60">
+      <ul className="mt-6 divide-y divide-line border-y border-line">
         {result.files.map((file) => (
           <li key={file.name} aria-label={file.name} className="py-3">
             <p>{file.name}</p>

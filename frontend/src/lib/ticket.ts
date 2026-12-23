@@ -43,7 +43,7 @@ const POSTER_HEIGHT = 850
 const TEAR = 1110
 const MARGIN = 48
 const NOTCH = 26
-const FAINT = '#6d6470'
+const FAINT = '#6b696e'
 
 /** Draw a ticket, unless `stale` says another one is wanted by the time its poster arrives. */
 export async function drawTicket(

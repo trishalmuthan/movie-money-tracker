@@ -93,7 +93,7 @@ export function FilmField({ title, film, onChange, error, autoFocus }: FilmField
               id={listId}
               role="listbox"
               aria-label="Matching films"
-              className="absolute inset-x-0 top-full z-20 mt-1 max-h-96 overflow-y-auto rounded-md border border-velvet bg-house-raised shadow-lg shadow-black/50"
+              className="absolute inset-x-0 top-full z-20 mt-1 max-h-96 overflow-y-auto rounded-md border border-line bg-house-raised shadow-lg shadow-black/50"
             >
               {results.map((result, index) => (
                 <li

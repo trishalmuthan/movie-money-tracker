@@ -27,14 +27,14 @@ export function Layout() {
 
   return (
     <div className="relative isolate min-h-dvh">
-      <header className="border-b border-velvet/70">
+      <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-[87.5rem] items-center justify-between gap-6 px-4 md:px-7">
-          <Link to="/" className="font-display text-3xl leading-none font-bold tracking-wide hover:text-brass">
+          <Link to="/" className="font-display text-3xl leading-none font-bold hover:text-brass">
             Movie Money
           </Link>
           <nav
             aria-label="Main"
-            className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-velvet bg-house-raised pb-[env(safe-area-inset-bottom)] md:pb-0 isolate md:relative md:flex md:items-center md:gap-1 md:border-0 md:bg-transparent"
+            className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-house-raised pb-[env(safe-area-inset-bottom)] md:pb-0 isolate md:relative md:flex md:items-center md:gap-1 md:border-0 md:bg-transparent"
           >
             <SlidingPill chosen={pathname} />
             {NAV.map((item) =>
@@ -44,7 +44,7 @@ export function Layout() {
                   key="log"
                   to={links.log('movie')}
                   preventScrollReset
-                  className={`${NAV_LINK} font-semibold text-brass active:scale-95 md:order-last md:bg-brass md:px-6 md:text-house md:hover:shadow-glow md:hover:brightness-110`}
+                  className={`${NAV_LINK} font-semibold text-brass active:scale-95 md:order-last md:ml-2 md:bg-brass md:px-6 md:text-house md:hover:shadow-glow md:hover:brightness-110`}
                 >
                   Log
                 </Link>

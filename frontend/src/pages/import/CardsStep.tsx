@@ -29,7 +29,7 @@ export function CardsStep({ chains, proposal, choices, onChange }: CardsStepProp
       {proposal.cards.length === 0 ? (
         <p>No gift cards in these files.</p>
       ) : (
-        <ul className="divide-y divide-velvet/60 border-y border-velvet/60">
+        <ul className="divide-y divide-line border-y border-line">
           {proposal.cards.map((card) => (
             <CardRow
               key={`${card.key.file}:${card.key.line}`}

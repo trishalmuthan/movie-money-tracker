@@ -35,7 +35,7 @@ export function VisitsStep({ chains, proposal, choices, onChange }: VisitsStepPr
       {paid.length === 0 && proposal.credits.length === 0 ? (
         <p>Every visit was free.</p>
       ) : (
-        <ul className="divide-y divide-velvet/60 border-y border-velvet/60">
+        <ul className="divide-y divide-line border-y border-line">
           {paid.map((visit) => (
             <VisitRow
               key={`v${visit.key.file}:${visit.key.line}`}
