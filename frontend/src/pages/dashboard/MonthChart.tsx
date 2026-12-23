@@ -2,10 +2,11 @@ import { useId, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useActivity } from '../../api/activity'
 import type { YearFigures } from '../../api/dashboard'
+import { secondaryButton } from '../../components/buttons'
 import { Glow } from '../../components/Glow'
 import { Poster } from '../../components/Poster'
 import { leftBank, type ActivityEntry } from '../../lib/activity'
-import { monthLabel } from '../../lib/dates'
+import { monthLabel, todayIso } from '../../lib/dates'
 import { useLogLinks } from '../../lib/logLinks'
 import { formatCents, formatDollars } from '../../lib/money'
 import { scrollBehavior } from '../../lib/motion'
@@ -187,6 +188,11 @@ function MonthDetail({ month, entries, loading }: MonthDetailProps) {
         <p className="mt-1 text-sm text-dim">
           {describeMovies(month.movies)}, {formatCents(month.spent)} spent
         </p>
+        {month.movies > 0 && month.month < todayIso().slice(0, 7) && (
+          <Link to={`/recap/${month.month}`} className={`mt-3 inline-block ${secondaryButton}`}>
+            Play recap
+          </Link>
+        )}
       </div>
       {loading ? (
         <p className="text-dim">Loading…</p>

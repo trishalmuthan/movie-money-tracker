@@ -6,8 +6,7 @@ import { Poster } from '../../components/Poster'
 import { savePicture } from '../../lib/draw'
 import { plural } from '../../lib/plural'
 import { useCountUp } from '../../lib/useCountUp'
-import { COLLAGE, drawCollage } from './collage'
-import type { Recap } from './recap'
+import { COLLAGE, drawCollage, type Picture } from './collage'
 
 const RISE: Variants = {
   hidden: { opacity: 0, y: 36 },
@@ -100,19 +99,27 @@ export function Row({ films }: { films: FilmSeen[] }) {
   )
 }
 
-export function Collage({ recap }: { recap: Recap }) {
+type CollageProps = {
+  picture: Picture
+  /** "2026" or "November 2026" */
+  when: string
+  /** What to call the saved image. */
+  file: string
+}
+
+export function Collage({ picture, when, file }: CollageProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
     let current = true
     if (canvas.current) {
-      void drawCollage(canvas.current, recap).then(() => current && setReady(true))
+      void drawCollage(canvas.current, picture).then(() => current && setReady(true))
     }
     return () => {
       current = false
     }
-  }, [recap])
+  }, [picture])
 
   return (
     <div className="flex min-h-0 grow flex-col items-center justify-center gap-5 py-4 md:flex-row md:gap-14">
@@ -120,7 +127,7 @@ export function Collage({ recap }: { recap: Recap }) {
         ref={canvas}
         {...COLLAGE}
         role="img"
-        aria-label={`Posters of the ${plural(recap.films.length, 'film')} you saw in ${recap.year}`}
+        aria-label={`Posters of the ${plural(picture.films.length, 'film')} you saw in ${when}`}
         variants={RISE}
         className="max-h-full min-h-0 max-w-full rounded-md object-contain shadow-2xl shadow-black/60"
       />
@@ -133,7 +140,7 @@ export function Collage({ recap }: { recap: Recap }) {
             type="button"
             className={primaryButton}
             disabled={!ready}
-            onClick={() => canvas.current && savePicture(canvas.current, `my-${recap.year}-at-the-theater`)}
+            onClick={() => canvas.current && savePicture(canvas.current, file)}
           >
             Save as an image
           </button>

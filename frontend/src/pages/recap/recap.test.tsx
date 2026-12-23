@@ -8,6 +8,7 @@ import { DASHBOARD } from '../../test/dashboard'
 import { mockApi } from '../../test/mockApi'
 import { renderRoutes } from '../../test/renderRoutes'
 import { fitGrid } from './collage'
+import { buildMonth } from './month'
 import { buildRecap } from './recap'
 
 const visit = { chain_id: 1, guest_count: 0, joined_count: 0, amount: 0, payment_source: 'free' as const, note: null, buddies: [] }
@@ -68,6 +69,33 @@ describe('buildRecap', () => {
   })
 })
 
+describe('buildMonth', () => {
+  const data = { ...DASHBOARD, years: [YEAR, DASHBOARD.years[1]] }
+
+  it('covers that month only, and looks back across a new year', () => {
+    const together = film('Night Harbor', [
+      { ...visit, id: 5, date: '2026-01-20', buddies: ['Sam'], joined_count: 1 },
+      { ...visit, id: 2, date: '2026-01-10', buddies: ['Sam', 'Alex'], joined_count: 2 },
+    ])
+    const recap = buildMonth('2026-01', data, [{ ...together, runtime: 100 }, MOONS, OLD], PLANS)!
+    expect(recap).toMatchObject({
+      visits: 2, minutes: 200, before: 0, asBusy: null, together: 2, buddy: { name: 'Sam', visits: 2 },
+    })
+    expect(recap.films.map((f) => f.title)).toEqual(['Night Harbor'])
+    expect(recap.plan).toBe(PLANS[1])
+  })
+
+  it('names no buddy when two tie, and knows the last month as busy', () => {
+    const pair = film('Moons', [{ ...visit, id: 4, date: '2026-01-03', buddies: ['Alex', 'Sam'], joined_count: 2 }])
+    expect(buildMonth('2026-01', data, [pair], [])).toMatchObject({ buddy: undefined, asBusy: '2025-11', plan: undefined })
+  })
+
+  it('is empty for a month you did not go', () => {
+    expect(buildMonth('2025-12', data, [HARBOR, MOONS, OLD], PLANS)).toBeNull()
+    expect(buildMonth('2019-01', data, [HARBOR], PLANS)).toBeNull()
+  })
+})
+
 describe('fitGrid', () => {
   it.each([1, 2, 7, 32, 90])('fits %i posters in the space', (count) => {
     const grid = fitGrid(count, 960, 1010, 12)
@@ -120,5 +148,22 @@ describe('RecapPage', () => {
   it('says so when a year has no visits', async () => {
     renderRoutes(routes, '/recap/2019')
     expect(await screen.findByText('You have no visits logged for 2019.')).toBeInTheDocument()
+  })
+
+  it('plays a month', async () => {
+    renderRoutes(routes, '/recap/2026-02')
+    const user = userEvent.setup()
+    expect(await screen.findByRole('heading', { name: 'Your February at the theater' })).toBeInTheDocument()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByText('Your busiest month yet.')).toBeInTheDocument()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('heading', { name: 'Rialto paid for itself' })).toBeInTheDocument()
+    await user.keyboard('{ArrowRight>9/}')
+    expect(screen.getByRole('img', { name: 'Posters of the 2 films you saw in February 2026' })).toBeInTheDocument()
+  })
+
+  it('says so when a month has no visits', async () => {
+    renderRoutes(routes, '/recap/2019-01')
+    expect(await screen.findByText('You have no visits logged for that month.')).toBeInTheDocument()
   })
 })

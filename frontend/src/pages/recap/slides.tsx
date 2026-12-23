@@ -144,7 +144,13 @@ export function slidesFor(recap: Recap): Slide[] {
         </>
       ),
     },
-    { key: 'collage', poster: null, content: <Collage recap={recap} /> },
+    { key: 'collage', poster: null, content: (
+        <Collage
+          picture={{ title: `My ${year} at the theater`, films, visits: figures.movies, minutes: recap.minutes }}
+          when={String(year)}
+          file={`my-${year}-at-the-theater`}
+        />
+      ) },
   ]
   return slides.filter((slide) => !!slide)
 }
