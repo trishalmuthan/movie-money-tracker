@@ -63,6 +63,52 @@ describe('badgesFor', () => {
     expect(get([], 'paid-3', roll)).toMatchObject({ earned: '2026-01' })
   })
 
+  it('counts how often you have done one, but not running totals', () => {
+    const mondays = ['05', '12', '19', '26'].map((d) => `2026-01-${d}`)
+    const more = ['02', '09', '16', '23'].map((d) => `2026-02-${d}`)
+    // A second visit in a week that completes a set doesn't complete it again.
+    const eight = film('A', [...mondays, '2026-01-27', ...more], {}, 4)
+    expect(get([eight], 'weeks')).toMatchObject({ earned: '2026-01-26', times: 2 })
+    expect(get([eight], 'party')).toMatchObject({ times: 9 })
+    expect(get([eight], 'encore')).toMatchObject({ times: 1 }) // one film, however often
+    expect(get([eight], 'first')).toMatchObject({ times: null })
+    const days = film('B', ['2026-03-01', '2026-03-01', '2026-03-01', '2026-03-08', '2026-03-08'])
+    expect(get([days], 'double')).toMatchObject({ times: 2 })
+    const paid = ['2025-09', '2025-10', '2025-11', '2025-12'].map((m) => month(m, 0))
+    expect(get([], 'paid', paid)).toMatchObject({ times: 4 })
+    expect(get([], 'paid-3', paid)).toMatchObject({ earned: '2025-11', times: 1 })
+  })
+
+  it('keeps a weekly streak going until a whole week is missed', () => {
+    const films = [film('A', ['2026-01-05', '2026-01-12', '2026-01-19'])] // three Mondays
+    const now = (today: string) => badgesFor(films, [], today).find((b) => b.id === 'weeks')!
+    expect(now('2026-01-25').now).toEqual({ count: 3, text: 'Right now: 3 weeks' })
+    expect(now('2026-02-01').now).toMatchObject({ count: 3 }) // the Sunday after, still time
+    expect(now('2026-02-02')).toMatchObject({
+      have: 3, standing: 'Best so far: 3 weeks in a row', now: { count: 0, text: 'Right now: no streak' },
+    })
+  })
+
+  it('counts this month apart from your best month', () => {
+    const films = [film('A', ['2026-01-05', '2026-01-06', '2026-02-01'])]
+    expect(badgesFor(films, [], '2026-02-03').find((b) => b.id === 'ten')).toMatchObject({
+      standing: 'Best so far: 2 visits in one month', now: { count: 1, text: 'This month: 1 visit' },
+    })
+  })
+
+  it('knows the run of paid-off months you are on', () => {
+    const paid = [month('2025-10', 0), month('2025-11', 0), month('2026-01', 0), month('2026-02', 1)]
+    const roll = (today: string) => badgesFor([], paid, today).find((b) => b.id === 'paid-3')!
+    expect(roll('2026-02-10')).toMatchObject({ have: 2, earned: null, now: { count: 1 } })
+    expect(roll('2026-03-01').now).toMatchObject({ count: 0 })
+  })
+
+  it('ranks a lost streak by where you are, not your best', () => {
+    const lost = film('A', ['2026-01-05', '2026-01-12', '2026-01-19'], { runtime: null })
+    const next = toCome(badgesFor([lost], [], '2026-06-01'))
+    expect(next.findIndex((b) => b.id === 'weeks')).toBeGreaterThan(next.findIndex((b) => b.id === 'movies-25'))
+  })
+
   it('puts the closest ones first', () => {
     const next = toCome(badgesFor([film('A', ['2026-01-02'], { runtime: 170 })], []))
     expect(next[0].id).toBe('marathon')

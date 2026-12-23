@@ -33,15 +33,23 @@ export function BadgesPage() {
         >
           {earned.map((badge, i) => (
             <li key={badge.id} className="flex flex-col items-center text-center">
-              <span className="block animate-drop" style={{ animationDelay: `${i * 60}ms` }}>
+              <span className="relative block animate-drop" style={{ animationDelay: `${i * 60}ms` }}>
                 <Coin
                   badge={badge}
                   className="w-28 drop-shadow-lg transition-transform duration-300 ease-out hover:scale-105 hover:-rotate-12"
                 />
+                {(badge.times ?? 0) > 1 && (
+                  <span
+                    aria-hidden
+                    className="absolute -top-1 -right-2 rounded-full bg-velvet px-2.5 py-1 font-display text-lg leading-none font-bold tabular-nums ring-4 ring-house"
+                  >
+                    {badge.times}×
+                  </span>
+                )}
               </span>
               <h2 className="mt-3 font-display text-xl leading-tight font-bold text-balance">{badge.name}</h2>
               <p className="mt-1 text-sm text-balance text-dim">{badge.how}</p>
-              <p className="mt-1 text-sm">{earnedOn(badge.earned!)}</p>
+              <p className="mt-1 text-sm text-balance">{earnedText(badge)}</p>
             </li>
           ))}
         </ul>
@@ -58,7 +66,14 @@ export function BadgesPage() {
                 <div>
                   <h3 className="font-display text-xl leading-tight font-bold">{badge.name}</h3>
                   <p className="text-sm text-dim">{badge.how}</p>
-                  <p className="mt-0.5 text-sm tabular-nums">{progress(badge)}</p>
+                  {badge.now ? (
+                    <>
+                      <p className="mt-1 text-sm font-semibold tabular-nums">{badge.now.text}</p>
+                      <p className="text-sm text-dim tabular-nums">{badge.standing}</p>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-sm font-semibold tabular-nums">{badge.standing}</p>
+                  )}
                 </div>
               </li>
             ))}
@@ -71,5 +86,7 @@ export function BadgesPage() {
 
 const earnedOn = (when: string) => (when.length === 7 ? monthLabel(when) : longDate(when))
 
-const progress = ({ id, have, need }: Badge) =>
-  id === 'marathon' ? `Your longest is ${have} of ${need} minutes` : `${have} of ${need}`
+function earnedText({ earned, times }: Badge): string {
+  const when = earnedOn(earned!)
+  return times !== null && times > 1 ? `Earned ${times} times, first ${when}` : `Earned ${when}`
+}
