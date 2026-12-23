@@ -5,15 +5,16 @@ import { errorMessage } from '../../api/errors'
 import type { FilmSeen } from '../../api/films'
 import { Avatar } from '../../components/Avatar'
 import { BuddyField } from '../../components/BuddyField'
-import { primaryButton, quietButton } from '../../components/buttons'
+import { primaryButton, quietButton, secondaryButton } from '../../components/buttons'
 import { ErrorText } from '../../components/ErrorText'
 import { Poster } from '../../components/Poster'
-import { buddiesOf, everyone, unnamedOf, type Buddy, type Named, type Outing } from '../../lib/buddies'
+import { buddiesOf, everyone, outingsOf, unnamedOf, type Buddy, type Named, type Outing } from '../../lib/buddies'
 import { longDate } from '../../lib/dates'
 import { describeGuests, guestsOf } from '../../lib/guests'
 import { useLogLinks } from '../../lib/logLinks'
 import { withParams } from '../../lib/params'
 import { plural } from '../../lib/plural'
+import { AddBuddy } from './AddBuddy'
 
 const FANNED = 5
 
@@ -21,17 +22,27 @@ const FANNED = 5
 export function Buddies({ films }: { films: FilmSeen[] }) {
   const buddies = buddiesOf(films)
   const unnamed = unnamedOf(films)
+  const outings = outingsOf(films)
+  const [adding, setAdding] = useState(false)
   const [top, second] = buddies
   const leads = top && top.outings.length > (second?.outings.length ?? 0) && top.outings.length > 1
   return (
     <section>
-      <h1 className="font-display text-4xl leading-none font-bold break-words md:text-[2.75rem]">
-        {leads
-          ? `${top.name} is your theater buddy`
-          : top
-            ? plural(buddies.length, 'theater buddy', 'theater buddies')
-            : 'Who do you go with?'}
-      </h1>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <h1 className="min-w-0 font-display text-4xl leading-none font-bold break-words md:text-[2.75rem]">
+          {leads
+            ? `${top.name} is your theater buddy`
+            : top
+              ? plural(buddies.length, 'theater buddy', 'theater buddies')
+              : 'Who do you go with?'}
+        </h1>
+        {outings.length > 0 && (
+          <button type="button" className={secondaryButton} onClick={() => setAdding(true)}>
+            Add a buddy
+          </button>
+        )}
+      </div>
+      {adding && <AddBuddy outings={outings} onClosed={() => setAdding(false)} />}
       <p className="mt-2 text-dim">
         {leads
           ? `${plural(top.outings.length, 'visit')} together`

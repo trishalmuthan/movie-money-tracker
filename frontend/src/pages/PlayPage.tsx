@@ -49,7 +49,7 @@ function Game({ deal, onAgain }: { deal: () => Round[]; onAgain: () => void }) {
           <li
             key={round.question + round.reveal}
             className={`h-1.5 grow rounded-full transition-colors duration-300 ${
-              guesses[i] === undefined ? (i === at ? 'bg-screen/40' : 'bg-line') : guesses[i] === round.answer ? 'bg-brass' : 'bg-warn'
+              guesses[i] === undefined ? (i === at ? 'bg-screen/40' : 'bg-line') : guesses[i] === round.answer ? 'bg-correct' : 'bg-warn'
             }`}
           />
         ))}
@@ -102,7 +102,7 @@ function Question({ round, guess, last, onGuess, onNext }: QuestionProps) {
                 onClick={() => onGuess(i)}
                 className={`h-full w-full rounded-lg border bg-house-raised p-3 font-semibold sm:p-4 sm:text-lg break-words enabled:cursor-pointer enabled:hover:border-brass/60 enabled:hover:shadow-glow enabled:active:scale-97 ${
                   mark === 'right'
-                    ? 'border-brass bg-brass/15 text-brass shadow-glow'
+                    ? 'border-correct bg-correct/15 text-correct shadow-glow-correct'
                     : mark === 'wrong'
                       ? 'border-warn text-warn'
                       : mark === 'other'
@@ -111,6 +111,8 @@ function Question({ round, guess, last, onGuess, onNext }: QuestionProps) {
                 }`}
               >
                 {film && <Poster url={film.poster_url} className="mx-auto mb-3 w-full max-w-48" />}
+                {mark === 'right' && <span aria-hidden>✓ </span>}
+                {mark === 'wrong' && <span aria-hidden>✕ </span>}
                 {label}
                 {mark === 'right' && <span className="sr-only"> (right answer)</span>}
                 {mark === 'wrong' && <span className="sr-only"> (your guess)</span>}
@@ -123,7 +125,7 @@ function Question({ round, guess, last, onGuess, onNext }: QuestionProps) {
         <p role="status">
           {guessed && (
             <>
-              <strong className={guess === round.answer ? 'text-brass' : 'text-warn'}>
+              <strong className={guess === round.answer ? 'text-correct' : 'text-warn'}>
                 {guess === round.answer ? 'Right!' : 'Not quite.'}
               </strong>{' '}
               {round.reveal}

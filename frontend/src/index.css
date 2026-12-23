@@ -35,12 +35,14 @@
   --color-line: #2e2e34;
   --color-brass: #f3bd4d;
   --color-warn: #ff6b5e;
+  --color-correct: #4cc982;
   --color-chart-cards: #c28c26;
   --color-chart-fees: #4a8fd8;
   --color-chart-tickets: #d14a5f;
 
   --shadow-glow: 0 0 1.5rem -0.15rem color-mix(in oklab, var(--color-brass) 60%, transparent);
   --shadow-glow-soft: 0 0 1.25rem -0.35rem color-mix(in oklab, var(--color-brass) 55%, transparent);
+  --shadow-glow-correct: 0 0 1.5rem -0.15rem color-mix(in oklab, var(--color-correct) 60%, transparent);
   --shadow-glow-warn: 0 0 1.25rem -0.2rem color-mix(in oklab, var(--color-warn) 65%, transparent);
 
   /* Things arrive once, quickly, then hold still. */

@@ -28,6 +28,18 @@ function show(start: FilmSeen[]) {
       change((v) => (String(v.id) === params.id ? (body as { buddies: string[] }).buddies : v.buddies))
       return {}
     },
+    'GET /api/v1/visits/:id': ({ params }) => {
+      const f = films.find((one) => one.log.some((v) => String(v.id) === params.id))!
+      const v = f.log.find((one) => String(one.id) === params.id)!
+      return {
+        id: v.id, date: v.date, chain_id: 1, title: f.title, my_cost: 0, guest_count: v.guest_count, guest_cost: 0,
+        joined_count: v.joined_count, payment_source: 'free', note: null, tmdb_id: null, poster_url: null, buddies: v.buddies,
+      }
+    },
+    'PUT /api/v1/visits/:id': ({ params, body }) => {
+      change((v) => (String(v.id) === params.id ? (body as { buddies: string[] }).buddies : v.buddies))
+      return {}
+    },
     'POST /api/v1/buddies/rename': ({ body }) => {
       const { name, new_name } = body as { name: string; new_name: string }
       change((v) => [...new Set(v.buddies.map((b) => (b === name ? new_name : b)))])
@@ -67,6 +79,26 @@ describe('Buddies', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('heading', { name: 'Sam is your theater buddy' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Name who came' })).not.toBeInTheDocument()
+  })
+
+  it('adds someone to a visit you logged alone, counting them as paying their own way', async () => {
+    const api = show([film('Harbor', visit(2, '2026-03-02', 1, ['Sam'])), film('Moons', visit(1, '2026-01-02', 0, []))])
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Add a buddy' }))
+    const popup = within(await screen.findByRole('dialog', { name: 'Add a buddy' }))
+    expect(await popup.findByRole('button', { name: 'Sam', pressed: true })).toBeInTheDocument()
+    await user.selectOptions(popup.getByLabelText('Which visit did they come to?'), 'Moons, Jan 2, 2026')
+    expect(await popup.findByRole('button', { name: 'Sam', pressed: false })).toBeInTheDocument()
+    await user.click(popup.getByRole('button', { name: 'Save' }))
+    expect(popup.getByText('Add a name first')).toBeInTheDocument()
+    await user.type(popup.getByLabelText('Add a name'), 'Kit')
+    expect(popup.getByText(/adds 1 guest to the visit/)).toBeInTheDocument()
+    await user.click(popup.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('link', { name: /Kit/ })).toBeInTheDocument()
+    expect(api.calls.find((c) => c.method === 'PUT')).toMatchObject({
+      path: '/api/v1/visits/1',
+      body: { title: 'Moons', guest_count: 0, guest_cost: 0, my_cost: 0, joined_count: 1, buddies: ['Kit'] },
+    })
   })
 
   it('skips a visit you would rather not name', async () => {
