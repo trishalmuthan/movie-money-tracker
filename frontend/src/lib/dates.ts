@@ -24,6 +24,12 @@ function localDate(iso: string): Date {
   return new Date(year, month - 1, day)
 }
 
+/** Whole days from one date to another; negative when it's earlier. */
+export function daysBetween(from: string, to: string): number {
+  // Rounded, since a day the clocks change isn't 24 hours.
+  return Math.round((localDate(to).getTime() - localDate(from).getTime()) / 86_400_000)
+}
+
 /** "2026-02-15" → "Feb 15" */
 export function shortDate(iso: string): string {
   return localDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })

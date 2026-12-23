@@ -14,13 +14,24 @@ type FilmFieldProps = {
   onChange: (title: string, film: PickedFilm | null) => void
   error?: string
   autoFocus?: boolean
+  label?: string
+  /** Only a suggestion counts here, so don't offer to save what's typed. */
+  pickOnly?: boolean
 }
 
 const MIN_LETTERS = 2
 const PAUSE_MS = 300
 
 /** The film's title, with suggestions from TMDB. Any title can be saved, picked or not. */
-export function FilmField({ title, film, onChange, error, autoFocus }: FilmFieldProps) {
+export function FilmField({
+  title,
+  film,
+  onChange,
+  error,
+  autoFocus,
+  label = 'Film',
+  pickOnly = false,
+}: FilmFieldProps) {
   const listId = useId()
   const [open, setOpen] = useState(false) // only once you type, never just on focus
   const [active, setActive] = useState(-1)
@@ -69,7 +80,7 @@ export function FilmField({ title, film, onChange, error, autoFocus }: FilmField
       <div className="min-w-0 flex-1">
         <div className="relative">
           <Field
-            label="Film"
+            label={label}
             value={title}
             onChange={(e) => {
               setOpen(true)
@@ -118,7 +129,7 @@ export function FilmField({ title, film, onChange, error, autoFocus }: FilmField
           )}
         </div>
         <p role="status" className="mt-1.5 text-sm text-dim empty:hidden">
-          {searchNote(query, search)}
+          {searchNote(query, search, pickOnly)}
         </p>
         {film && (
           <button
@@ -134,13 +145,18 @@ export function FilmField({ title, film, onChange, error, autoFocus }: FilmField
   )
 }
 
-function searchNote(query: string, search: ReturnType<typeof useFilmSearch>): string | null {
+function searchNote(
+  query: string,
+  search: ReturnType<typeof useFilmSearch>,
+  pickOnly: boolean,
+): string | null {
   if (!query) return null
-  if (search.isError) return "Can't search films right now. You can still save the title you typed."
+  const anyway = pickOnly ? '' : ' You can still save the title you typed.'
+  if (search.isError) return `Can't search films right now.${anyway}`
   if (!search.data) return null
   const { results, unavailable } = search.data
   if (unavailable === 'no_key') return 'Film search is off until you add a TMDB key in Settings.'
-  if (unavailable) return "Can't search films right now. You can still save the title you typed."
-  if (results.length === 0) return 'No matching films. You can still save the title you typed.'
+  if (unavailable) return `Can't search films right now.${anyway}`
+  if (results.length === 0) return `No matching films.${anyway}`
   return `${results.length} matching film${results.length === 1 ? '' : 's'}`
 }

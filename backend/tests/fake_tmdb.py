@@ -17,6 +17,7 @@ class FakeTmdb:
         self.fails_with: int | None = None  # answer everything with this status
         self.fails_after: int | None = None  # answer this many requests, then stop responding
         self.showing = [101, 103, 105]
+        self.coming: list[int] = []
         self.credits: dict[int, dict[str, object]] = {}
         self.careers: dict[int, dict[str, object]] = {}
         self.calls: list[str] = []
@@ -38,6 +39,9 @@ class FakeTmdb:
             return httpx2.Response(200, json={"results": found})
         if path == "/3/movie/now_playing":
             listed = [self._item(i) | {"overview": f"About {i}"} for i in self.showing]
+            return httpx2.Response(200, json={"results": listed})
+        if path == "/3/discover/movie":
+            listed = [self._item(i) for i in self.coming]
             return httpx2.Response(200, json={"results": listed})
         if path.startswith("/3/person/"):
             career = self.careers.get(int(path.split("/")[3]))

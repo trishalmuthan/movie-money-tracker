@@ -5,6 +5,7 @@ import { primaryButton } from '../../components/buttons'
 import { SidePanel } from '../../components/Overlay'
 import { Poster } from '../../components/Poster'
 import { ScrollRow } from '../../components/ScrollRow'
+import { WantButton } from '../../components/WantButton'
 import { longDate } from '../../lib/dates'
 import { useLogLinks } from '../../lib/logLinks'
 import { withParams } from '../../lib/params'
@@ -76,14 +77,17 @@ function About({ film }: { film: Showing }) {
       </p>
       {film.release_date && <p className="mt-1.5 text-dim">Released {longDate(film.release_date)}</p>}
       <p className="mt-4">{film.overview || 'TMDB has no description yet.'}</p>
-      <Link
-        to={links.pick(film.tmdb_id)}
-        replace
-        preventScrollReset
-        className={`mt-6 inline-block ${primaryButton}`}
-      >
-        I saw this
-      </Link>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Link
+          to={links.pick(film.tmdb_id)}
+          replace
+          preventScrollReset
+          className={`inline-block ${primaryButton}`}
+        >
+          I saw this
+        </Link>
+        <WantButton tmdbId={film.tmdb_id} title={film.title} />
+      </div>
     </div>
   )
 }

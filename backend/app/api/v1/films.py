@@ -150,6 +150,7 @@ def in_theaters(
             )
             for showing in showings
             if (film := showing.film).tmdb_id not in seen
+            and (film.release_date is None or film.release_date <= now.date())  # TMDB is early
             and normalize_title(film.title) not in titles
         ],
         unavailable=None,

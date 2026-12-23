@@ -9,6 +9,7 @@ import { ErrorText } from './ErrorText'
 import { SidePanel } from './Overlay'
 import { Portrait } from './Portrait'
 import { Poster } from './Poster'
+import { WantButton } from './WantButton'
 
 const COMPANIONS = 6
 
@@ -130,6 +131,7 @@ function NextFilms({ face }: { face: Face }) {
                 )}
                 {film.role === 'director' && ', directing'}
               </p>
+              <WantButton tmdbId={film.tmdb_id} title={film.title} className="mt-1.5" />
             </div>
           </li>
         ))}
