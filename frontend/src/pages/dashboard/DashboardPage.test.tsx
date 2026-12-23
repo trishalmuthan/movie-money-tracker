@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PlanMonth } from '../../api/breakEven'
 import type { Dashboard } from '../../api/dashboard'
 import { DASHBOARD, EMPTY_DASHBOARD } from '../../test/dashboard'
 import { mockApi } from '../../test/mockApi'
@@ -18,8 +19,8 @@ const ACTIVITY = [
   { ...entry, kind: 'gift_card', id: 1, date: '2025-11-10', description: 'Rialto gift card', amount: 4000, payment_source: null },
 ]
 
-function show(data: Dashboard = DASHBOARD, path = '/') {
-  mockApi({ 'GET /api/v1/films': () => [], 'GET /api/v1/break-even': () => [],
+function show(data: Dashboard = DASHBOARD, path = '/', planMonths: PlanMonth[] = []) {
+  mockApi({ 'GET /api/v1/films': () => [], 'GET /api/v1/break-even': () => planMonths,
  'GET /api/v1/films/in-theaters': () => ({ films: [], unavailable: 'no_key' }),
     'GET /api/v1/budgets/:year': ({ params }) => ({ year: Number(params.year), amount: null, spent: 0, estimate: null }),
     'GET /api/v1/dashboard': () => data, 'GET /api/v1/activity': () => ACTIVITY })
@@ -131,6 +132,22 @@ describe('Months', () => {
     expect(december).toHaveAccessibleName('December 2025: No visits, -$4.00 spent. Refunds -$4.00')
     expect(bars(december)).toEqual([])
     expect(bars(await month(/^November 2025/))).toEqual(['gift_cards', 'subscription'])
+  })
+
+  it('picks out a month on the chart when you choose it under the subscription', async () => {
+    const scrolled = vi.fn()
+    Element.prototype.scrollIntoView = scrolled // jsdom has no layout, so no scrolling either
+    show(DASHBOARD, '/', [{
+      month: '2026-01', chain_id: 1, chain_name: 'Rialto', fee: 1000, ticket_price: 1500, movies: 1, worth: 1500, more_needed: 0, ongoing: false,
+    }])
+    const user = userEvent.setup()
+    const column = await month(/^January 2026: /)
+    expect(column).toHaveAttribute('aria-pressed', 'false')
+    await user.click(await month(/^January 2026, Rialto/))
+    expect(column).toHaveAttribute('aria-pressed', 'true')
+    expect(await month(/^January 2026, Rialto/)).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { name: 'January 2026' })).toBeInTheDocument()
+    expect(scrolled.mock.contexts).toEqual([column])
   })
 
   it("opens on the latest month with a movie and shows what's in the one you pick", async () => {

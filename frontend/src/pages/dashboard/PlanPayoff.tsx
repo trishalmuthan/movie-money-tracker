@@ -7,8 +7,15 @@ import { plural } from '../../lib/plural'
 
 const paidOff = (month: PlanMonth) => month.more_needed === 0
 
+type PlanPayoffProps = {
+  year: number | null
+  /** The month picked on the chart further down, and how to pick another. */
+  picked: string | undefined
+  onPick: (month: string) => void
+}
+
 /** Whether the subscription is worth its price: this month as tickets, and how past months went. */
-export function PlanPayoff({ year }: { year: number | null }) {
+export function PlanPayoff({ year, picked, onPick }: PlanPayoffProps) {
   const headingId = useId()
   const { data } = useBreakEven()
   const months = (data ?? []).filter((m) => year === null || m.month.startsWith(String(year)))
@@ -29,7 +36,12 @@ export function PlanPayoff({ year }: { year: number | null }) {
           {ongoing.length > 0 && <p className="mb-2 text-sm text-dim">Paid off in {record} before this</p>}
           <ul className="flex flex-wrap gap-1">
             {past.map((month) => (
-              <PastMonth key={`${month.month}-${month.chain_id}`} month={month} />
+              <PastMonth
+                key={`${month.month}-${month.chain_id}`}
+                month={month}
+                pressed={month.month === picked}
+                onPick={() => onPick(month.month)}
+              />
             ))}
           </ul>
         </div>
@@ -60,23 +72,28 @@ function ThisMonth({ month }: { month: PlanMonth }) {
   )
 }
 
-function PastMonth({ month }: { month: PlanMonth }) {
+type PastMonthProps = { month: PlanMonth; pressed: boolean; onPick: () => void }
+
+function PastMonth({ month, pressed, onPick }: PastMonthProps) {
   const name = monthLabel(month.month)
   const label = `${name}, ${month.chain_name}: ${plural(month.movies, 'visit')}, ${
     paidOff(month) ? 'paid off' : `${month.more_needed} short`
   }`
   return (
-    <li
-      title={label}
-      className={`grid h-10 w-9 place-content-center rounded-sm border text-center leading-none ${
-        paidOff(month) ? 'border-brass/60 bg-brass/20 text-screen' : 'border-dashed border-line text-dim'
-      }`}
-    >
-      <span className="sr-only">{label}</span>
-      <span aria-hidden className="text-[0.6875rem]">{name.slice(0, 3)}</span>
-      <span aria-hidden className="mt-0.5 font-display text-base leading-none font-bold">
-        {month.movies}
-      </span>
+    <li>
+      <button
+        type="button"
+        title={label}
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={onPick}
+        className={`grid h-10 w-9 cursor-pointer place-content-center rounded-sm border text-center leading-none hover:scale-110 hover:text-screen hover:shadow-glow aria-pressed:border-solid aria-pressed:border-brass aria-pressed:text-screen aria-pressed:shadow-glow-soft ${
+          paidOff(month) ? 'border-brass/60 bg-brass/20 text-screen' : 'border-dashed border-line text-dim'
+        }`}
+      >
+        <span className="text-[0.6875rem]">{name.slice(0, 3)}</span>
+        <span className="mt-0.5 font-display text-base leading-none font-bold">{month.movies}</span>
+      </button>
     </li>
   )
 }

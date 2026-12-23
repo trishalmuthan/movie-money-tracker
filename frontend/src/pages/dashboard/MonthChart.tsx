@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useActivity } from '../../api/activity'
 import type { YearFigures } from '../../api/dashboard'
@@ -21,11 +21,28 @@ const scrollToEnd = (element: HTMLElement | null) => {
   if (element) element.scrollLeft = element.scrollWidth
 }
 
+const columnId = (month: string) => `month-${month}`
+
+/** Bring a month's column into view, from elsewhere on the page. */
+export function showMonth(month: string) {
+  const column = document.getElementById(columnId(month))
+  const moves =
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: no-preference)').matches
+  column?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: moves ? 'smooth' : 'auto' })
+  column?.focus({ preventScroll: true })
+}
+
+type MonthChartProps = {
+  months: Month[]
+  movies: number
+  picked: string | undefined
+  onPick: (month: string) => void
+}
+
 /** A column per month: a poster for each movie above the line, what the month cost below it. */
-export function MonthChart({ months, movies }: { months: Month[]; movies: number }) {
+export function MonthChart({ months, movies, picked, onPick }: MonthChartProps) {
   const headingId = useId()
   const activity = useActivity({})
-  const [picked, setPicked] = useState<string>()
 
   const entries = activity.data ?? []
   const inMonth = (month: string) => entries.filter((e) => e.date.startsWith(month))
@@ -69,7 +86,7 @@ export function MonthChart({ months, movies }: { months: Month[]; movies: number
               biggest={biggest}
               pressed={month === chosen}
               crowded={crowded}
-              onPick={() => setPicked(month.month)}
+              onPick={() => onPick(month.month)}
             />
           ))}
         </div>
@@ -97,11 +114,12 @@ function MonthColumn({ month, delay, visits, biggest, pressed, crowded, onPick }
   return (
     <button
       type="button"
+      id={columnId(month.month)}
       aria-pressed={pressed}
       aria-label={split ? `${summary}. ${split}` : summary}
       title={split || undefined}
       onClick={onPick}
-      className="group grid min-w-0 cursor-pointer transition-colors grid-rows-[var(--stack)_auto_6rem] rounded-md pt-2 hover:bg-house-raised/60 aria-pressed:bg-house-raised"
+      className="group grid min-w-0 cursor-pointer transition-[background-color,box-shadow] duration-300 grid-rows-[var(--stack)_auto_6rem] rounded-md pt-2 hover:bg-house-raised/60 aria-pressed:bg-house-raised aria-pressed:inset-ring aria-pressed:inset-ring-brass/70"
     >
       <span className="flex flex-col items-center justify-end">
         {visits.toReversed().map((visit, index) => (
