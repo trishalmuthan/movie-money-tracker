@@ -1,5 +1,6 @@
 import { useFilms } from '../api/films'
 import { buddiesOf, everyone, sameName, type Named } from '../lib/buddies'
+import { secondaryButton } from './buttons'
 import { Field } from './Field'
 
 const OFFERED = 8
@@ -44,18 +45,25 @@ export function BuddyField({ value, onChange }: BuddyFieldProps) {
           ))}
         </div>
       )}
-      <Field
-        label="Add a name"
-        value={typed}
-        maxLength={60}
-        autoComplete="off"
-        onChange={(e) => onChange({ picked, typed: e.target.value })}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' || !typed.trim() || e.nativeEvent.isComposing) return
-          e.preventDefault() // add them; don't submit the form
-          addTyped()
-        }}
-      />
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 grow">
+          <Field
+            label="Add a name"
+            value={typed}
+            maxLength={200}
+            autoComplete="off"
+            onChange={(e) => onChange({ picked, typed: e.target.value })}
+            onKeyDown={(e) => {
+              if ((e.key !== 'Enter' && e.key !== ',') || !typed.trim() || e.nativeEvent.isComposing) return
+              e.preventDefault() // add them; don't submit the form
+              addTyped()
+            }}
+          />
+        </div>
+        <button type="button" disabled={!typed.trim()} onClick={addTyped} className={`mb-1 shrink-0 ${secondaryButton}`}>
+          Add
+        </button>
+      </div>
     </fieldset>
   )
 }

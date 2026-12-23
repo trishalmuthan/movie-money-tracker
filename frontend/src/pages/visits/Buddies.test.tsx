@@ -49,7 +49,11 @@ describe('Buddies', () => {
     expect(screen.getByRole('heading', { name: 'Who came to Harbor?' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByText('Add a name, or skip this visit')).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Add a name'), 'Sam{Enter}Alex')
+    await user.type(screen.getByLabelText('Add a name'), 'Sam')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByText('1 of 2 guests named')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Add a name'), 'Alex')
+    expect(screen.getByText('2 of 2 guests named')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save' })) // Alex counts while still being typed
     expect(await screen.findByRole('heading', { name: 'Who came to Moons?' })).toBeInTheDocument()
     expect(api.calls).toContainEqual({

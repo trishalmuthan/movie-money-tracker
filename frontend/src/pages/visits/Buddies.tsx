@@ -131,6 +131,11 @@ function Question({ outing: { film, visit }, onSkip }: { outing: Outing; onSkip:
           {longDate(visit.date)}, with {describeGuests(visit)}
         </p>
         <BuddyField value={named} onChange={setNamed} />
+        {guestsOf(visit) > 1 && !tooMany && (
+          <p role="status" className="mt-2 text-sm text-dim">
+            {names.length} of {guestsOf(visit)} guests named
+          </p>
+        )}
         {asked && names.length === 0 && (
           <ErrorText className="mt-3">Add a name, or skip this visit</ErrorText>
         )}
