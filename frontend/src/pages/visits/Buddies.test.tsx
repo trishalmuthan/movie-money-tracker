@@ -87,6 +87,7 @@ describe('Buddies', () => {
     await user.clear(panel.getByLabelText('Name'))
     await user.type(panel.getByLabelText('Name'), 'Sam')
     await user.click(panel.getByRole('button', { name: 'Combine' }))
-    expect(await screen.findByText('3 visits together')).toBeInTheDocument()
+    const combined = within(await screen.findByRole('dialog', { name: 'Sam' }))
+    expect(await combined.findByText('3 visits together')).toBeInTheDocument()
   })
 })
