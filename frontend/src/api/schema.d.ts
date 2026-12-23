@@ -131,6 +131,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visits/{visit_id}/buddies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tag Buddies
+         * @description Say who came, and change nothing else.
+         */
+        put: operations["tag_buddies_api_v1_visits__visit_id__buddies_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/credits": {
         parameters: {
             query?: never;
@@ -657,6 +677,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/buddies/rename": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rename Buddy
+         * @description Rename someone on every visit. A name someone else has merges the two.
+         */
+        post: operations["rename_buddy_api_v1_buddies_rename_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -713,6 +753,11 @@ export interface components {
             keeps: number;
             /** Problem */
             problem: string | null;
+        };
+        /** BuddiesIn */
+        BuddiesIn: {
+            /** Buddies */
+            buddies: string[];
         };
         /** BudgetIn */
         BudgetIn: {
@@ -1395,6 +1440,13 @@ export interface components {
         };
         /** @enum {string} */
         Reason: "no_key" | "bad_key" | "rate_limited" | "unreachable";
+        /** RenameIn */
+        RenameIn: {
+            /** Name */
+            name: string;
+            /** New Name */
+            new_name: string;
+        };
         /** @enum {string} */
         Role: "actor" | "director";
         /** ShowingOut */
@@ -1487,6 +1539,8 @@ export interface components {
             note?: string | null;
             /** Tmdb Id */
             tmdb_id?: number | null;
+            /** Buddies */
+            buddies?: string[] | null;
         };
         /** VisitOut */
         VisitOut: {
@@ -1526,6 +1580,8 @@ export interface components {
             tmdb_id?: number | null;
             /** Id */
             id: number;
+            /** Buddies */
+            buddies: string[];
             /** Poster Url */
             poster_url: string | null;
         };
@@ -1550,6 +1606,8 @@ export interface components {
             payment_source: string;
             /** Note */
             note: string | null;
+            /** Buddies */
+            buddies: string[];
         };
         /** YearFigures */
         YearFigures: {
@@ -2029,6 +2087,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tag_buddies_api_v1_visits__visit_id__buddies_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuddiesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3175,6 +3268,37 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_buddy_api_v1_buddies_rename_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

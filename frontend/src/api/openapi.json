@@ -613,6 +613,59 @@
         }
       }
     },
+    "/api/v1/visits/{visit_id}/buddies": {
+      "put": {
+        "tags": [
+          "visits"
+        ],
+        "summary": "Tag Buddies",
+        "description": "Say who came, and change nothing else.",
+        "operationId": "tag_buddies_api_v1_visits__visit_id__buddies_put",
+        "parameters": [
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Visit Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuddiesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/credits": {
       "get": {
         "tags": [
@@ -2113,6 +2166,41 @@
           }
         }
       }
+    },
+    "/api/v1/buddies/rename": {
+      "post": {
+        "tags": [
+          "visits"
+        ],
+        "summary": "Rename Buddy",
+        "description": "Rename someone on every visit. A name someone else has merges the two.",
+        "operationId": "rename_buddy_api_v1_buddies_rename_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2279,6 +2367,24 @@
           "problem"
         ],
         "title": "BackupOut"
+      },
+      "BuddiesIn": {
+        "properties": {
+          "buddies": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Buddies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "buddies"
+        ],
+        "title": "BuddiesIn"
       },
       "BudgetIn": {
         "properties": {
@@ -4387,6 +4493,28 @@
           "unreachable"
         ]
       },
+      "RenameIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "new_name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "New Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "new_name"
+        ],
+        "title": "RenameIn"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -4621,6 +4749,22 @@
               }
             ],
             "title": "Tmdb Id"
+          },
+          "buddies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "minLength": 1
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buddies"
           }
         },
         "type": "object",
@@ -4703,6 +4847,13 @@
             "type": "integer",
             "title": "Id"
           },
+          "buddies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Buddies"
+          },
           "poster_url": {
             "anyOf": [
               {
@@ -4722,6 +4873,7 @@
           "title",
           "payment_source",
           "id",
+          "buddies",
           "poster_url"
         ],
         "title": "VisitOut"
@@ -4767,6 +4919,13 @@
               }
             ],
             "title": "Note"
+          },
+          "buddies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Buddies"
           }
         },
         "type": "object",
@@ -4778,7 +4937,8 @@
           "joined_count",
           "amount",
           "payment_source",
-          "note"
+          "note",
+          "buddies"
         ],
         "title": "VisitSeen"
       },

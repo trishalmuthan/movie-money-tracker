@@ -9,7 +9,7 @@ import { mockApi } from '../../test/mockApi'
 import { renderRoutes } from '../../test/renderRoutes'
 import { VisitsPage } from './VisitsPage'
 
-const visit = { chain_id: 1, guest_count: 0, joined_count: 0, amount: 0, payment_source: 'free', note: null }
+const visit = { chain_id: 1, guest_count: 0, joined_count: 0, amount: 0, payment_source: 'free', note: null, buddies: [] }
 const HARBOR = {
   tmdb_id: 101,
   title: 'Night Harbor',
@@ -23,7 +23,7 @@ const HARBOR = {
   last_seen: '2026-04-02',
   log: [
     { ...visit, id: 7, date: '2026-04-02', guest_count: 3, amount: 2600, payment_source: 'bank' },
-    { ...visit, id: 4, date: '2026-03-10', note: 'Matinee' },
+    { ...visit, id: 4, date: '2026-03-10', note: 'Matinee', buddies: [] },
   ],
 }
 const MOONS = {

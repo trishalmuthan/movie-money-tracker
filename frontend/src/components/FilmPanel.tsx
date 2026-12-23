@@ -9,6 +9,7 @@ import { formatCents } from '../lib/money'
 import { withParams } from '../lib/params'
 import { byFilms, facesOf } from '../lib/people'
 import { plural } from '../lib/plural'
+import { Avatar } from './Avatar'
 import { quietButton, secondaryButton } from './buttons'
 import { DeleteButton } from './DeleteButton'
 import { ErrorText } from './ErrorText'
@@ -62,6 +63,7 @@ const PAID_WITH: Record<string, string> = {
 function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelProps) {
   const chains = useChains()
   const links = useLogLinks()
+  const [params] = useSearchParams()
   const cost = film.my_cost === 0 ? 'free for you' : `cost you ${formatCents(film.my_cost)}`
 
   function describe(visit: FilmSeen['log'][number]) {
@@ -118,6 +120,22 @@ function FilmDetails({ film, visitId, onVisit }: { film: FilmSeen } & OpenPanelP
                 <span className="tabular-nums">{formatCents(visit.amount)}</span>
               </p>
               <p className="text-sm text-dim">{describe(visit)}</p>
+              {visit.buddies.length > 0 && (
+                <ul aria-label="Who came" className="my-2 flex flex-wrap gap-1.5">
+                  {visit.buddies.map((name) => (
+                    <li key={name} className="max-w-full">
+                      <Link
+                        to={withParams(params, { film: null, buddy: name })}
+                        preventScrollReset
+                        className="flex items-center gap-1.5 rounded-full bg-house py-0.5 pr-3 pl-0.5 text-sm hover:text-brass hover:shadow-glow-soft"
+                      >
+                        <Avatar name={name} className="size-6 text-[0.625rem]" />
+                        <span className="truncate">{name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {visit.note && <p className="mt-1 text-sm">{visit.note}</p>}
               <div className="mt-1 -ml-2 flex flex-wrap gap-1">
                 <Link

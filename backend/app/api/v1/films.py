@@ -39,6 +39,7 @@ class VisitSeen(BaseModel):
     amount: int  # every ticket I paid for that day
     payment_source: str
     note: str | None
+    buddies: list[str]  # who came, if you said
 
 
 class FilmSeen(BaseModel):
@@ -105,6 +106,7 @@ def list_films(session: SessionDep, today: TodayDep) -> list[FilmSeen]:
                 amount=visit.my_cost + visit.guest_cost,
                 payment_source=visit.payment_source.value,
                 note=visit.note,
+                buddies=[buddy.name for buddy in visit.buddies],
             )
         )
         entry.my_cost += alloc.effective_cost(

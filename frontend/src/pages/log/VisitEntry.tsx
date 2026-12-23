@@ -10,11 +10,13 @@ import {
   type Visit,
   type VisitInput,
 } from '../../api/visits'
+import { BuddyField } from '../../components/BuddyField'
 import { Field } from '../../components/Field'
 import { FilmField, type PickedFilm } from '../../components/FilmField'
 import { LoadMessage, NeedsChainMessage } from '../../components/LoadProblem'
 import { RadioGroup } from '../../components/RadioGroup'
 import { SelectField } from '../../components/SelectField'
+import { everyone, type Named } from '../../lib/buddies'
 import { todayIso } from '../../lib/dates'
 import { centsToField, tryCents } from '../../lib/money'
 import { PAID_FROM } from '../../lib/payment'
@@ -103,7 +105,12 @@ function VisitForm({
   const [myCost, setMyCost] = useState(centsToField(visit?.my_cost ?? 0))
   const [guests, setGuests] = useState(String(visit?.guest_count ?? 0))
   const [guestCost, setGuestCost] = useState(centsToField(visit?.guest_cost ?? 0))
-  const [joined, setJoined] = useState(String(visit?.joined_count ?? 0))
+  const [named, setNamed] = useState<Named>({ picked: visit?.buddies ?? [], typed: '' })
+  const buddies = everyone(named)
+  // Naming someone counts them, as paying their own way until you say otherwise.
+  const [typedJoined, setJoined] = useState<string>()
+  const unpaid = buddies.length - (Number(guests) || 0)
+  const joined = typedJoined ?? String(Math.max(visit?.joined_count ?? 0, unpaid))
   const [note, setNote] = useState(visit?.note ?? '')
   // The payment source follows the costs (free at $0, otherwise bank) until you pick one.
   const [chosenSource, setChosenSource] = useState<PaymentSource | undefined>(
@@ -127,6 +134,9 @@ function VisitForm({
     else if ((guestCents ?? 0) > 0 && guestCount === 0) next.guests = 'Enter how many guests'
     const joinedCount = Number(joined)
     if (!Number.isInteger(joinedCount) || joinedCount < 0) next.joined = 'Enter a whole number'
+    else if (buddies.length > guestCount + joinedCount) {
+      next.joined = `You named ${buddies.length} people, so count them all`
+    }
     if (my !== undefined && guestCents !== undefined) {
       const cost = my + guestCents
       if (source === 'free' && cost > 0) next.payment = "A visit that cost something can't be free"
@@ -146,6 +156,7 @@ function VisitForm({
         payment_source: source,
         note: note.trim() || null,
         tmdb_id: film?.tmdb_id ?? null,
+        buddies,
       },
     }
   }
@@ -228,6 +239,7 @@ function VisitForm({
           inputMode="numeric"
         />
       </div>
+      <BuddyField value={named} onChange={setNamed} />
       <RadioGroup
         label="Paid with"
         value={source}
