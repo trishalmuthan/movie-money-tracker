@@ -30,7 +30,7 @@ export function InTheaters() {
       {/* A row that scrolls cuts off whatever leaves it, so its padding leaves room for the glow. */}
       <ul
         aria-label="In theaters now"
-        className="-mx-4 -mt-5 -mb-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-8 pb-7 [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin] md:-mx-7 md:scroll-px-7 md:px-7"
+        className="-mx-4 -mt-5 mb-7 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-8 pb-6 [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin] md:-mx-7 md:scroll-px-7 md:px-7"
       >
         {data.films.map((film, i) => (
           <li key={film.tmdb_id} className="relative w-26 shrink-0 snap-start hover:z-1 md:w-32">

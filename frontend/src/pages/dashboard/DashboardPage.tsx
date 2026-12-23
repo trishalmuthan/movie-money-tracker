@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { useBadges } from '../../api/badges'
 import { useDashboard, type Dashboard, type Figures, type YearFigures } from '../../api/dashboard'
@@ -16,7 +16,7 @@ import { plural } from '../../lib/plural'
 import { outgoing, spendingParts } from '../../lib/spending'
 import { BudgetCard } from './BudgetCard'
 import { InTheaters } from './InTheaters'
-import { MonthChart } from './MonthChart'
+import { MonthChart, showMonth } from './MonthChart'
 import { PlanPayoff } from './PlanPayoff'
 
 const TITLE = 'Dashboard'
@@ -91,6 +91,7 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
   const months = allTime ? data.years.toReversed().flatMap((y) => y.months) : year.months
   const before = allTime ? undefined : data.years.find((y) => y.year === year.year - 1)
   const ongoing = !allTime && isCurrentYear(year.year)
+  const [picked, setPicked] = useState<string>()
   const picker = (
     <RadioGroup
       label="Show"
@@ -119,7 +120,14 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
       </div>
       {/* Either card may have nothing to say, and then the other takes the whole row. */}
       <div className="mt-8 flex flex-col gap-4 *:grow md:flex-row md:*:basis-0">
-        <PlanPayoff year={allTime ? null : year.year} />
+        <PlanPayoff
+          year={allTime ? null : year.year}
+          picked={picked}
+          onPick={(month) => {
+            setPicked(month)
+            showMonth(month)
+          }}
+        />
         {!allTime && <BudgetCard key={year.year} year={year.year} />}
       </div>
       {ongoing && <InTheaters />}
@@ -127,7 +135,13 @@ function Overview({ data, period, onPeriod }: OverviewProps) {
         {!allTime && figures.movies >= ENOUGH_FOR_A_RECAP && <RecapLink year={year.year} />}
         <BadgesLink />
       </div>
-      <MonthChart key={allTime ? ALL : year.year} months={months} movies={figures.movies} />
+      <MonthChart
+        key={allTime ? ALL : year.year}
+        months={months}
+        movies={figures.movies}
+        picked={picked}
+        onPick={setPicked}
+      />
       <Comparisons figures={figures} before={before} />
     </>
   )

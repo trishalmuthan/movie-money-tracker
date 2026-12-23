@@ -22,7 +22,7 @@ const PHM = {
   tmdb_id: null,
   poster_url: null,
 }
-// Your latest visit, free and alone, so there's nothing to fill in from it.
+// Your latest visit.
 const SOLO = {
   ...PHM, id: 8, date: '2026-03-01', title: 'Night Harbor', my_cost: 0, guest_count: 0, guest_cost: 0,
   payment_source: 'free', tmdb_id: 101, poster_url: '/api/v1/films/posters/101',
@@ -66,34 +66,16 @@ describe('Log a visit', () => {
     expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked()
   })
 
-  it('fills in guests, prices and payment from your last visit, and says so', async () => {
-    const api = visitsApi({ visits: [PHM] })
-    renderLog('log=movie')
-    const user = userEvent.setup()
-    expect(
-      await screen.findByText('Filled in from Project Hail Mary on Feb 15: 3 guests, $26.00.'),
-    ).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Film'), 'Send Help')
-    await user.click(screen.getByRole('button', { name: 'Save visit' }))
-    await closedAfterSaving('Saved Send Help')
-    expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({
-      date: '2026-10-15', chain_id: 2, my_cost: 650, guest_count: 3, guest_cost: 1950,
-      payment_source: 'gift_card', tmdb_id: null, note: null,
-    })
-  })
-
-  it('clears what it filled in, leaving the rest', async () => {
+  it('starts blank whatever your last visit was, apart from the chain', async () => {
     visitsApi({ visits: [PHM] })
-    renderLog('log=movie')
-    const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Film'), 'Send Help')
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(screen.queryByText(/Filled in from/)).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Film')).toHaveValue('Send Help')
+    renderLog('log=movie&again=7')
+    expect(await screen.findByLabelText('Film')).toHaveValue('Project Hail Mary')
+    expect(screen.getByLabelText('Chain')).toHaveValue('2')
     expect(screen.getByLabelText('My ticket')).toHaveValue('0.00')
     expect(screen.getByLabelText('Guests I paid for')).toHaveValue(0)
     expect(screen.getByLabelText('Guest tickets')).toHaveValue('0.00')
     expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked()
+    expect(screen.queryByText(/Filled in from/)).not.toBeInTheDocument()
   })
 
   it('logs another visit to a film, starting from its details', async () => {

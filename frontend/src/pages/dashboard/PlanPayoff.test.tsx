@@ -19,7 +19,7 @@ const MONTHS = [month('2026-12', 1, 2, true), month('2026-11', 4, 0), month('202
 
 function show(year: number | null, months = MONTHS) {
   mockApi({ 'GET /api/v1/films': () => [], 'GET /api/v1/break-even': () => months })
-  renderRoutes([{ path: '/', element: <PlanPayoff year={year} /> }], '/')
+  renderRoutes([{ path: '/', element: <PlanPayoff year={year} picked={undefined} onPick={() => {}} /> }], '/')
 }
 
 afterEach(() => {
@@ -33,7 +33,7 @@ describe('PlanPayoff', () => {
     expect(await screen.findByText('2 more visits and Rialto pays for itself this month')).toBeInTheDocument()
     expect(screen.getByText('1 visit, worth $13.00 against the $29.99 fee')).toBeInTheDocument()
     expect(screen.getByText('Paid off in 1 of 2 months before this')).toBeInTheDocument()
-    const past = within(screen.getByRole('list')).getAllByRole('listitem')
+    const past = within(screen.getByRole('list')).getAllByRole('button')
     expect(past.map((item) => item.title)).toEqual([
       'October 2026, Rialto: 1 visit, 2 short',
       'November 2026, Rialto: 4 visits, paid off',
@@ -60,7 +60,7 @@ describe('Celebrations', () => {
   it('celebrates the visit that pays it off, once, and never on opening the app', async () => {
     let now = month('2026-12', 3, 0, true)
     mockApi({ 'GET /api/v1/films': () => [], 'GET /api/v1/break-even': () => [now] })
-    renderRoutes([{ path: '/', element: <><Celebrations /><PlanPayoff year={null} /><Refetch /></> }], '/')
+    renderRoutes([{ path: '/', element: <><Celebrations /><PlanPayoff year={null} picked={undefined} onPick={() => {}} /><Refetch /></> }], '/')
     const user = userEvent.setup()
     await screen.findByText('Rialto has paid for itself this month')
     expect(confetti).not.toHaveBeenCalled()
