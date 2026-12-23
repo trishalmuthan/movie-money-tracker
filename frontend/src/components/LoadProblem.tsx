@@ -18,7 +18,7 @@ export function NeedsChainMessage({ what }: { what: string }) {
   return (
     <>
       <p className="mb-4 text-dim">{what} belong to a theater chain, and there aren't any yet.</p>
-      <Link to="/settings" className="text-brass underline underline-offset-4">
+      <Link to="/settings" className="text-link">
         Add a chain in Settings
       </Link>
     </>
@@ -30,7 +30,7 @@ export function LoadProblem({ title, what, error }: { title: string; what: strin
   return (
     <Page title={title}>
       <LoadMessage what={what} error={error} />
-      <Link to="/" className="mt-4 inline-block text-brass underline underline-offset-4">
+      <Link to="/" className="mt-4 inline-block text-link">
         Go to the dashboard
       </Link>
     </Page>

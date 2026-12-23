@@ -34,15 +34,15 @@ afterEach(() => vi.unstubAllGlobals())
 describe('Settings → backups', () => {
   it('says when the last copy was and where copies are', async () => {
     show()
-    expect(await screen.findByText('Last copy: Feb 15, 2026. 3 copies in:')).toBeInTheDocument()
-    expect(screen.getByText(HOME)).toBeInTheDocument()
+    expect(await screen.findByText('Backed up Feb 15, 2026')).toBeInTheDocument()
+    expect(screen.getByText('3 daily backups in data › backups')).toHaveAttribute('title', HOME)
     expect(screen.getByRole('link', { name: 'Download as spreadsheets' })).toHaveAttribute('href', '/api/v1/export')
   })
 
   it('backs up now', async () => {
     show()
     await userEvent.click(await screen.findByRole('button', { name: 'Back up now' }))
-    expect(await screen.findByText('Last copy: today. 4 copies in:')).toBeInTheDocument()
+    expect(await screen.findByText('Backed up today')).toBeInTheDocument()
   })
 
   it('shows why the last backup failed', async () => {
@@ -55,7 +55,7 @@ describe('Settings → backups', () => {
     const use = await screen.findByRole('button', { name: 'Use OneDrive' })
     expect(api.calls.some((c) => c.method === 'PUT')).toBe(false)
     await userEvent.click(use)
-    expect(await screen.findByText(ONEDRIVE)).toBeInTheDocument()
+    expect(await screen.findByTitle(ONEDRIVE)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Use OneDrive' })).not.toBeInTheDocument()
   })
 
@@ -71,6 +71,6 @@ describe('Settings → backups', () => {
     await user.clear(field)
     await user.type(field, 'D:\\Backups')
     await user.click(screen.getByRole('button', { name: 'Use this folder' }))
-    expect(await screen.findByText('D:\\Backups')).toBeInTheDocument()
+    expect(await screen.findByTitle('D:\\Backups')).toBeInTheDocument()
   })
 })

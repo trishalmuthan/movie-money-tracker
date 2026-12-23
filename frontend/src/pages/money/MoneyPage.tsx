@@ -133,7 +133,7 @@ function Spending({ entries }: { entries: ActivityEntry[] }) {
           Showing {only.join(', ')} only.{' '}
           <Link
             to={withParams(params, { month: null, chain: null, type: null })}
-            className="text-brass underline underline-offset-4"
+            className="text-link"
           >
             Show everything
           </Link>
@@ -179,7 +179,7 @@ function Totals({ totals, type, onType }: TotalsProps) {
         return (
           <label
             key={tile.label}
-            className="cursor-pointer rounded-lg border border-transparent bg-house-raised px-4 py-3 transition-colors hover:border-line has-checked:border-brass has-focus-visible:outline-2 has-focus-visible:outline-brass max-sm:first-of-type:col-span-2"
+            className="cursor-pointer rounded-lg border border-transparent bg-house-raised px-4 py-3 hover:border-brass/50 hover:shadow-glow-soft has-checked:border-brass has-checked:shadow-glow-soft has-focus-visible:outline-2 has-focus-visible:outline-brass max-sm:first-of-type:col-span-2"
           >
             <input
               type="radio"

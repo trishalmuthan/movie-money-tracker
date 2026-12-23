@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { FilmSeen } from '../../api/films'
 import { Poster } from '../../components/Poster'
@@ -10,10 +9,10 @@ import { plural } from '../../lib/plural'
 
 type Seen = { id: number; title: string; poster: string | null }
 
-type VisitCalendarProps = { films: FilmSeen[]; viewPicker: ReactNode }
+type VisitCalendarProps = { films: FilmSeen[] }
 
 /** A year at a glance, with a poster on every day you went. */
-export function VisitCalendar({ films, viewPicker }: VisitCalendarProps) {
+export function VisitCalendar({ films }: VisitCalendarProps) {
   const [params, setParams] = useSearchParams()
   const byDay = new Map<string, Seen[]>()
   for (const film of films) {
@@ -48,7 +47,6 @@ export function VisitCalendar({ films, viewPicker }: VisitCalendarProps) {
           options={years.map((value) => ({ value, label: value }))}
           onChange={(value) => setParams((current) => withParams(current, { year: value }))}
         />
-        {viewPicker}
       </div>
       <div key={year} className="grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {months.map((month, i) => (

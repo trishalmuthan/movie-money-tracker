@@ -1,5 +1,6 @@
 import { useBadges } from '../api/badges'
 import { errorMessage } from '../api/errors'
+import { BackLink } from '../components/BackLink'
 import { Coin } from '../components/Coin'
 import { ErrorText } from '../components/ErrorText'
 import { earnedOf, toCome, type Badge } from '../lib/badges'
@@ -10,7 +11,10 @@ export function BadgesPage() {
   const { badges, error } = useBadges()
   if (error) {
     return (
-      <ErrorText>{errorMessage(error)}</ErrorText>
+      <>
+        <BackLink to="/">Dashboard</BackLink>
+        <ErrorText>{errorMessage(error)}</ErrorText>
+      </>
     )
   }
   if (!badges) return <p className="text-dim">Loading…</p>
@@ -18,6 +22,7 @@ export function BadgesPage() {
   const next = toCome(badges)
   return (
     <>
+      <BackLink to="/">Dashboard</BackLink>
       <h1 className="font-display text-4xl leading-none font-bold md:text-[2.75rem]">
         {next.length === 0 ? `All ${badges.length} badges` : `${earned.length} of ${badges.length} badges`}
       </h1>

@@ -11,6 +11,7 @@ import {
   type MatchGroup,
 } from '../../api/films'
 import { primaryButton, quietButton, secondaryButton } from '../../components/buttons'
+import { BackLink } from '../../components/BackLink'
 import { ErrorText } from '../../components/ErrorText'
 import { Field } from '../../components/Field'
 import { Page } from '../../components/Page'
@@ -40,6 +41,7 @@ export function MatchFilmsPage() {
   return (
     <Page
       title="Match films"
+      back={<BackLink to="/films">Visits</BackLink>}
       intro="Give the visits you've already logged their posters. Your titles and costs stay as they are."
     >
       {match.isError && (
@@ -107,7 +109,7 @@ export function MatchFilmsPage() {
 
 function BackToFilms() {
   return (
-    <Link to="/films" className="text-brass underline underline-offset-4">
+    <Link to="/films" className="text-link">
       Go to Films
     </Link>
   )
@@ -115,7 +117,7 @@ function BackToFilms() {
 
 function ToFilms() {
   return (
-    <Link to="/films" className="text-brass underline underline-offset-4">
+    <Link to="/films" className="text-link">
       See your visits
     </Link>
   )

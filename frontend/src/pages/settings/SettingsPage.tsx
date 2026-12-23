@@ -1,22 +1,28 @@
 import { Page } from '../../components/Page'
-import { SheetSection } from '../import/SheetSection'
+import { SheetRow } from '../import/SheetRow'
 import { BackupSection } from './BackupSection'
 import { ChainsSection } from './ChainsSection'
+import { Section } from './Section'
 import { SubscriptionsSection } from './SubscriptionsSection'
-import { TmdbSection } from './TmdbSection'
+import { TmdbRow } from './TmdbRow'
 
 export function SettingsPage() {
   return (
     <Page title="Settings">
-      {/* On wide screens subscriptions, the longest, get the right column to themselves. */}
-      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_1fr]">
-        <ChainsSection />
-        <div className="lg:col-start-2 lg:row-span-4 lg:row-start-1">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="flex flex-col gap-5">
           <SubscriptionsSection />
+          <ChainsSection />
         </div>
-        <BackupSection />
-        <SheetSection />
-        <TmdbSection />
+        <div className="flex flex-col gap-5">
+          <BackupSection />
+          <Section id="connections-heading" title="Connections">
+            <div className="divide-y divide-line">
+              <SheetRow />
+              <TmdbRow />
+            </div>
+          </Section>
+        </div>
       </div>
     </Page>
   )

@@ -49,3 +49,9 @@ describe('BadgesPage', () => {
     expect(await screen.findByText('New badge: Encore')).toBeInTheDocument()
   })
 })
+
+it('has a way back to the dashboard', async () => {
+  mockApi({})
+  renderRoutes([{ path: '/badges', element: <BadgesPage /> }], '/badges')
+  expect(await screen.findByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/')
+})

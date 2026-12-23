@@ -1,8 +1,10 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../../api/errors'
 import { useFilms, useUnmatched, type FilmSeen } from '../../api/films'
+import { inputLook } from '../../components/buttons'
 import { ErrorText } from '../../components/ErrorText'
+import { SearchIcon } from '../../components/icons'
 import { Page } from '../../components/Page'
 import { Poster } from '../../components/Poster'
 import { RadioGroup } from '../../components/RadioGroup'
@@ -54,7 +56,7 @@ export function VisitsPage() {
       <Page title={TITLE}>
         <p>
           Your trips to the theater will show up here.{' '}
-          <Link to={links.log('movie')} className="text-brass underline underline-offset-4">
+          <Link to={links.log('movie')} className="text-link">
             Log a visit
           </Link>
         </p>
@@ -62,23 +64,29 @@ export function VisitsPage() {
     )
   }
   const { value: view, View } = VIEWS.find((v) => v.value === params.get('view')) ?? VIEWS[0]
-  const viewPicker = (
-    <RadioGroup
-      label="View as"
-      hideLabel
-      value={view}
-      options={VIEWS}
-      onChange={(value) =>
-        setParams((current) =>
-          withParams(current, { view: value === 'wall' ? null : value, year: null }),
-        )
-      }
-    />
+  return (
+    <>
+      <div className="mb-7">
+        <RadioGroup
+          label="View as"
+          hideLabel
+          value={view}
+          options={VIEWS}
+          onChange={(value) =>
+            setParams((current) =>
+              withParams(current, { view: value === 'wall' ? null : value, year: null }),
+            )
+          }
+        />
+      </div>
+      <div key={view} className="animate-view">
+        <View films={films.data} />
+      </div>
+    </>
   )
-  return <View films={films.data} viewPicker={viewPicker} />
 }
 
-function Wall({ films, viewPicker }: { films: FilmSeen[]; viewPicker: ReactNode }) {
+function Wall({ films }: { films: FilmSeen[] }) {
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState('')
   const list = useRef<HTMLUListElement>(null)
@@ -98,14 +106,17 @@ function Wall({ films, viewPicker }: { films: FilmSeen[]; viewPicker: ReactNode 
         <h1 className="mr-auto font-display text-4xl leading-none font-bold md:text-[2.75rem]">
           {plural(films.reduce((total, film) => total + film.visits, 0), 'theater visit')}
         </h1>
-        <input
-          type="search"
-          aria-label="Find a film"
-          placeholder="Find a film"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-md border border-line bg-house-raised px-3 py-2 placeholder:text-dim sm:w-56"
-        />
+        <div className="group relative w-full sm:w-56">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-dim transition-[color,scale] duration-200 group-focus-within:scale-110 group-focus-within:text-brass group-hover:text-brass" />
+          <input
+            type="search"
+            aria-label="Find a film"
+            placeholder="Find a film"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={`w-full pl-9 ${inputLook}`}
+          />
+        </div>
         <RadioGroup
           label="Sort by"
           hideLabel
@@ -113,7 +124,6 @@ function Wall({ films, viewPicker }: { films: FilmSeen[]; viewPicker: ReactNode 
           options={SORTS}
           onChange={(value) => setParams((current) => withParams(current, { sort: value }))}
         />
-        {viewPicker}
       </div>
       <MatchPrompt />
       <FactsStrip
@@ -202,7 +212,7 @@ function MatchPrompt() {
   return (
     <p className="mb-6">
       {data.unmatched} visit{data.unmatched === 1 ? ' has' : 's have'} no film yet.{' '}
-      <Link to="/films/match" className="text-brass underline underline-offset-4">
+      <Link to="/films/match" className="text-link">
         Match films
       </Link>
     </p>

@@ -76,7 +76,7 @@ export function MoneyTable({ rows, chainNames, withYear }: MoneyTableProps) {
         <button
           type="button"
           onClick={column.getToggleSortingHandler()}
-          className={`cursor-pointer px-1 py-1.5 whitespace-nowrap hover:text-screen md:px-2 ${direction ? 'text-screen' : ''}`}
+          className={`rounded-md px-1 py-1.5 whitespace-nowrap hover:bg-screen/8 hover:text-screen md:px-2 ${direction ? 'text-screen' : ''}`}
         >
           {column.columnDef.header as string}
           <span aria-hidden className={`ml-1 inline-block text-xs ${direction ? '' : 'invisible'}`}>
@@ -143,7 +143,7 @@ function EntryLine({ id, entry, date, biggest }: EntryLineProps) {
           to={links.edit(entry)}
           preventScrollReset
           aria-label={`Edit ${entry.description}`}
-          className="decoration-line underline-offset-4 hover:underline"
+          className="underline decoration-transparent underline-offset-4 hover:text-brass hover:decoration-brass/60"
         >
           {entry.description}
         </Link>

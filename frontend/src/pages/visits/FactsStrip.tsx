@@ -37,10 +37,10 @@ export function FactsStrip({ films, genre, onGenre }: FactsStripProps) {
             aria-pressed={name === genre}
             aria-label={`${name}, ${plural(count, 'film')}`}
             onClick={() => onGenre(name === genre ? null : name)}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors ${
+            className={`cursor-pointer rounded-full border px-3 py-1 text-sm hover:shadow-glow-soft active:scale-97 ${
               name === genre
                 ? 'border-brass bg-brass text-house'
-                : 'border-line hover:border-brass'
+                : 'border-line hover:border-brass hover:bg-brass/10'
             }`}
           >
             {name} <span className="tabular-nums opacity-70">{count}</span>

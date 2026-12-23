@@ -8,50 +8,60 @@ import {
   type ChainInput,
 } from '../../api/chains'
 import { ApiError, errorMessage } from '../../api/errors'
-import { primaryButton, quietButton, secondaryButton } from '../../components/buttons'
+import { deleteButton, quietButton, secondaryButton } from '../../components/buttons'
 import { ConfirmDelete } from '../../components/ConfirmDelete'
 import { ErrorText } from '../../components/ErrorText'
 import { Field } from '../../components/Field'
+import { BinIcon, PencilIcon } from '../../components/icons'
 import { centsToField, formatCents, tryCents } from '../../lib/money'
+import { Section } from './Section'
 
-/** The theater chains you go to, and what a ticket costs at each. */
+/** What a ticket costs at each chain you go to, which is what your savings are measured against. */
 export function ChainsSection() {
   const chains = useChains()
   const create = useCreateChain()
+  const [adding, setAdding] = useState(false)
+  const none = chains.data?.length === 0
+  const open = adding || none
 
   return (
-    <section aria-labelledby="chains-heading" className="max-w-2xl">
-      <h2 id="chains-heading" className="font-display text-3xl font-bold">
-        Theater chains
-      </h2>
-      <p className="mt-2 text-dim">
-        The ticket price is what one standard adult ticket costs at that chain. It's used to show
-        how much your subscription saves you.
-      </p>
-
+    <Section
+      id="chains-heading"
+      title="Ticket prices"
+      action={
+        !open && (
+          <button type="button" aria-label="Add a chain" className={secondaryButton} onClick={() => setAdding(true)}>
+            Add
+          </button>
+        )
+      }
+    >
       {chains.isPending ? (
-        <p className="mt-6 text-dim">Loading chains…</p>
+        <p className="text-dim">Loading…</p>
       ) : chains.isError ? (
-        <ErrorText className="mt-6">{errorMessage(chains.error)}</ErrorText>
-      ) : chains.data.length === 0 ? (
-        <p className="mt-6">No chains yet. Add the theater chain you go to below.</p>
+        <ErrorText>{errorMessage(chains.error)}</ErrorText>
+      ) : none ? (
+        <p className="text-dim">No chains yet. Add the one you go to and what a ticket costs there.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-velvet/60 border-y border-velvet/60">
+        <ul className="divide-y divide-line">
           {chains.data.map((chain) => (
             <ChainRow key={chain.id} chain={chain} />
           ))}
         </ul>
       )}
-
-      <div className="mt-6">
-        <h3 className="mb-3 font-semibold">Add a chain</h3>
-        <ChainForm
-          submitLabel="Add chain"
-          resetOnSuccess
-          onSubmit={(input) => create.mutateAsync(input)}
-        />
-      </div>
-    </section>
+      {open && (
+        <div className="mt-4 animate-reveal">
+          <ChainForm
+            submitLabel="Add chain"
+            onSubmit={async (input) => {
+              await create.mutateAsync(input)
+              setAdding(false)
+            }}
+            onCancel={none ? undefined : () => setAdding(false)}
+          />
+        </div>
+      )}
+    </Section>
   )
 }
 
@@ -63,7 +73,7 @@ function ChainRow({ chain }: { chain: Chain }) {
   const remove = useDeleteChain()
 
   return (
-    <li aria-label={chain.name} className="py-2.5">
+    <li aria-label={chain.name} className="py-2">
       {mode === 'edit' ? (
         <ChainForm
           initial={chain}
@@ -75,31 +85,31 @@ function ChainRow({ chain }: { chain: Chain }) {
           onCancel={() => setMode('view')}
         />
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-4">
-            <span className="text-lg">{chain.name}</span>
-            <span className="money text-2xl">{formatCents(chain.standard_ticket_price)}</span>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="mr-auto">{chain.name}</span>
+          <span className="tabular-nums">{formatCents(chain.standard_ticket_price)}</span>
           {mode === 'view' ? (
-            <div className="flex gap-1">
+            <div className="-mr-2.5 flex">
               <button
                 type="button"
                 className={quietButton}
+                title="Edit"
                 aria-label={`Edit ${chain.name}`}
                 onClick={() => setMode('edit')}
               >
-                Edit
+                <PencilIcon />
               </button>
               <button
                 type="button"
-                className={quietButton}
+                className={deleteButton}
+                title="Delete"
                 aria-label={`Delete ${chain.name}`}
                 onClick={() => {
                   remove.reset()
                   setMode('confirm-delete')
                 }}
               >
-                Delete
+                <BinIcon />
               </button>
             </div>
           ) : (
@@ -124,13 +134,12 @@ function ChainRow({ chain }: { chain: Chain }) {
 type ChainFormProps = {
   initial?: Chain
   submitLabel: string
-  resetOnSuccess?: boolean
   onSubmit: (input: ChainInput) => Promise<unknown>
   onCancel?: () => void
 }
 
 /** Add or edit a chain. Prices are typed in dollars and sent as cents. */
-function ChainForm({ initial, submitLabel, resetOnSuccess, onSubmit, onCancel }: ChainFormProps) {
+function ChainForm({ initial, submitLabel, onSubmit, onCancel }: ChainFormProps) {
   const [name, setName] = useState(initial?.name ?? '')
   const [price, setPrice] = useState(initial ? centsToField(initial.standard_ticket_price) : '')
   const [errors, setErrors] = useState<{ name?: string; price?: string; form?: string }>({})
@@ -149,10 +158,6 @@ function ChainForm({ initial, submitLabel, resetOnSuccess, onSubmit, onCancel }:
     setSaving(true)
     try {
       await onSubmit({ name: name.trim(), standard_ticket_price: cents })
-      if (resetOnSuccess) {
-        setName('')
-        setPrice('')
-      }
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setErrors({ name: error.message })
@@ -186,7 +191,7 @@ function ChainForm({ initial, submitLabel, resetOnSuccess, onSubmit, onCancel }:
         className="w-32"
       />
       <div className="flex gap-2 self-end pb-0.5">
-        <button type="submit" className={onCancel ? secondaryButton : primaryButton} disabled={saving}>
+        <button type="submit" className={secondaryButton} disabled={saving}>
           {submitLabel}
         </button>
         {onCancel && (

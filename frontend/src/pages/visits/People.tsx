@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { errorMessage } from '../../api/errors'
 import { usePeople, type Regular } from '../../api/films'
@@ -8,7 +8,7 @@ import { withParams } from '../../lib/params'
 import { plural } from '../../lib/plural'
 
 /** The faces you keep seeing: actors and directors in more than one of your films. */
-export function People({ viewPicker }: { viewPicker: ReactNode }) {
+export function People() {
   const { data, isPending, error } = usePeople()
   const none = data && data.actors.length === 0 && data.directors.length === 0
   return (
@@ -26,7 +26,6 @@ export function People({ viewPicker }: { viewPicker: ReactNode }) {
                 : 'The people who keep getting you to the theater, from the main cast of each film.'}
           </p>
         </div>
-        {viewPicker}
       </div>
       {error && (
         <ErrorText>{errorMessage(error)}</ErrorText>

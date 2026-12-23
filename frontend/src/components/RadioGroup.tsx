@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { SlidingPill } from './SlidingPill'
 
 type RadioGroupProps<T extends string> = {
   label: string
@@ -24,11 +25,13 @@ export function RadioGroup<T extends string>({
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-1.5">
       <legend className={hideLabel ? 'sr-only' : 'mb-1.5 text-sm text-dim'}>{label}</legend>
-      <div className="flex w-fit flex-wrap gap-0.5 rounded-md bg-house-raised p-0.5">
+      <div className="relative isolate flex w-fit flex-wrap gap-0.5 rounded-lg bg-house-raised p-1">
+        <SlidingPill chosen={value} />
         {options.map((option) => (
           <label
             key={option.value}
-            className="cursor-pointer rounded-sm px-2 py-1.5 sm:px-3 text-sm text-dim has-checked:bg-velvet has-checked:text-screen has-focus-visible:outline-2 has-focus-visible:outline-brass"
+            data-chosen={value === option.value ? '' : undefined}
+            className="z-1 cursor-pointer rounded-md px-2 py-1.5 text-sm text-dim hover:bg-screen/8 hover:text-screen has-checked:bg-transparent has-checked:text-screen sm:px-3 has-focus-visible:outline-2 has-focus-visible:outline-brass"
           >
             <input
               type="radio"

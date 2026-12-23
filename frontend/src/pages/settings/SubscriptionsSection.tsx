@@ -1,70 +1,115 @@
-import type { ReactNode } from 'react'
-import { useChains } from '../../api/chains'
+import { useState } from 'react'
+import { useChains, type Chain } from '../../api/chains'
 import { errorMessage } from '../../api/errors'
-import { useCreatePlan, usePlans } from '../../api/plans'
+import { useCreatePlan, usePlans, type Plan } from '../../api/plans'
+import { quietButton, secondaryButton } from '../../components/buttons'
 import { ErrorText } from '../../components/ErrorText'
+import { todayIso } from '../../lib/dates'
+import { hasEnded } from '../../lib/plans'
 import { PlanForm } from './PlanForm'
 import { PlanRow } from './PlanRow'
+import { Section } from './Section'
 
+/** What you pay now, with what you used to pay a click away. */
 export function SubscriptionsSection() {
   const chains = useChains()
   const plans = usePlans()
-  const create = useCreatePlan()
+  const [adding, setAdding] = useState(false)
+  const ready = chains.data && plans.data
+  const open = adding || plans.data?.length === 0
 
-  let body: ReactNode
-  if (chains.isPending || plans.isPending) {
-    body = <p className="mt-6 text-dim">Loading subscriptions…</p>
-  } else if (chains.isError || plans.isError) {
-    body = (
-      <ErrorText className="mt-6">{errorMessage(chains.error ?? plans.error)}</ErrorText>
-    )
-  } else if (chains.data.length === 0) {
-    body = (
-      <p className="mt-6">
+  return (
+    <Section
+      id="subscriptions-heading"
+      title="Subscriptions"
+      action={
+        ready &&
+        chains.data.length > 0 &&
+        !open && (
+          <button type="button" aria-label="Add a subscription" className={secondaryButton} onClick={() => setAdding(true)}>
+            Add
+          </button>
+        )
+      }
+    >
+      {ready ? (
+        <Plans
+          chains={chains.data}
+          plans={plans.data}
+          adding={open}
+          onAdded={() => setAdding(false)}
+        />
+      ) : chains.isError || plans.isError ? (
+        <ErrorText>{errorMessage(chains.error ?? plans.error)}</ErrorText>
+      ) : (
+        <p className="text-dim">Loading…</p>
+      )}
+    </Section>
+  )
+}
+
+type PlansProps = { chains: Chain[]; plans: Plan[]; adding: boolean; onAdded: () => void }
+
+function Plans({ chains, plans, adding, onAdded }: PlansProps) {
+  const create = useCreatePlan()
+  const [showPast, setShowPast] = useState(false)
+  if (chains.length === 0) {
+    return (
+      <p>
         A subscription belongs to a theater chain.{' '}
-        <a href="#chains-heading" className="text-brass underline underline-offset-4">
+        <a href="#chains-heading" className="text-link">
           Add a theater chain
         </a>{' '}
         first.
       </p>
     )
-  } else {
-    const chainNames = new Map(chains.data.map((c) => [c.id, c.name]))
-    // Same order as the chains above; a chain's periods oldest first.
-    const sorted = [...plans.data].sort(
-      (a, b) =>
-        (chainNames.get(a.chain_id) ?? '').localeCompare(chainNames.get(b.chain_id) ?? '') ||
-        a.start_date.localeCompare(b.start_date),
-    )
-    body = (
-      <>
-        {plans.data.length === 0 ? (
-          <p className="mt-6">No subscriptions yet.</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-velvet/60 border-y border-velvet/60">
-            {sorted.map((plan) => (
-              <PlanRow key={plan.id} plan={plan} chainName={chainNames.get(plan.chain_id) ?? ''} />
-            ))}
-          </ul>
-        )}
-        <div className="mt-6">
-          <h3 className="mb-3 font-semibold">Add a subscription</h3>
-          <PlanForm chains={chains.data} onSubmit={(input) => create.mutateAsync(input)} />
-        </div>
-      </>
-    )
   }
+  const nameOf = new Map(chains.map((c) => [c.id, c.name]))
+  const newestFirst = plans.toSorted((a, b) => b.start_date.localeCompare(a.start_date))
+  const today = todayIso()
+  const past = newestFirst.filter((plan) => hasEnded(plan, today))
+  const current = newestFirst.filter((plan) => !hasEnded(plan, today))
+  const rows = (list: Plan[]) =>
+    list.map((plan) => <PlanRow key={plan.id} plan={plan} chainName={nameOf.get(plan.chain_id) ?? ''} />)
 
   return (
-    <section aria-labelledby="subscriptions-heading" className="max-w-2xl">
-      <h2 id="subscriptions-heading" className="font-display text-3xl font-bold">
-        Subscriptions
-      </h2>
-      <p className="mt-2 text-dim">
-        Describe your subscription once and each month's fee is added to Money on its billing
-        day. A price change starts a new period, so earlier months keep the price you paid.
-      </p>
-      {body}
-    </section>
+    <>
+      {current.length > 0 ? (
+        <ul aria-label="Current subscriptions" className="divide-y divide-line">
+          {rows(current)}
+        </ul>
+      ) : (
+        <p className="text-dim">{past.length > 0 ? 'No current subscription.' : 'No subscriptions yet.'}</p>
+      )}
+      {adding && (
+        <div className="mt-4 animate-reveal border-t border-line pt-4">
+          <PlanForm
+            chains={chains}
+            onSubmit={async (input) => {
+              await create.mutateAsync(input)
+              onAdded()
+            }}
+            onCancel={plans.length > 0 ? onAdded : undefined}
+          />
+        </div>
+      )}
+      {past.length > 0 && (
+        <div className="mt-3 border-t border-line pt-3">
+          <button
+            type="button"
+            aria-expanded={showPast}
+            className={`-ml-2.5 ${quietButton}`}
+            onClick={() => setShowPast(!showPast)}
+          >
+            {showPast ? 'Hide past ones' : `Show ${past.length} past`}
+          </button>
+          {showPast && (
+            <ul aria-label="Past subscriptions" className="mt-1 animate-reveal divide-y divide-line">
+              {rows(past)}
+            </ul>
+          )}
+        </div>
+      )}
+    </>
   )
 }

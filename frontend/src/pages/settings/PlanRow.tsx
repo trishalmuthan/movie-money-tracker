@@ -7,12 +7,14 @@ import {
   type Plan,
   type PlanInput,
 } from '../../api/plans'
-import { quietButton, secondaryButton } from '../../components/buttons'
+import { deleteButton, quietButton, secondaryButton } from '../../components/buttons'
 import { ConfirmDelete } from '../../components/ConfirmDelete'
 import { ErrorText } from '../../components/ErrorText'
 import { Field } from '../../components/Field'
+import { BinIcon } from '../../components/icons'
 import { longDate, ordinal, todayIso } from '../../lib/dates'
 import { formatCents, tryPositiveCents } from '../../lib/money'
+import { hasEnded } from '../../lib/plans'
 
 type RowMode = 'view' | 'change-price' | 'end' | 'confirm-delete'
 
@@ -20,12 +22,8 @@ type RowMode = 'view' | 'change-price' | 'end' | 'confirm-delete'
 export function PlanRow({ plan, chainName }: { plan: Plan; chainName: string }) {
   const [mode, setMode] = useState<RowMode>('view')
   const remove = useDeletePlan()
-  const source = plan.payment_source === 'bank' ? 'paid by bank' : 'paid with gift card'
-  const period = plan.end_date
-    ? `${longDate(plan.start_date)} to ${longDate(plan.end_date)}`
-    : `From ${longDate(plan.start_date)}`
-
-  const ended = Boolean(plan.end_date && plan.end_date < todayIso())
+  const today = todayIso()
+  const past = hasEnded(plan, today)
 
   function open(next: RowMode) {
     remove.reset()
@@ -34,19 +32,21 @@ export function PlanRow({ plan, chainName }: { plan: Plan; chainName: string }) 
 
   return (
     <li className="py-2.5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {/* Brass for what you pay now; an ended period is history. */}
-        <p className={`money w-16 text-2xl leading-none ${ended ? 'text-dim' : ''}`}>
-          {formatCents(plan.amount)}
-        </p>
-        <div className="min-w-48 flex-1">
-          <p>
-            {chainName}, billed on the {ordinal(plan.billing_day)}, {source}
-          </p>
-          <p className="text-sm text-dim">{period}</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="mr-auto">
+          {past ? (
+            <p>{chainName}</p>
+          ) : (
+            <p className="text-lg">
+              {chainName} <span className="money ml-1.5 text-2xl leading-none">{formatCents(plan.amount)}</span>{' '}
+              <span className="text-sm text-dim">a month</span>
+            </p>
+          )}
+          <p className="text-sm text-dim">{past ? periodOf(plan) : terms(plan, today)}</p>
         </div>
+        {past && <span className="tabular-nums">{formatCents(plan.amount)}</span>}
         {mode === 'view' && (
-          <div className="-mx-2 flex flex-wrap gap-1">
+          <div className="-mx-2.5 flex items-center">
             {plan.end_date === null && (
               <>
                 <button type="button" className={quietButton} onClick={() => open('change-price')}>
@@ -57,8 +57,14 @@ export function PlanRow({ plan, chainName }: { plan: Plan; chainName: string }) 
                 </button>
               </>
             )}
-            <button type="button" className={quietButton} onClick={() => open('confirm-delete')}>
-              Delete
+            <button
+              type="button"
+              title="Delete"
+              aria-label={`Delete ${chainName}, ${formatCents(plan.amount)} from ${longDate(plan.start_date)}`}
+              className={deleteButton}
+              onClick={() => open('confirm-delete')}
+            >
+              <BinIcon />
             </button>
           </div>
         )}
@@ -81,6 +87,18 @@ export function PlanRow({ plan, chainName }: { plan: Plan; chainName: string }) 
       )}
     </li>
   )
+}
+
+const periodOf = (plan: Plan) =>
+  `${longDate(plan.start_date)} to ${longDate(plan.end_date!)}`
+
+/** When and how it's charged: "Since May 24, 2026, billed on the 24th to a gift card". */
+function terms(plan: Plan, today: string): string {
+  const when = plan.end_date
+    ? periodOf(plan)
+    : `${plan.start_date > today ? 'From' : 'Since'} ${longDate(plan.start_date)}`
+  const source = plan.payment_source === 'bank' ? 'your bank' : 'a gift card'
+  return `${when}, billed on the ${ordinal(plan.billing_day)} to ${source}`
 }
 
 /** The fields of a plan the API takes back on PUT. */

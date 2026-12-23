@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject, type TouchEvent } from 'react'
+import { useEffect, useRef, useState, type RefObject, type TouchEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { useChains } from '../../api/chains'
 import type { FilmSeen } from '../../api/films'
@@ -12,10 +12,10 @@ import { drawTicket, numberOf, priceOf, TICKET, ticketsFor, type Ticket } from '
 
 const SWIPE_PX = 45
 
-type TicketsProps = { films: FilmSeen[]; viewPicker: ReactNode }
+type TicketsProps = { films: FilmSeen[] }
 
 /** A ticket for every visit, to flip through and keep. */
-export function Tickets({ films, viewPicker }: TicketsProps) {
+export function Tickets({ films }: TicketsProps) {
   const [params, setParams] = useSearchParams()
   const chains = useChains()
   const [forward, setForward] = useState(true)
@@ -67,7 +67,6 @@ export function Tickets({ films, viewPicker }: TicketsProps) {
         <h1 className="mr-auto font-display text-4xl leading-none font-bold md:text-[2.75rem]">
           {plural(tickets.length, 'ticket stub')}
         </h1>
-        {viewPicker}
       </div>
       <div className="grid gap-8 md:grid-cols-[minmax(0,24rem)_1fr] md:gap-14">
         <div className="flex flex-col items-center gap-6">

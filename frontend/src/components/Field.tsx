@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes } from 'react'
+import { inputLook } from './buttons'
 
 type FieldProps = { label: string; error?: string } & InputHTMLAttributes<HTMLInputElement>
 
@@ -15,7 +16,7 @@ export function Field({ label, error, className = '', ...input }: FieldProps) {
         id={id}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="rounded-md border border-velvet bg-house-raised px-3 py-2 text-screen placeholder:text-dim/60 aria-invalid:border-warn"
+        className={inputLook}
         {...input}
       />
       {error && (

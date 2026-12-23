@@ -24,7 +24,7 @@ export function ImportSummary({ result }: { result: ImportResult }) {
           </li>
         ))}
       </ul>
-      <Link to="/" className="mt-6 inline-block text-brass underline underline-offset-4">
+      <Link to="/" className="mt-6 inline-block text-link">
         Go to the dashboard
       </Link>
     </div>

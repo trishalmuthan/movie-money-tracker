@@ -197,7 +197,7 @@ function MonthDetail({ month, entries, loading }: MonthDetailProps) {
                   <Link
                     to={links.edit(entry)}
                     preventScrollReset
-                    className="underline decoration-line underline-offset-4 hover:decoration-screen"
+                    className="underline decoration-line underline-offset-4 hover:text-brass hover:decoration-brass"
                   >
                     {entry.description}
                   </Link>

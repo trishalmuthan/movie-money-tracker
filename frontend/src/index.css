@@ -19,11 +19,16 @@
   --color-chart-fees: #4f8fd0;
   --color-chart-tickets: #c0567a;
 
+  --shadow-glow: 0 0 1.5rem -0.15rem color-mix(in oklab, var(--color-brass) 60%, transparent);
+  --shadow-glow-soft: 0 0 1.25rem -0.35rem color-mix(in oklab, var(--color-brass) 55%, transparent);
+  --shadow-glow-warn: 0 0 1.25rem -0.2rem color-mix(in oklab, var(--color-warn) 65%, transparent);
+
   /* Things arrive once, quickly, then hold still. */
   --animate-drop: drop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
   --animate-pour: pour 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-fill: fill 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-reveal: reveal 240ms ease-out backwards;
+  --animate-view: view 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-glow: glow 900ms ease-out backwards;
   --animate-deal-next: deal-next 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
   --animate-deal-back: deal-back 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
@@ -98,6 +103,12 @@
       translate: 0 0.375rem;
     }
   }
+  @keyframes view {
+    from {
+      opacity: 0;
+      translate: 0 1.25rem;
+    }
+  }
   @keyframes glow {
     from {
       opacity: 0;
@@ -116,6 +127,18 @@
   color: var(--color-brass);
 }
 
+@utility text-link {
+  color: var(--color-brass);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-brass) 40%, transparent);
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-color: currentColor;
+    text-shadow: 0 0 1rem color-mix(in oklab, var(--color-brass) 70%, transparent);
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -125,6 +148,29 @@
     background-color: var(--color-house);
     color: var(--color-screen);
     font-family: var(--font-sans);
+  }
+
+  /* Every control eases into its hover, focus and pressed looks. */
+  a,
+  button,
+  input,
+  select,
+  label,
+  tr {
+    transition:
+      color 200ms ease-out,
+      background-color 200ms ease-out,
+      border-color 200ms ease-out,
+      box-shadow 250ms ease-out,
+      text-shadow 250ms ease-out,
+      text-decoration-color 200ms ease-out,
+      filter 200ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  button:enabled,
+  select {
+    cursor: pointer;
   }
 
   @media (prefers-reduced-motion: reduce) {
