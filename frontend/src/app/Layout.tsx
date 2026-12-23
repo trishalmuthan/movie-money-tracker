@@ -30,8 +30,13 @@ export function Layout() {
     <div className="relative isolate min-h-dvh">
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-[87.5rem] items-center justify-between gap-6 px-4 md:px-7">
-          <Link to="/" className="font-display text-3xl leading-none font-bold hover:text-brass">
-            Movie Money
+          <Link to="/" className="group flex items-center gap-2.5 font-display text-3xl leading-none font-bold hover:text-brass">
+            <img
+              src="/favicon.svg"
+              alt=""
+              className="size-9 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"
+            />
+            Admit One
           </Link>
           <nav
             aria-label="Main"

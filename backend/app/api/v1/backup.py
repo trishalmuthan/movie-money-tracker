@@ -79,6 +79,6 @@ def export(session: SessionDep, today: TodayDep) -> Response:
         export_zip(session, today),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f'attachment; filename="movie-money-{today.isoformat()}.zip"'
+            "Content-Disposition": f'attachment; filename="admit-one-{today.isoformat()}.zip"'
         },
     )

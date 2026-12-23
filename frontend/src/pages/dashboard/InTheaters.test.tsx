@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Outlet } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -41,6 +41,28 @@ describe('InTheaters', () => {
     expect(await screen.findByText('Saved Night Harbor')).toBeInTheDocument()
     expect(api.calls.find((c) => c.method === 'POST')?.body).toMatchObject({ title: 'Night Harbor', tmdb_id: 101 })
     expect(router.state.location.search).toBe('')
+  })
+
+  it('moves along with arrows, which only show where there is more', async () => {
+    show()
+    const row = await screen.findByRole('list', { name: 'In theaters now' })
+    const more = screen.getByRole('button', { name: 'In theaters now: more' })
+    const back = screen.getByRole('button', { name: 'In theaters now: back' })
+    expect(more).toBeDisabled() // everything fits
+    // jsdom has no layout, so say how wide things are and move the row ourselves.
+    Object.defineProperties(row, { clientWidth: { value: 500 }, scrollWidth: { value: 900 } })
+    row.scrollBy = vi.fn(({ left }: ScrollToOptions) => {
+      row.scrollLeft = Math.max(0, Math.min(400, row.scrollLeft + left!))
+      fireEvent.scroll(row)
+    }) as typeof row.scrollBy
+    fireEvent(window, new Event('resize'))
+    expect(back).toBeDisabled()
+    const user = userEvent.setup()
+    await user.click(more)
+    expect(more).toBeDisabled()
+    await user.click(back)
+    expect(back).toBeDisabled()
+    expect(more).toBeEnabled()
   })
 
   it('just lists them once the month has paid off', async () => {

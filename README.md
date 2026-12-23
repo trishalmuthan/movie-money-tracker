@@ -1,4 +1,4 @@
-# Movie Money Tracker
+# Admit One
 
 A local web app for tracking what going to the theater actually costs: unlimited-subscription fees, discounted gift card loads, the occasional booking fee, and tickets bought for friends. It's money-first, not a film diary: you get monthly spend, effective cost per visit and savings, plus movie posters via TMDB to make it pleasant to look at.
 

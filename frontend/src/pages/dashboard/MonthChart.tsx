@@ -8,6 +8,7 @@ import { leftBank, type ActivityEntry } from '../../lib/activity'
 import { monthLabel } from '../../lib/dates'
 import { useLogLinks } from '../../lib/logLinks'
 import { formatCents, formatDollars } from '../../lib/money'
+import { scrollBehavior } from '../../lib/motion'
 import { withParams } from '../../lib/params'
 import { plural } from '../../lib/plural'
 import { describeSpending, outgoing, spendingParts } from '../../lib/spending'
@@ -26,9 +27,7 @@ const columnId = (month: string) => `month-${month}`
 /** Bring a month's column into view, from elsewhere on the page. */
 export function showMonth(month: string) {
   const column = document.getElementById(columnId(month))
-  const moves =
-    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: no-preference)').matches
-  column?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: moves ? 'smooth' : 'auto' })
+  column?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: scrollBehavior() })
   column?.focus({ preventScroll: true })
 }
 

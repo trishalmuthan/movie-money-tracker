@@ -74,7 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         stop.set()
 
-    app = FastAPI(title="Movie Money Tracker", lifespan=lifespan)
+    app = FastAPI(title="Admit One", lifespan=lifespan)
 
     if settings.backup_on_startup:
         backups.run_if_due(dt.date.today())  # before migrating, so an update can be undone
